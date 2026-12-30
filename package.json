@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node tools/build.js",
     "serve": "node tools/serve.js",
+    "publish:site": "node tools/publish.js",
     "test:logic": "node tests/starter-hands.test.js && node tests/my-card.test.js",
     "test:app": "python tests/app_test.py",
     "test": "npm run build && npm run test:logic && npm run test:app"
