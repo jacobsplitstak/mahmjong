@@ -3,6 +3,10 @@
 <title>Momjong</title>
 <meta name="description" content="Momjong helps you learn and play American Mahjong at a real table with real tiles. Picture lessons, a quiz, a tile guide, step by step help for each turn, a hand finder, and a score keeper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d5c46">
+<meta name="apple-mobile-web-app-title" content="Momjong">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 /*FONTS*/
 :root{color-scheme:light;--bg:#fff;--ink:#14221d;--mute:#4a5a54;--line:#8b9d95;--soft:#e6f1eb;--link:#0d5c46;--felt:#0d5c46;--red:#c02c1d;--gold:#f2b632}
@@ -343,7 +347,11 @@ $('hands').addEventListener('input',e=>{if(e.target.id=='en'&&S.ed){S.ed.name=e.
 addEventListener('hashchange',()=>{if(!location.hash||own(V,location.hash.slice(1)))show(true)});
 $('rack').innerHTML=X('B1 D5x2 C8 r g F1 F3 J');
 const boot=d=>{let o=d&&d.node?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=clean(o);show()};
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+boot();
+// Install to home screen and work offline. Only on a real web address: opening the file directly skips this.
+if(/^https?:$/.test(location.protocol)){
+ for(const[rel,href,type]of[['manifest','manifest.webmanifest'],['icon','icons/icon.svg','image/svg+xml'],['apple-touch-icon','icons/apple-touch-icon.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;if(type)l.type=type;document.head.append(l)}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 }
 </script></body></html>

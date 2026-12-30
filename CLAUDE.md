@@ -24,12 +24,14 @@ The untouched original is git tag `v1.0.0`. The byte-for-byte `verify` check was
 | `src/app.html` | Markup, styles, wording, and all screen logic. Has `/*FONTS*/`, `/*TILES*/`, `/*SOLVER*/` slots |
 | `src/tiles.js` | Every tile drawn as SVG, including Chinese characters as outlines so no font is needed |
 | `src/solver.js` | The 10 starter hands and the hand finder |
-| `tools/build.js` | Joins them into `dist/index.html`, one file, no dependencies, no network requests |
+| `tools/build.js` | Joins them into `dist/index.html`, one file, no dependencies, no network requests. Also writes the install files (manifest, `sw.js`, icons) into `dist/` |
+| `src/pwa/` | Web app manifest and service worker (home screen install, works offline) |
+| `dist/` | The whole website. Upload this folder to the host |
 | `docs/SPEC.md` | What every screen does, saved data, and the reasons behind odd-looking code |
 | `docs/RULES.md` | The game rules the app teaches, and where they came from |
 | `docs/ROADMAP.md` | Ways to make it official, with questions to ask the owner first |
 | `docs/screenshots/` | How each screen should look (390 px wide phone) |
-| `assets/` | A starter app icon. Not used by the app yet |
+| `assets/` | App icons. `icon-maskable.svg` has extra room for Android's round crop. PNGs were rendered from the SVGs with headless Edge |
 | `extras/` | The matching printable packet |
 
 Never edit `dist/index.html` by hand. Edit `src/` and run `npm run build`.

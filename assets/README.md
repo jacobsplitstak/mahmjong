@@ -1,1 +1,1 @@
-Starter app icon, made from the tile-back drawing in the app. `icon.svg` is the source. For Android, also make a "maskable" version with more space around the tile.
+App icon, made from the tile-back drawing in the app. `icon.svg` is the source for the regular icons and `apple-touch-icon.png` (180 px, iPhone). `icon-maskable.svg` has more space around the tile for Android's round crop and is the source for `icon-maskable-512.png`. The build copies these into `dist/icons/`.

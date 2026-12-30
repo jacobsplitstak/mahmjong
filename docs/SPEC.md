@@ -51,7 +51,8 @@ Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r
 - **`scroll-margin-top:5000px` on sections:** the tab ids match the hash, so the browser jumped past the title.
 - **`own()` instead of `Object.hasOwn`, and plain color values instead of `light-dark()`:** older iPhones.
 - **`clean()` checks every field:** damaged saved data must never leave a blank screen.
-- **`window.claude?.hot` lines:** keep the page's state when it is updated inside Claude. They do nothing anywhere else. Remove them once the app has its own home.
+- **`window.claude?.hot` lines:** removed at v1.1.0 now that the app has its own home.
+- **Install and offline (v1.1.0):** `src/pwa/manifest.webmanifest` and `src/pwa/sw.js` are copied into `dist/` by the build, with icons from `assets/`. The service worker keeps every file in a cache named from a hash of the files, so a new build replaces the old cache. The manifest and icon links are added by script only when the page is on http(s), so opening `dist/index.html` directly (as the tests do) makes no extra requests.
 - **`meta name="description"`:** replaced the Claude-only `claude:search` tag at the Momjong rename.
 - **Fonts are inside the file:** so it makes no outside requests.
 
