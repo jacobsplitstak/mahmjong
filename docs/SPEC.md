@@ -40,6 +40,7 @@ Tap any tile for its name, how many there are, and what it gets confused with. A
 | `node`, `hist`, `np` | Play prompt, history, players (2 to 4) |
 | `goal`, `rack`, `tab`, `use` | Goal hand id, entered tiles, Hands sub-tab (`mine`, `all`, `card`), which list the finder uses (`starter`, `card`) |
 | `mine`, `ed` | My card hands `{id,name,x,v,sh,g:[{s,n,c}]}`, and the unfinished one being edited |
+| `tip` | 1 once the install popup has been closed, so it only shows on the first visit (v1.2.0) |
 | `tile` | Tile picked in the Tiles tab |
 | `val`, `how`, `jok` | Hand value, `d` discard or `p` picked, Jokers `y` / `n` / `x` (can't use any) |
 | `names`, `log`, `won`, `threw`, `sn` | Scoreboard. `log` is a list of `{d:[4 changes]}` that each add up to 0 |
@@ -53,6 +54,7 @@ Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r
 - **`clean()` checks every field:** damaged saved data must never leave a blank screen.
 - **`window.claude?.hot` lines:** removed at v1.1.0 now that the app has its own home.
 - **Install and offline (v1.1.0):** `src/pwa/manifest.webmanifest` and `src/pwa/sw.js` are copied into `dist/` by the build, with icons from `assets/`. The service worker keeps every file in a cache named from a hash of the files, so a new build replaces the old cache. The manifest and icon links are added by script only when the page is on http(s), so opening `dist/index.html` directly (as the tests do) makes no extra requests.
+- **Install popup (v1.2.0):** On the first visit to the real website, a popup explains how to put the app on a home screen. It guesses iPhone, Android, or computer (and which computer browser) from the browser, and has buttons to switch. Where Chrome or Edge offers its own install prompt, it adds an "Install MahmJong" button. It never shows when the page is opened as a file (so the tests never see it) or when the app is already installed. "How to put this app on your phone or computer" at the bottom of the page opens it again.
 - **`meta name="description"`:** replaced the Claude-only `claude:search` tag at the MahmJong rename.
 - **Fonts are inside the file:** so it makes no outside requests.
 

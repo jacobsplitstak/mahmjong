@@ -89,8 +89,13 @@ nav div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(
 nav a{min-height:54px;border-radius:12px;display:grid;place-items:center;align-content:center;gap:2px;text-decoration:none;color:var(--mute);font-size:14px;touch-action:manipulation}
 nav a[aria-current]{background:var(--felt);color:#fff;font-weight:700}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 footer{max-width:680px;margin:0 auto;padding:8px 16px 24px}
+#inst{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(6,18,14,.62);display:grid;place-items:center;padding:16px}
+#inst>div{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px 18px;width:100%;max-width:440px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#instBody{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}#inst ol{gap:10px}#inst .seg button{font-size:16px;overflow-wrap:normal;padding-inline:2px}
+@media (max-width:359px){#inst{padding:10px}#inst>div{padding:16px 14px}}
+#inst .ico{display:inline-block;vertical-align:-4px;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<footer class="small"><p>Unofficial family guide to American Mahjong, based on 2026 National Mah Jongg League rules. Not made or approved by the League. The starter hands are house hands, not the League’s.</p><button class="quiet" id="reset" style="font-size:15px;padding-inline:0">Reset this app on my phone</button></footer>
+<footer class="small"><p>Unofficial family guide to American Mahjong, based on 2026 National Mah Jongg League rules. Not made or approved by the League. The starter hands are house hands, not the League’s.</p><button class="quiet" id="instAgain" hidden style="font-size:15px;padding-inline:0">How to put this app on your phone or computer</button><button class="quiet" id="reset" style="font-size:15px;padding-inline:0">Reset this app on my phone</button></footer>
 <nav aria-label="Main"><div>
 <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.700-5-2-9-2v14c4 0 7 .3 9 2 2-1.700 5-2 9-2V4c-4 0-7 .3-9 2zM12 6v14"/></svg>Learn</a>
 <a href="#play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19 12z"/></svg>Play</a>
@@ -117,7 +122,7 @@ const table=(cut,np)=>{let s='';const r=(x,y,w,h,f)=>s+=`<rect x="${x}" y="${y}"
  return `<svg role="img" aria-label="Table seen from above. East at the bottom, South to East’s right, West across, North to East’s left. Turns go to the right." width="270" height="266" viewBox="0 0 244 240">${s}${t(122,26,q(3,'WEST'))}${t(122,234,'EAST')}${t(16,126,q(4,'NORTH'),'transform="rotate(-90 16 126)"')}${t(228,126,'SOUTH','transform="rotate(90 228 126)"')}<path d="M88 178A62 62 0 0 0 183 124M174 131L183 119 191 132" stroke="#f2b632" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${t(122,122,'Turns go')}${t(122,138,'to the right')}</svg>`};
 
 /* ---------- state, always checked before use so bad saved data can't break the app ---------- */
-const KEY='mahj-buddy-2',fresh=()=>({les:0,q:-1,ans:null,right:0,node:'start',hist:[],np:4,goal:'',tab:'mine',rack:[],tile:'B1',val:25,how:'d',jok:'y',names:['','','',''],log:[],won:-1,threw:-1,sn:4,mine:[],use:'starter',ed:null});
+const KEY='mahj-buddy-2',fresh=()=>({les:0,q:-1,ans:null,right:0,node:'start',hist:[],np:4,goal:'',tab:'mine',rack:[],tile:'B1',val:25,how:'d',jok:'y',names:['','','',''],log:[],won:-1,threw:-1,sn:4,mine:[],use:'starter',ed:null,tip:0});
 let S=fresh();
 const int=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 function clean(o){const f=fresh();if(!o||typeof o!='object')return f;
@@ -129,7 +134,7 @@ function clean(o){const f=fresh();if(!o||typeof o!='object')return f;
  f.val=int(o.val,1,500,25);f.how=o.how=='p'?'p':'d';f.jok='ynx'.includes(o.jok)&&o.jok?o.jok:'y';
  if(Array.isArray(o.names))f.names=[0,1,2,3].map(i=>typeof o.names[i]=='string'?o.names[i].slice(0,16):'');
  if(Array.isArray(o.log))f.log=o.log.filter(g=>g&&Array.isArray(g.d)&&g.d.length==4&&g.d.every(n=>Number.isInteger(n)&&Math.abs(n)<=20000)).map(g=>({d:g.d.slice()}));
- f.sn=int(o.sn,2,4,f.np);if(!f.log.length)f.sn=f.np;f.won=int(o.won,-1,f.sn-1,-1);f.threw=int(o.threw,-1,f.sn-1,-1);if(f.threw==f.won)f.threw=-1;return f}
+ f.sn=int(o.sn,2,4,f.np);if(!f.log.length)f.sn=f.np;f.won=int(o.won,-1,f.sn-1,-1);f.threw=int(o.threw,-1,f.sn-1,-1);if(f.threw==f.won)f.threw=-1;f.tip=o.tip===1?1:0;return f}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cap=k=>k=='F'||k=='J'?8:4;
 
@@ -352,6 +357,39 @@ boot();
 if(/^https?:$/.test(location.protocol)){
  for(const[rel,href,type]of[['manifest','manifest.webmanifest'],['icon','icons/icon.svg','image/svg+xml'],['apple-touch-icon','icons/apple-touch-icon.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;if(type)l.type=type;document.head.append(l)}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+/* ---------- first visit: how to install it, for iPhone, Android, or a computer ---------- */
+{
+const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,isAnd=/Android/.test(ua);
+const home=isIOS?'ios':isAnd?'and':'pc',pcB=/Edg\//.test(ua)?'edge':/Firefox\//.test(ua)?'ff':/Safari\//.test(ua)&&!/Chrome|Chromium/.test(ua)?'safari':'chrome';
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const SHARE='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+const STEPS={
+ ios:()=>[(/CriOS|EdgiOS/.test(ua)?`Tap the <b>Share</b> button ${SHARE} at the top right, next to the address.`:`Tap the <b>Share</b> button ${SHARE}. In Safari it is at the bottom of the screen. If you don’t see it, tap <b>⋯</b> first.`),'Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. MahmJong is now on your home screen.'],
+ and:()=>['Tap the <b>⋮</b> menu at the top right of Chrome.','Tap <b>Add to Home screen</b> or <b>Install app</b>.','Tap <b>Install</b>. MahmJong is now on your home screen.'],
+ pc:()=>({edge:['Click the <b>⋯</b> menu at the top right of Edge.','Choose <b>Apps</b>, then <b>Install this site as an app</b>.','Click <b>Install</b>. MahmJong opens in its own window.'],
+  safari:['In the menu bar at the top of the screen, click <b>File</b>.','Click <b>Add to Dock</b>.','Click <b>Add</b>. MahmJong is now in your Dock.'],
+  ff:['The easiest way is to open this page in Chrome or Edge and install it there.','Or press <b>Ctrl+D</b> (<b>Cmd+D</b> on a Mac) to save it as a bookmark.'],
+  chrome:['At the right end of the address bar, click the install button. It looks like a small screen with a down arrow.','No button? Click the <b>⋮</b> menu, then <b>Cast, save, and share</b>, then <b>Install page as app</b>.','Click <b>Install</b>. MahmJong opens in its own window.']})[pcB]};
+let os=home,bip=null,back=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if($('inst')&&!$('inst').hidden)instDraw()});
+addEventListener('appinstalled',()=>{bip=null;$('instAgain').hidden=true});
+function instDraw(){const st=STEPS[os]();
+ $('instBody').innerHTML=`<h2 id="instH" tabindex="-1">${os=='pc'?'Install MahmJong on your computer':'Put MahmJong on your home screen'}</h2><p>It opens like a regular app, and it works without internet once it’s saved.</p>
+ <div class="seg" role="group" aria-label="Show the steps for">${[['ios','iPhone'],['and','Android'],['pc','Computer']].map(([k,l])=>`<button data-os="${k}" aria-pressed="${os==k}" class="${os==k?'on':''}">${l}</button>`).join('')}</div>
+ ${os==home&&bip?'<button class="go" id="instGo">Install MahmJong</button><p class="small">Or do it yourself:</p>':''}<ol>${st.map(s=>`<li>${s}</li>`).join('')}</ol>`}
+const lock=on=>document.querySelectorAll('body>header,body>main,body>nav,body>footer').forEach(x=>{x.inert=on;on?x.setAttribute('aria-hidden','true'):x.removeAttribute('aria-hidden')});
+function instClose(){$('inst').hidden=true;lock(false);document.body.style.overflow='';S.tip=1;save();back?.focus?.({preventScroll:true})}
+function instOpen(){
+ if(!$('inst')){const d=document.createElement('div');d.id='inst';d.hidden=true;d.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="instH"><div id="instBody"></div><button class="go" id="instOk">Got it</button></div>';document.body.append(d);
+  d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target==d||b&&b.id=='instOk')return instClose();if(!b)return;
+   if(b.dataset.os){os=b.dataset.os;instDraw();d.querySelector(`[data-os="${os}"]`).focus()}
+   else if(b.id=='instGo'&&bip){const p=bip;bip=null;p.prompt();p.userChoice.then(r=>{if(r.outcome=='accepted')instClose();else instDraw()}).catch(()=>instDraw())}});
+  d.addEventListener('keydown',e=>{if(e.key=='Escape'){e.preventDefault();instClose()}else if(e.key=='Tab'){const f=[...d.querySelectorAll('button')],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i==f.length-1){e.preventDefault();f[0].focus()}}})}
+ back=document.activeElement;os=home;instDraw();$('inst').hidden=false;lock(true);document.body.style.overflow='hidden';$('instH').focus({preventScroll:true})}
+$('instAgain').addEventListener('click',e=>{e.stopPropagation();instOpen()});
+// Only on the real website: opening the file directly (as the tests do) never shows it, and an installed app never asks again.
+if(/^https?:$/.test(location.protocol)&&!installed()){$('instAgain').hidden=false;if(!S.tip)setTimeout(()=>{if(!S.tip&&!installed())instOpen()},700)}
 }
 }
 </script></body></html>

@@ -22,6 +22,8 @@ with sync_playwright() as p:
     click=lambda s:g.eval_on_selector(s,"e=>e.click()")
     tick=lambda:g.wait_for_timeout(360)
     g.goto(U)
+    # the install popup is only for the real website, so opening the file must never cover the app
+    g.wait_for_timeout(900);ok(g.query_selector('#inst') is None and g.is_hidden('#instAgain'),'no install popup from a file')
     # 1. walk every prompt for 2, 3, 4 players: every button leads somewhere real, no overflow at 320
     g.set_viewport_size({'width':320,'height':640})
     for np in(2,3,4):
