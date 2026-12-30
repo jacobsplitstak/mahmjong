@@ -43,11 +43,22 @@ Tap any tile for its name, how many there are, and what it gets confused with. A
 | `tip` | 1 once the install popup has been closed, so it only shows on the first visit (v1.2.0) |
 | `wake` | 1 when "Keep the screen from going dark" is on (v1.3.0). Asked for again each time the app comes back into view |
 | `how` | Also `m` since v1.3.0: a misnamed tile was called for Mahjong. The misnamer (stored in `threw`) pays 4 times the value and nobody else pays. Jokers don't change it |
+| `party`, `pkey`, `pname` | v1.4.0. `party` is `{code}` while this phone is in a party, so it rejoins after a reload. `pkey` is this phone's random 12 character key, which lets it take back its own seat. `pname` is the name it uses at the table |
 | `tile` | Tile picked in the Tiles tab |
 | `val`, `how`, `jok` | Hand value, `d` discard or `p` picked, Jokers `y` / `n` / `x` (can't use any) |
 | `names`, `log`, `won`, `threw`, `sn` | Scoreboard. `log` is a list of `{d:[4 changes]}` that each add up to 0 |
 
 Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r g s` Red, Green, Soap, `F` Flower (`F1`-`F4` are drawings), `J` Joker. `V1`-`V4`, `U1`-`U4`, and `Z` are the spare Flowers and blanks.
+
+## Play together (v1.4.0)
+
+East taps Host a party on the Play start screen (only on the website, not the file). The phone makes a 4 letter code from consonants (no I or O) and opens a WebSocket to `/party/CODE`. Others tap Join a party, or open the `#join=CODE` link East sends, and pick a seat on a picture of the table. At the start, gaps close up so 3 players sit East, South, West and 2 players sit East, South.
+
+- The room (`worker/room.mjs`) keeps seats in turn order from the first East, the shared step, who is ready, votes, whose turn it is, who discarded last, dead hands, and the win. It never decides what a step means: the app sends where to go next (`to`), and the room only checks the phone is on the current step, so a late tap from an old screen does nothing.
+- `PK` in app.html says how each solo step works in a party: `all` (everyone taps Done), `east` (only East's phone moves it on), `vote` (the second Charleston: one no stops it). `PSKIP` skips steps a party doesn't need (picking East, how many are playing).
+- Private steps (your own turn, calling, checking a win or a dead hand) run on your phone in `pc.pd` and come back to the shared step. When the shared step changes, private steps end. When your turn starts, your phone goes to "Pick a tile".
+- After a win, See who pays fills in the Score tab: names in seat order if the scoreboard is empty, the winner, how they won, and who threw the tile (the winner picks it).
+- Phones send `ping` every 20 seconds and reconnect on their own. "Something wrong?" can skip waiting, fix whose turn it is, go back a step for everyone, leave, or (East) end the party. Leaving puts you at the same step playing alone.
 
 ## Code that looks odd but is there for a reason
 - **350 ms tap guard** in the click handler: a double tap used to skip a step. It starts at `-1e9` so the first tap after loading isn't ignored.

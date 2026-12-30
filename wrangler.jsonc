@@ -1,9 +1,16 @@
-// Cloudflare settings. MahmJong is a Worker with static files only: it serves the dist/ folder.
+// Cloudflare settings. MahmJong is a Worker that serves the dist/ folder, plus a small room server for "Play together".
 // Cloudflare is connected to the GitHub repo and republishes on every push to main.
 {
   "name": "mahmjong",
   "compatibility_date": "2026-12-01",
+  "main": "worker/index.js",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  // one Durable Object per party code. SQLite storage is the kind the free plan allows
+  "durable_objects": {
+    "bindings": [{ "name": "TABLES", "class_name": "Table" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Table"] }]
 }

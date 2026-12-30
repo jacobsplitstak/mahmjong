@@ -4,15 +4,15 @@ American Mahjong as played under National Mah Jongg League rules, 2026. Last che
 
 **Tiles.** The game uses 152: 36 Dots, 36 Bams, 36 Craks, 16 winds, 12 dragons, 8 Flowers, 8 Jokers. This tile set has 166 (16 Flowers, 10 Jokers, 4 blanks), so 14 stay in the case.
 
-**Setup.** Four walls, 19 stacks long, 2 high. Highest roll is East. East rolls again and leaves that many stacks at the right end of the wall. Deal 2 stacks (4 tiles) at a time, 3 rounds, then East takes the 1st and 3rd top tiles and everyone else takes 1. East has 14, others 13.
+**Setup.** All tiles face down (bird side up), mixed, and built into four walls, 19 stacks long, 2 high. Highest roll is East. East rolls again and leaves that many stacks at the right end of the wall. Deal 2 stacks (4 tiles) at a time, 3 rounds. When a wall runs out, keep going with the wall to its left. Then East takes the 1st and 3rd top tiles and everyone else takes 1. East has 14, others 13.
 
-**Charleston.** 4 players only. Right, across, left. A second round (left, across, right) only if all agree. Then an optional trade of 0 to 3 with the player across. Jokers can never be passed. A blind pass is allowed on the last pass of each round.
+**Charleston.** 4 players only. The first round (right, across, left) must be done. It can only stop after that first left. A second round (left, across, right) only if all agree. Then an optional trade of 0 to 3 with the player across (the courtesy pass), which still happens if the Charleston stops. Jokers can never be passed. A blind pass of 1 to 3 tiles is allowed on the first left and the last right, the last pass of each round.
 
-**Turn.** Pick or call, swap for a Joker if possible, discard and name it. Turns go to the right.
+**Turn.** The game starts with East discarding their 14th tile. A turn begins when you pick or call a tile. Pick or call, swap for a Joker if possible, discard and name it. Turns go to the right.
 
-**Calling.** Only the latest discard, before the next player racks a new tile or discards. It must finish a group of 3 or more, or win the game. A called tile goes on top of the rack (new in the League's 2026 bulletin). Winning beats a group. For the same reason, whoever's turn comes sooner gets it, unless the other player already placed it on top of their rack or showed tiles. A concealed (C) hand can call only the winning tile.
+**Calling.** Only the latest discard, before the next player racks a new tile or discards. It must finish a group of 3 or more, or win the game. A called tile goes on top of the rack (new in the League's 2026 bulletin). Winning beats a group. For the same reason, whoever's turn comes sooner gets it, unless the other player already placed it on top of their rack or showed tiles. A concealed (C) hand can call only the winning tile. You must say you're calling ("call," "take," or similar). A tile can't be called until it's named right. Until you discard, you may still change the tiles you put face up.
 
-**Jokers.** Only in groups of 3 or more of the same tile, including sextets. Never in a single, a pair, NEWS, or a year such as 2026. A discarded Joker can't be called. Swap a real tile for a face-up Joker on any rack, on your turn, after picking or calling.
+**Jokers.** Only in groups of 3 or more of the same tile, including sextets. Never in a single, a pair, NEWS, or a year such as 2026. A discarded Joker can't be called. Swap a real tile for a face-up Joker on any rack, on your turn, after picking or calling. That includes the face-up groups of a dead hand, if they were put down before it died. A Joker you discard is named "Joker," "same," or the name of the tile thrown just before it.
 
 **Payment.** V is the hand's value.
 
@@ -21,7 +21,11 @@ American Mahjong as played under National Mah Jongg League rules, 2026. Last che
 | Won on a discard | Thrower 2V, others V | Thrower 4V, others 2V |
 | Picked it, or won by a Joker swap | Everyone 2V | Everyone 4V |
 
-Hands that can never use Jokers don't get the extra double. A dead hand still pays. If the tiles run out, nobody pays. If a tile is misnamed and someone calls it for Mahjong, the person who misnamed it pays 4V and nobody else pays.
+Hands that can never use Jokers (singles and pairs) don't get the extra double. A dead hand still pays. If the tiles run out, nobody pays. If a tile is misnamed and someone calls it for Mahjong, the game ends and the person who misnamed it pays 4V and nobody else pays. If someone puts a group face up with a misnamed tile, that hand is dead, and the misnamer pays nothing.
+
+**Dead hands.** A hand is dead with too few or too many tiles, or a wrong group face up. That player stops picking and discarding but still pays the winner. If 3 hands are dead (not from a Mahjong called by mistake), the game ends and nobody gets paid. Nobody should throw in their tiles until a Mahjong is checked.
+
+**Mahjong by mistake.** If the hand wasn't shown, play goes on with no penalty. If any of it was shown, that hand is dead. If one other player also showed their tiles because of it, the game goes on with the two players left. If more than one did, the game ends and the player who called it by mistake pays the one player with an untouched hand double the value of the hand they claimed. The app teaches the first part (in the dead hand list) and leaves the rest to this page.
 
 **After each game** East moves one seat to the right, no matter who won.
 
@@ -33,4 +37,4 @@ Hands that can never use Jokers don't get the extra double. A dead hand still pa
 - Rules FAQ: https://sloperama.com/mjfaq/mjfaq19.html
 - The tile set: https://www.ymimports.com/products/us-af017-d
 
-The back of the printed 2026 card was **not** seen directly. A new card and bulletin come out each year, usually with the card in spring, so recheck this page then and update "2026" where the app mentions it.
+On 2026-12-30 the owner shared photos of their printed 2026 card's rule pages, and the app and this page were checked against them. The card's hands are not copied anywhere in the app (see CLAUDE.md rule 1). A new card and bulletin come out each year, usually with the card in spring, so recheck this page then and update "2026" where the app mentions it.

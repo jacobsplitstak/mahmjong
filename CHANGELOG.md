@@ -9,6 +9,15 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.4.0 (2026-12-30)
+- New: Play together. East taps Host a party on the Play tab, and everyone else joins with a 4 letter code or a link sent in a text.
+- In a party, every phone shows the same step. Steps everyone does have a Done button, and the game moves on when the last person taps it.
+- Every phone shows whose turn it is, with a picture of the table from your own seat. Your phone takes you through your own turn.
+- Calling a tile, a dead hand, a win, or the tiles running out all show up on every phone. After a win, See who pays fills in the Score tab.
+- If a phone drops off, it joins back in on its own. A new phone can take over a seat whose phone is away. "Something wrong?" can fix whose turn it is or go back a step.
+- Playing on your own works just like before, with or without internet.
+- Checked the app against the rule pages of the 2026 card: a group put face up with a misnamed tile makes a hand dead, 3 dead hands end the game with nobody paid, and how to name a Joker you throw away.
+
 ## 1.3.1 (2026-12-30)
 - The website now counts visits with Cloudflare Web Analytics. It uses no cookies, and it never sees the names, hands, or scores you type in.
 

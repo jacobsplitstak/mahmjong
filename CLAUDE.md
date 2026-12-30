@@ -9,13 +9,13 @@ The owner is non-technical. Explain things in plain words.
 ```
 npm run build       # rebuilds dist/index.html from src/
 npm run serve       # http://localhost:8123   (add "-- --lan" to open it on a phone on the same Wi-Fi)
-npm run test:logic  # hand finder against brute force, a few seconds, no installs
-npm run test:app    # about 960 screen checks. Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
+npm run test:logic  # hand finder against brute force, and the party room rules. A few seconds, no installs
+npm run test:app    # about 980 screen checks, then a 4 phone party test (tests/party_test.py). Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
 ```
 
 **Live site:** https://mahmjong.app/ (domain bought on Cloudflare Registrar 2026-12-30, renews yearly). www.mahmjong.app, mahmjong.splitstak.com and mahmjong.jacoba1998.workers.dev also serve it; keep them so older home screen icons keep working.
 
-**Hosting:** Cloudflare Worker `mahmjong` (static assets only, `wrangler.jsonc` serves `dist/`), connected to GitHub repo `jacobsplitstak/mahmjong` with Workers Builds, the same way the owner's splitstak site is set up. Every push to `main` republishes. To update: add the changes to CHANGELOG.md (see rule 9), commit, then `npm run publish:site` (rebuilds, runs the logic tests and the screen checks, refuses if anything is uncommitted or GitHub has newer commits, pushes `main`). Always commit the rebuilt `dist/`. `dist/_headers` (from `src/pwa/_headers`) sets the live site's security headers. `npm run serve` sends the same headers, so check new features there before publishing.
+**Hosting:** Cloudflare Worker `mahmjong` (`wrangler.jsonc` serves `dist/` as files, and `worker/index.js` answers only `/party/CODE`, the "Play together" rooms, one Durable Object per code), connected to GitHub repo `jacobsplitstak/mahmjong` with Workers Builds, the same way the owner's splitstak site is set up. Every push to `main` republishes. To update: add the changes to CHANGELOG.md (see rule 9), commit, then `npm run publish:site` (rebuilds, runs the logic tests and the screen checks, refuses if anything is uncommitted or GitHub has newer commits, pushes `main`). Always commit the rebuilt `dist/`. `dist/_headers` (from `src/pwa/_headers`) sets the live site's security headers. `npm run serve` sends the same headers, so check new features there before publishing.
 
 GitHub Pages was tried first and abandoned: on 2026-12-30 every Pages job for this new repo (both the Actions workflow and "Deploy from a branch") sat queued and never started, while the owner's older repos had published fine. Don't move back to GitHub Pages without checking that this is fixed.
 
@@ -31,6 +31,7 @@ The untouched original is git tag `v1.0.0`. The byte-for-byte `verify` check was
 | `src/tiles.js` | Every tile drawn as SVG, including Chinese characters as outlines so no font is needed |
 | `src/solver.js` | The 10 starter hands and the hand finder |
 | `tools/build.js` | Joins them into `dist/index.html`, one file, no dependencies, no network requests. Also writes the install files (manifest, `sw.js`, icons) into `dist/` |
+| `worker/` | `room.mjs` is the "Play together" room logic. `index.js` runs it on Cloudflare. `tools/serve.js` runs the same logic locally |
 | `src/pwa/` | Web app manifest and service worker (home screen install, works offline) |
 | `dist/` | The whole website. Upload this folder to the host |
 | `docs/SPEC.md` | What every screen does, saved data, and the reasons behind odd-looking code |
@@ -46,7 +47,7 @@ Never edit `dist/index.html` by hand. Edit `src/` and run `npm run build`.
 
 1. **Never add the National Mah Jongg League's hands** to the app, tests, docs, or sample data. Their yearly card is copyrighted. The app ships only its own 10 starter hands. "My card" lets a person type in hands from a card they own, stored only on their device. Keep it that way: no syncing, sharing, or bundling of those hands.
 2. **Don't change a game rule from memory.** Check docs/RULES.md and its sources. Beginners will trust whatever the app says.
-3. **Keep it working with no account and no network requests.** If a change needs either, ask the owner first. The one exception, chosen by the owner on 2026-12-30: Cloudflare Web Analytics, which Cloudflare adds to the live page by itself, counts visits. The CSP in `src/pwa/_headers` allows only its script (static.cloudflareinsights.com) and its report (cloudflareinsights.com). The app's own code still makes no requests, and nothing a person types or saves is ever sent.
+3. **Keep it working with no account and no network requests.** If a change needs either, ask the owner first. The one exception, chosen by the owner on 2026-12-30: Cloudflare Web Analytics, which Cloudflare adds to the live page by itself, counts visits. The CSP in `src/pwa/_headers` allows only its script (static.cloudflareinsights.com) and its report (cloudflareinsights.com). The second exception, chosen by the owner on 2026-12-30: "Play together" (v1.4.0) connects phones through the room server at `/party/CODE` on the app's own hosts. Only party players' first names, seats, and the shared step go there, and a room is deleted 12 hours after its last tap. Playing alone still makes no requests. The app's own code still makes no requests, and nothing a person types or saves is ever sent.
 4. **Saved data must survive updates.** Keep the storage key and field names, or convert old data. Everything loaded goes through `clean()`. Add new fields there.
 5. **Escape anything a person typed** (player names, hand names, backups) with `esc()` before it goes into HTML.
 6. **Writing style:** plain everyday words a beginner's parent would understand. Short sentences. No em dashes. Say "face up," not "exposed," unless explaining the X on a card.
