@@ -13,7 +13,7 @@ npm run test:logic  # hand finder against brute force, a few seconds, no install
 npm run test:app    # about 960 screen checks. Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
 ```
 
-**Live site:** https://mahmjong.splitstak.com/ (custom domain on the owner's splitstak.com zone; https://mahmjong.jacoba1998.workers.dev/ also works)
+**Live site:** https://mahmjong.app/ (domain bought on Cloudflare Registrar 2026-12-30, renews yearly). www.mahmjong.app, mahmjong.splitstak.com and mahmjong.jacoba1998.workers.dev also serve it; keep them so older home screen icons keep working.
 
 **Hosting:** Cloudflare Worker `mahmjong` (static assets only, `wrangler.jsonc` serves `dist/`), connected to GitHub repo `jacobsplitstak/mahmjong` with Workers Builds, the same way the owner's splitstak site is set up. Every push to `main` republishes. To update: commit, then `npm run publish:site` (rebuilds, runs the logic tests, refuses if anything is uncommitted, pushes `main`). Always commit the rebuilt `dist/`.
 
