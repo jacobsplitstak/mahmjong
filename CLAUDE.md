@@ -13,7 +13,9 @@ npm run test:logic  # hand finder against brute force, a few seconds, no install
 npm run test:app    # about 960 screen checks. Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
 ```
 
-**Live site:** https://jacobsplitstak.github.io/mahmjong/ (repo `jacobsplitstak/mahmjong`). To update it: commit, then `npm run publish:site`. That rebuilds, runs the logic tests, pushes `main`, and pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves ("Deploy from a branch"). A GitHub Actions workflow was tried first, but its runs sat queued and never started on this account, so don't add one back without checking that.
+**Hosting:** Cloudflare Worker `mahmjong` (static assets only, `wrangler.jsonc` serves `dist/`), connected to GitHub repo `jacobsplitstak/mahmjong` with Workers Builds, the same way the owner's splitstak site is set up. Every push to `main` republishes. To update: commit, then `npm run publish:site` (rebuilds, runs the logic tests, refuses if anything is uncommitted, pushes `main`). Always commit the rebuilt `dist/`.
+
+GitHub Pages was tried first and abandoned: on 2026-12-30 every Pages job for this new repo (both the Actions workflow and "Deploy from a branch") sat queued and never started, while the owner's older repos had published fine. Don't move back to GitHub Pages without checking that this is fixed.
 
 The untouched original is git tag `v1.0.0`. The byte-for-byte `verify` check was retired at the MahmJong rename (v1.1.0). The saved-data key stays `mahj-buddy-2` on purpose so saved data survives.
 

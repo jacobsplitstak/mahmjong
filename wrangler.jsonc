@@ -1,0 +1,9 @@
+// Cloudflare settings. MahmJong is a Worker with static files only: it serves the dist/ folder.
+// Cloudflare is connected to the GitHub repo and republishes on every push to main.
+{
+  "name": "mahmjong",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
