@@ -50,6 +50,10 @@ Tap any tile for its name, how many there are, and what it gets confused with. A
 
 Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r g s` Red, Green, Soap, `F` Flower (`F1`-`F4` are drawings), `J` Joker. `V1`-`V4`, `U1`-`U4`, and `Z` are the spare Flowers and blanks.
 
+## Title screen game (v1.6.0)
+
+The header (shown only on the first Learn screen) is a toy. Tapping a rack tile adds `.down` (it tips back on its bottom edge with `rotateX`). While any tile is down the bird gets `.panic` (wing `#wing` flaps, body `#birdy` hops, `#alarm` "!" blinks). Tapping the bird plays a gust (`#gust` streaks and petals), stands tiles up right to left, then flips each to a random tile from `KINDS` plus Flowers and Joker. Taps are ignored for the 2 seconds of the gust. Nothing is saved. With reduced motion the same steps happen without movement.
+
 ## My card, typed (v1.5.0)
 
 The hand editor has a "type the line" box. Words are split on spaces, and a run of the same character is one group (2222 is a kong, 2026 is four singles), so it reads a line the way the card prints it. Each word with numbers or D gets a color button that cycles Blue, Green, Red, stored in `qc` by word position, so retyping keeps the colors. Groups over 6 are cut to 6 and anything past 14 tiles is left off, each with a note. Tapping groups in still works and rewrites the typed line (`qfor=null`).

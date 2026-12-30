@@ -207,6 +207,17 @@ with sync_playwright() as p:
     setst({'tab':'card'},'#hands');slow();ok(g.locator('.cg').count()==1 and not g.evaluate("document.querySelector('.cg').open"),'guide on My card, closed')
     click('[data-c=new]');ok('Every line on the card is a winning hand' in g.text_content('.cg'),'guide in the editor');g.click('.cg summary');g.fill('#qline','3333 8888');click('[data-qc="1"]')
     ok(g.evaluate("document.querySelector('.cg').open"),'guide stays open');g.set_viewport_size({'width':320,'height':640});ok(wide()<=0,'guide fits 320');g.set_viewport_size({'width':390,'height':844})
+    # the header game: tap a tile and it falls over, the bird panics, tap the bird and a gust stands them up with new tiles
+    setst({},'#learn');before=st();rk=g.locator('#rack svg');rk.nth(2).click();rk.nth(6).click();g.wait_for_timeout(100)
+    downs=lambda:g.evaluate("[...document.querySelectorAll('#rack svg')].map(s=>s.classList.contains('down'))")
+    ok(downs()==[False,False,True,False,False,False,True,False,False],'tapped tiles fall '+str(downs()));ok(g.evaluate("document.querySelector('#bird').classList.contains('panic')"),'bird panics')
+    rk.nth(2).click();ok(downs().count(True)==2,'a fallen tile stays down')
+    g.locator('#bird').click();g.wait_for_timeout(150);rk.nth(0).click();ok(not downs()[0],'no knocking over during the gust')
+    g.wait_for_timeout(2600);ok(downs().count(True)==0,'gust stands them up');ok(not g.evaluate("document.querySelector('#bird').classList.contains('panic')"),'bird rests')
+    ok(g.evaluate("[...document.querySelectorAll('#rack use')].every(u=>document.getElementById(u.getAttribute('href').slice(1)))"),'new tiles all draw')
+    ok(g.evaluate("[...document.querySelectorAll('#rack svg')].every(s=>s.getAttribute('aria-label')&&!s.getAttribute('aria-label').includes('undefined'))"),'new tiles named')
+    ok(st()==before,'the game saves nothing');rk.nth(0).click();ok(downs()[0],'can play again')
+    g.emulate_media(reduced_motion='reduce');g.locator('#bird').click();g.wait_for_timeout(2600);ok(downs().count(True)==0,'gust works with reduced motion');g.emulate_media(reduced_motion='no-preference')
     # typed names can't flip the text direction
     setst({'names':['\u202eAnn','','','']},'#score');ok(g.input_value('#nm0')=='Ann','bidi stripped')
     # the app open twice: a tap in one copy keeps what the other copy saved

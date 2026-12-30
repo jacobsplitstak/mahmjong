@@ -33,10 +33,29 @@ main>section{scroll-margin-top:5000px}
 <style>
 #top{background:var(--felt);color:#fff;overflow:hidden}#top>div{max-width:680px;margin:0 auto;padding:18px 16px 0;position:relative}
 #top h1{max-width:7.5em}#top p{margin-top:6px;max-width:13em}#bird{position:absolute;right:0;top:0;width:min(46%,230px);height:auto}
-#rack{display:flex;justify-content:center;gap:4px;margin-top:16px}#rack svg{width:calc((100% - 32px)/9);height:auto}#top.tiny{position:absolute;width:1px;height:1px;clip-path:inset(50%)}#ledge{height:16px;background:#7a3a1c;border-top:4px solid #a85d30}
+#rack{display:flex;justify-content:center;gap:4px;margin-top:16px;perspective:520px}#rack svg{width:calc((100% - 32px)/9);height:auto}
+/* the header game: tap a tile and it falls over backwards. Tap the bird and a gust stands them all back up */
+#top{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#rack svg,#bird{cursor:pointer;touch-action:manipulation}
+#rack svg{transform-origin:50% 100%;--tz:0deg}
+#rack .down{transform:rotateX(84deg) rotateZ(var(--tz));filter:brightness(.78);animation:fall .6s cubic-bezier(.5,0,.9,.5) both}
+#rack .up{animation:rise .5s cubic-bezier(.2,.7,.35,1.25) both}#rack .spin{animation:spin .32s ease-in-out both}
+@keyframes fall{0%{transform:none;filter:none}68%{transform:rotateX(88deg) rotateZ(var(--tz))}82%{transform:rotateX(72deg) rotateZ(var(--tz))}100%{transform:rotateX(84deg) rotateZ(var(--tz));filter:brightness(.78)}}
+@keyframes rise{0%{transform:rotateX(84deg) rotateZ(var(--tz));filter:brightness(.78)}70%{transform:rotateX(-12deg)}100%{transform:none;filter:none}}
+@keyframes spin{50%{transform:rotateY(90deg)}}
+#wing{transform-box:view-box;transform-origin:134px 53px}#birdy{transform-box:view-box;transform-origin:150px 96px}#alarm{opacity:0;transition:opacity .2s}
+#bird.panic #wing{animation:flap .14s ease-in-out infinite alternate}#bird.panic #birdy{animation:hop .28s ease-in-out infinite alternate}#bird.panic #alarm{opacity:1;animation:blink .5s steps(2) infinite}
+#bird.gusting #wing{animation:beat .55s ease-out}#bird.gusting #birdy{animation:puff .55s ease-out}
+@keyframes flap{from{transform:rotate(6deg)}to{transform:rotate(-48deg)}}@keyframes hop{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-7px) rotate(3deg)}}
+@keyframes beat{30%{transform:rotate(-70deg)}65%{transform:rotate(14deg)}}@keyframes puff{30%{transform:translateY(-4px) scale(1.04)}}@keyframes blink{50%{opacity:.25}}
+#gust{position:absolute;left:0;right:0;top:20px;bottom:0;pointer-events:none;overflow:hidden}
+#gust i{position:absolute;right:0;height:4px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff 40%,rgba(255,255,255,.7) 70%,transparent);opacity:0}
+#gust b{position:absolute;right:-14px;width:11px;height:11px;border-radius:70% 0 70% 0;background:#e8607a;opacity:0}#gust b:nth-child(7){top:22%;--d:.05s}#gust b:nth-child(8){top:48%;--d:.18s}#gust b:nth-child(9){top:70%;--d:.1s}#gust b:nth-child(10){top:88%;--d:.26s}
+#top.gusty #gust b{animation:petal 1.1s cubic-bezier(.35,.5,.5,1) var(--d) both}@keyframes petal{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}50%{transform:translate(-340px,-14px) rotate(300deg)}90%{opacity:1}100%{transform:translate(-720px,10px) rotate(620deg);opacity:0}}
+#gust i:nth-child(1){top:38%;width:46%;--d:0s}#gust i:nth-child(2){top:52%;width:60%;--d:.06s}#gust i:nth-child(3){top:64%;width:38%;--d:.12s}#gust i:nth-child(4){top:74%;width:55%;--d:.03s}#gust i:nth-child(5){top:84%;width:42%;--d:.15s}#gust i:nth-child(6){top:93%;width:50%;--d:.09s}
+#top.gusty #gust i{animation:blow .8s cubic-bezier(.3,.6,.4,1) var(--d) both}@keyframes blow{0%{transform:translateX(30%);opacity:0}25%{opacity:1}100%{transform:translateX(-240%);opacity:0}}#top.tiny{position:absolute;width:1px;height:1px;clip-path:inset(50%)}#ledge{height:16px;background:#7a3a1c;border-top:4px solid #a85d30}
 </style>
-<header id="top"><div><svg id="bird" viewBox="0 0 230 140" aria-hidden="true"><path d="M230 104C190 96 168 108 132 92 116 85 104 88 84 80M168 101C172 78 186 66 206 58M206 58C214 44 224 38 230 34" stroke="#3a2417" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#e8607a"><circle cx="206" cy="50" r="6"/><circle cx="214" cy="56" r="6"/><circle cx="211" cy="65" r="6"/><circle cx="201" cy="65" r="6"/><circle cx="198" cy="56" r="6"/><circle cx="96" cy="74" r="5"/><circle cx="103" cy="79" r="5"/><circle cx="100" cy="87" r="5"/><circle cx="92" cy="87" r="5"/><circle cx="89" cy="79" r="5"/><circle cx="196" cy="108" r="5"/><circle cx="203" cy="113" r="5"/><circle cx="200" cy="121" r="5"/><circle cx="192" cy="121" r="5"/><circle cx="189" cy="113" r="5"/><circle cx="224" cy="30" r="5"/><circle cx="184" cy="72" r="4"/></g><g fill="#f2b632"><circle cx="206" cy="58" r="3"/><circle cx="96" cy="81" r="2.600"/><circle cx="196" cy="115" r="2.600"/></g><path d="M171 62L204 30 178 72Z" fill="#4a3626"/><path d="M106 58C106 42 120 34 134 38 152 42 172 52 180 66 170 86 142 94 124 84 112 78 106 70 106 58Z" fill="#d6a55c"/><path d="M118 72C124 82 142 86 156 80 148 92 126 92 118 72Z" fill="#fff6e4"/><path d="M130 50C146 46 168 54 182 68 164 74 142 70 130 50Z" fill="#5d4430"/><path d="M140 56C152 56 164 62 172 68" stroke="#d6a55c" stroke-width="2" fill="none"/><path d="M107 52C112 38 126 34 136 40 128 48 116 48 107 52Z" fill="#5d4430"/><path d="M107 55L94 60 108 63Z" fill="#33241a"/><circle cx="116" cy="54" r="4" fill="#fff6e4"/><circle cx="116" cy="54" r="2.300" fill="#17211d"/><path d="M136 86L134 95M146 87L146 97" stroke="#33241a" stroke-width="3" stroke-linecap="round"/></svg>
-<h1>MahmJong</h1><p>Learn it, then keep this open while you play.</p><div id="rack" aria-hidden="true"></div></div><div id="ledge"></div></header>
+<header id="top"><div><svg id="bird" viewBox="0 0 230 140" aria-hidden="true"><path d="M230 104C190 96 168 108 132 92 116 85 104 88 84 80M168 101C172 78 186 66 206 58M206 58C214 44 224 38 230 34" stroke="#3a2417" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#e8607a"><circle cx="206" cy="50" r="6"/><circle cx="214" cy="56" r="6"/><circle cx="211" cy="65" r="6"/><circle cx="201" cy="65" r="6"/><circle cx="198" cy="56" r="6"/><circle cx="96" cy="74" r="5"/><circle cx="103" cy="79" r="5"/><circle cx="100" cy="87" r="5"/><circle cx="92" cy="87" r="5"/><circle cx="89" cy="79" r="5"/><circle cx="196" cy="108" r="5"/><circle cx="203" cy="113" r="5"/><circle cx="200" cy="121" r="5"/><circle cx="192" cy="121" r="5"/><circle cx="189" cy="113" r="5"/><circle cx="224" cy="30" r="5"/><circle cx="184" cy="72" r="4"/></g><g fill="#f2b632"><circle cx="206" cy="58" r="3"/><circle cx="96" cy="81" r="2.600"/><circle cx="196" cy="115" r="2.600"/></g><g id="birdy"><path d="M171 62L204 30 178 72Z" fill="#4a3626"/><path d="M106 58C106 42 120 34 134 38 152 42 172 52 180 66 170 86 142 94 124 84 112 78 106 70 106 58Z" fill="#d6a55c"/><path d="M118 72C124 82 142 86 156 80 148 92 126 92 118 72Z" fill="#fff6e4"/><g id="wing"><path d="M130 50C146 46 168 54 182 68 164 74 142 70 130 50Z" fill="#5d4430"/><path d="M140 56C152 56 164 62 172 68" stroke="#d6a55c" stroke-width="2" fill="none"/></g><path d="M107 52C112 38 126 34 136 40 128 48 116 48 107 52Z" fill="#5d4430"/><path d="M107 55L94 60 108 63Z" fill="#33241a"/><circle cx="116" cy="54" r="4" fill="#fff6e4"/><circle cx="116" cy="54" r="2.300" fill="#17211d"/><path d="M136 86L134 95M146 87L146 97" stroke="#33241a" stroke-width="3" stroke-linecap="round"/></g><text id="alarm" x="82" y="44" font-size="34" stroke="#3a2417" stroke-width="1.5" paint-order="stroke" font-weight="700" fill="#f2b632" font-family="Rubik,system-ui,sans-serif">!</text></svg>
+<h1>MahmJong</h1><p>Learn it, then keep this open while you play.</p><div id="rack" aria-hidden="true"></div><div id="gust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div></div><div id="ledge"></div></header>
 
 <main>
 <section id="learn" class="wrap" aria-label="Learn"></section>
@@ -560,6 +579,18 @@ document.addEventListener('visibilitychange',()=>{if(S.wake&&'wakeLock' in navig
 /* phones drop quiet connections, so say something every 20 seconds, and reconnect if the room has gone quiet */
 setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(pc.seen&&Date.now()-pc.seen>50000){pc.seen=0;pc.ws.close()}}},20000);
 $('rack').innerHTML=X('B1 D5x2 C8 r g F1 F3 J');
+/* ---------- the header game. Nothing is saved, and it never gets in the way of the app ---------- */
+{const rk=$('rack'),bird=$('bird'),top=$('top'),POOL=[...KINDS,'F1','F2','F3','F4','J'].filter(k=>k!='F');let busy=0;
+ const ts=()=>[...rk.querySelectorAll('svg')],mood=()=>bird.classList.toggle('panic',ts().some(t=>t.classList.contains('down')));
+ rk.addEventListener('click',e=>{const t=e.target.closest('svg');if(!t||busy||t.classList.contains('down'))return;
+  t.style.setProperty('--tz',(Math.random()*12-6).toFixed(1)+'deg');t.classList.remove('up','spin');t.classList.add('down');mood()});
+ bird.addEventListener('click',()=>{if(busy)return;busy=1;const l=ts(),n=l.length;
+  bird.classList.remove('panic','gusting');top.classList.remove('gusty');void top.offsetWidth;bird.classList.add('gusting');top.classList.add('gusty');
+  /* the wind comes from the bird on the right, so the right-hand tiles stand up first */
+  l.forEach((t,i)=>setTimeout(()=>{if(t.classList.contains('down')){t.classList.remove('down');t.classList.add('up')}},200+(n-1-i)*55));
+  const shuffle=200+n*55+500;
+  l.forEach((t,i)=>setTimeout(()=>{t.classList.remove('up');t.classList.add('spin');setTimeout(()=>{const k=POOL[Math.random()*POOL.length|0];t.querySelector('use').setAttribute('href','#t-'+k);t.setAttribute('aria-label',tname(k))},160)},shuffle+i*45));
+  setTimeout(()=>{l.forEach(t=>t.classList.remove('spin'));bird.classList.remove('gusting');top.classList.remove('gusty');busy=0;mood()},shuffle+n*45+400)})}
 const boot=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=clean(o);if(!NET)S.party=null;joinLink();if(S.party)pconnect();show();announce(true);if(S.wake&&'wakeLock' in navigator)wakeSet()};
 boot();
 // Install to home screen and work offline. Only on a real web address: opening the file directly skips this.

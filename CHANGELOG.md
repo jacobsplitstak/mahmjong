@@ -9,6 +9,10 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.6.0 (2026-12-30)
+- A little game on the title screen. Tap a tile at the top and it falls over backwards, and the bird flaps in a panic.
+- Tap the bird and a gust of wind stands every tile back up, with a new set of tiles each time.
+
 ## 1.5.1 (2026-12-30)
 - My card has a new "How to read your card" guide: which parts of a line to type, what the ink colors and dragons mean, and how to answer the questions from the note in ( ).
 
