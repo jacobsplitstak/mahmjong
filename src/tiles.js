@@ -29,7 +29,7 @@ function face(t){const k=t[0],n=+t[1]||0,ix=c=>tx(3,9.8,9,TR,c);
  if(k=='J')return tx(17,10.5,8.3,TR,'JOKER','middle')+`<circle cx="17" cy="27.500" r="12.200" fill="none" stroke="${TB}" stroke-width="2"/><path d="M10 33C9 26 13 20 19 20 25 20 26 26 22 28 18 30 14 28 15 31 16 35 22 35 25 32" stroke="${TG}" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M9 25L12 24M14 19L15.500 21.500M21 18L20.500 20.500M26 23L23.500 24M12 36L14 34M19 38L19 35.500M25 35L23.500 33.500M18.500 24.500L21 24" stroke="${TG}" stroke-width="1.400" stroke-linecap="round"/>`;
  return ''}
 const TNAME={N:'North',E:'East',W:'West',S:'South',r:'Red Dragon',g:'Green Dragon',s:'White Dragon (Soap)',J:'Joker',Z:'Blank'};
-const tname=t=>({D:' Dot',B:' Bam',C:' Crak'}[t[0]]?t[1]+{D:' Dot',B:' Bam',C:' Crak'}[t[0]]:'FVU'.includes(t[0])?'Flower':TNAME[t]);
+const tname=t=>({D:' Dot',B:' Bam',C:' Crak'}[t[0]]?t[1]+{D:' Dot',B:' Bam',C:' Crak'}[t[0]]:t[0]=='F'?'Flower':'VU'.includes(t[0])?'Spare Flower':TNAME[t]);
 const frame=`<rect x=".8" y=".8" width="32.400" height="44.400" rx="4.500" fill="${TW}" stroke="${TK}" stroke-width="1.200"/>`;
 const tileSvg=(t,w=34)=>`<svg role="img" aria-label="${tname(t)}" width="${w}" height="${(w*46/34).toFixed(1)}" viewBox="0 0 34 46" style="display: block; flex: none">${frame}${face(t)}</svg>`;
 const ALL=[...'DBC'].flatMap(s=>[1,2,3,4,5,6,7,8,9].map(n=>s+n)).concat([...'NEWSrgs'],['F1','F2','F3','F4','J','V1','V2','V3','V4','U1','U2','U3','U4','Z']);

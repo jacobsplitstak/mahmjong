@@ -1,2 +1,2 @@
-# Keep every byte as is. Line-ending changes on Windows would break "npm run verify".
+# Keep every byte as is, so the built files match exactly on every computer.
 * -text

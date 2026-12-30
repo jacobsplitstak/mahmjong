@@ -15,7 +15,7 @@ npm run test:app    # about 960 screen checks. Needs: pip install -r tests/requi
 
 **Live site:** https://mahmjong.app/ (domain bought on Cloudflare Registrar 2026-12-30, renews yearly). www.mahmjong.app, mahmjong.splitstak.com and mahmjong.jacoba1998.workers.dev also serve it; keep them so older home screen icons keep working.
 
-**Hosting:** Cloudflare Worker `mahmjong` (static assets only, `wrangler.jsonc` serves `dist/`), connected to GitHub repo `jacobsplitstak/mahmjong` with Workers Builds, the same way the owner's splitstak site is set up. Every push to `main` republishes. To update: commit, then `npm run publish:site` (rebuilds, runs the logic tests, refuses if anything is uncommitted, pushes `main`). Always commit the rebuilt `dist/`.
+**Hosting:** Cloudflare Worker `mahmjong` (static assets only, `wrangler.jsonc` serves `dist/`), connected to GitHub repo `jacobsplitstak/mahmjong` with Workers Builds, the same way the owner's splitstak site is set up. Every push to `main` republishes. To update: add the changes to CHANGELOG.md (see rule 9), commit, then `npm run publish:site` (rebuilds, runs the logic tests and the screen checks, refuses if anything is uncommitted or GitHub has newer commits, pushes `main`). Always commit the rebuilt `dist/`. `dist/_headers` (from `src/pwa/_headers`) sets the live site's security headers. `npm run serve` sends the same headers, so check new features there before publishing.
 
 GitHub Pages was tried first and abandoned: on 2026-12-30 every Pages job for this new repo (both the Actions workflow and "Deploy from a branch") sat queued and never started, while the owner's older repos had published fine. Don't move back to GitHub Pages without checking that this is fixed.
 
@@ -52,3 +52,4 @@ Never edit `dist/index.html` by hand. Edit `src/` and run `npm run build`.
 6. **Writing style:** plain everyday words a beginner's parent would understand. Short sentences. No em dashes. Say "face up," not "exposed," unless explaining the X on a card.
 7. **Phone first:** no sideways scrolling at 320 px, tap targets of 44 px or more where there is room, readable in light and dark.
 8. Run `npm run test:logic` and `npm run test:app` after changes, and add a check for each bug you fix.
+9. **Changelog for every release.** Raise `version` in package.json and add a section at the top of CHANGELOG.md: `## 1.4.0 (YYYY-MM-DD)` then one `- ` line per change, in the writing style of rule 6. The build puts the newest 5 into the app's "What's new" footer and refuses to build if the top version doesn't match package.json.

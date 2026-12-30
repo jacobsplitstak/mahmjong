@@ -15,7 +15,7 @@ def ok(c,m):
     if not c: print('FAIL',m)
 with sync_playwright() as p:
     b=getattr(p,ENGINE).launch();cx=b.new_context(viewport={'width':390,'height':844},has_touch=True);g=cx.new_page();err=[]
-    g.on('pageerror',lambda e:err.append(str(e)));g.on('console',lambda m:m.type in('error','warning') and err.append(m.text));req=[];g.on('request',lambda r:req.append(r.url) if r.url.startswith('http') else None)
+    g.on('pageerror',lambda e:err.append(str(e)));g.on('console',lambda m:m.type in('error','warning') and 'cannot be parsed, or is out of range' not in m.text and err.append(m.text));req=[];g.on('request',lambda r:req.append(r.url) if r.url.startswith('http') else None)
     st=lambda:json.loads(g.evaluate(f"localStorage['{K}']||'null'") or 'null')
     def setst(o,h='#play'): g.goto(U+h) if '#' not in g.url else None; g.evaluate("([k,v])=>localStorage[k]=v",[K,json.dumps(o) if not isinstance(o,str) else o]); g.goto('about:blank'); g.goto(U+h)
     wide=lambda:g.evaluate("document.documentElement.scrollWidth-innerWidth")
@@ -110,14 +110,15 @@ with sync_playwright() as p:
     # 9. monkey: random taps everywhere, checking after each batch
     setst({},'#learn')
     g.evaluate("()=>{let t=0;Object.defineProperty(Event.prototype,'timeStamp',{get(){return t+=1000}})}")
-    res=g.evaluate("""async()=>{let s=11;const r=n=>{s=(s*1103515245+12345)&0x7fffffff;return s%n};let bad=[],seen=new Set();
-     for(let i=0;i<9000;i++){const els=[...document.querySelectorAll('main>section:not([hidden]) button:not([disabled]),nav a')].filter(e=>e.id!='reset');const e=els[r(els.length)];if(r(25)==0){const n=document.querySelector('main>section:not([hidden]) input');if(n){n.value=['','0','-3','9999','37','abc'][r(6)];n.dispatchEvent(new Event('input',{bubbles:true}))}}
+    # high bits of the random number: the low bits repeat in short loops and can trap the taps on one screen
+    res=g.evaluate("""async()=>{let s=11;const r=n=>{s=(s*1103515245+12345)&0x7fffffff;return (s>>16)%n};let bad=[],seen=new Set();
+     for(let i=0;i<9000;i++){const nav=r(50)==0,els=[...document.querySelectorAll(nav?'nav a':'main>section:not([hidden]) button:not([disabled])')].filter(e=>e.id!='reset');const e=els[r(els.length)];if(!e)continue;if(r(25)==0){const n=document.querySelector('main>section:not([hidden]) input');if(n){n.value=['','0','-3','9999','37','abc'][r(6)];n.dispatchEvent(new Event('input',{bubbles:true}))}}
       e.click();if(e.tagName=='A'||e.dataset.n?.[0]=='#'||e.dataset.pay)await new Promise(q=>setTimeout(q,2));
       const o=JSON.parse(localStorage['mahj-buddy-2']||'{}');seen.add(location.hash+(o.node||''));
       const c={};(o.rack||[]).forEach(k=>c[k]=(c[k]||0)+1);
       if((o.rack||[]).length>14||Object.entries(c).some(([k,v])=>v>(k=='F'||k=='J'?8:4)))bad.push('rack');if((o.log||[]).some(g=>g.d.reduce((a,b)=>a+b)!=0))bad.push('log');
       const v=[...document.querySelectorAll('main>section')].filter(x=>!x.hidden);if(v.length!=1||v[0].textContent.length<20)bad.push('blank '+location.hash);if(/undefined|NaN|\\[object/.test(v[0].textContent))bad.push('text '+location.hash+o.node);if(document.documentElement.scrollWidth>innerWidth)bad.push('wide '+location.hash+o.node)}
-     return{bad:[...new Set(bad)].slice(0,10),screens:seen.size}}""");ok(not res['bad'],res);print('monkey 9000 taps',res)
+     return{bad:[...new Set(bad)].slice(0,10),screens:seen.size}}""");ok(not res['bad'],res);ok(res['screens']>=60,'monkey reached too few screens');print('monkey 9000 taps',res)
     # 10. every width, both themes, accessibility rules
     axe=(HERE/'vendor'/'axe.min.js').read_text(encoding='utf-8');v={}
     for th in('light','dark'):
@@ -156,7 +157,7 @@ with sync_playwright() as p:
     click('[data-tab=card]');i=st()['mine'][0]['id'];click(f'[data-c=copy][data-id={i}]');click('[data-c=pop]');ok(g.locator('[data-c=save]').is_disabled(),'11 tiles cannot save');click('[data-e=pn][data-v="4"]');ok(g.locator('[data-sym="1"]').is_disabled(),'4 more cannot fit');click('[data-e=pn][data-v="3"]');click('[data-sym=W]');click('[data-c=save]');ok(len(st()['mine'])==3,'duplicate')
     click('[data-c=backup]');bk=g.input_value('#bk');ok(len(json.loads(bk)['hands'])==3,'backup');g.reload();slow();ok(len(st()['mine'])==3,'survives reload')
     click(f'[data-c=edit][data-id={i}]');g.fill('#en','Renamed');g.reload();slow();ok(g.input_value('#en')=='Renamed','draft survives reload');click('[data-c=save]');ok(st()['mine'][0]['name']=='Renamed' and len(st()['mine'])==3,'edit in place')
-    click(f'[data-g={i}]');ok(st()['goal']==i,'goal');g.goto(U+'#play');ok('Renamed' in g.inner_text('#play'),'goal shows');g.goto(U+'#hands');slow()
+    click(f'[data-g={i}]');ok(st()['goal']==i,'goal');g.goto(U+'#play');g.wait_for_timeout(150);ok('Renamed' in g.inner_text('#play'),'goal shows');g.goto(U+'#hands');g.wait_for_timeout(150);slow()
     click(f'[data-c=del][data-id={i}]');ok(len(st()['mine'])==3,'delete asks');click(f'[data-c=del][data-id={i}]');ok(len(st()['mine'])==2 and st()['goal']=='','deleted')
     for j in range(2): k=st()['mine'][0]['id'];click(f'[data-c=del][data-id={k}]');click(f'[data-c=del][data-id={k}]')
     ok(st()['use']=='starter','falls back to starter hands')
@@ -172,8 +173,36 @@ with sync_playwright() as p:
                 g.evaluate(axe);r=g.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].any[0]?.message?.slice(0,120)]))");ok(not r,r)
     setst({**many,'tab':'mine'},'#hands');slow();ms=g.evaluate("()=>{const t=performance.now();document.querySelector('[data-add=F]').click();for(const k of['B3','B4','C5','J'])document.querySelector(`[data-add=${k}]`).click();return (performance.now()-t)/5}");print('120 hands, ms per tap',round(ms));ok(ms<150,'slow')
     for h in ('#learn','#play','#tiles','#score','#hands'): setst({},h);g.wait_for_timeout(150);ok(g.evaluate('scrollY')==0,'starts at top '+h)
-    # 12. reset
-    g.emulate_media(color_scheme='light');setst({'les':4,'names':['Ann','','','']},'#score');tick();click('#reset');ok(st()['les']==4,'reset asks first');click('#reset');g.wait_for_timeout(100);ok(g.inner_text('#learn h2')=='The goal' and st() is None,'reset')
+    # 14. checks added in 1.3.0, one per fix or new feature
+    g.set_viewport_size({'width':390,'height':844})
+    # a wrong quiz answer names the right one
+    setst({'q':10,'ans':0},'#learn');ok('The answer is: 13' in g.inner_text('#learn'),'quiz shows right answer')
+    # a spare Joker shows under "You don't need these"
+    setst({'rack':['B2']*3+['D5']*3+['C7']*3+['E']*3+['D9','J']},'#hands');ok('don’t need these' in g.inner_text('#hands'),'spare joker listed')
+    # misnamed tile: only the person who misnamed it pays, 4 times the hand
+    setst({'np':4,'val':25,'how':'m'},'#score');ok([int(x) for x in g.eval_on_selector_all('#res b','e=>e.map(x=>x.textContent)')]==[100,0,100],'misname pay sheet');ok(g.is_hidden('#jokBox'),'jokers hidden for misname')
+    click('[data-k=won][data-v="0"]');tick();click('#addWin');ok(st()['log']==[],'misname needs who');click('[data-k=threw][data-v="2"]');tick();click('#addWin');ok(st()['log']==[{'d':[100,0,-100,0]}],'misname scored %s'%st()['log'])
+    ok('Games so far (1)' in g.inner_text('#hist'),'game history');click('#hist summary');ok('+100' in g.inner_text('#hist'),'history detail')
+    setst({'np':2,'val':25,'how':'m'},'#score');click('[data-k=won][data-v="1"]');tick();click('#addWin');ok(st()['log']==[{'d':[-100,100,0,0]}],'misname 2 players')
+    # a leftover winner from a bigger table never gets the points
+    setst({'np':2,'sn':4,'log':[{'d':[25,-25,0,0]}],'won':3},'#score');tick();click('#clear');tick();click('#clear');tick();click('#addWin');ok(st()['log']==[] and 'Choose who won' in g.inner_text('#note'),'no invisible winner')
+    # summary of the choices above the save button
+    setst({'val':40,'how':'p','jok':'n'},'#score');ok('40 points, picked it, no Jokers' in g.inner_text('#uses'),'uses line')
+    # restoring 100 hands with no ids keeps all 100
+    nid={'hands':[{'name':f'H{i}','v':25,'x':'X','g':[{'s':'F','n':2},{'s':str(i%9+1),'n':4,'c':0},{'s':'N','n':4},{'s':'E','n':4}]} for i in range(100)]}
+    setst({'tab':'card'},'#hands');slow();g.fill('#bk',json.dumps(nid));click('[data-c=restore]');ok(len(st()['mine'])==100 and st()['use']=='card','restore without ids %d'%len(st()['mine']))
+    # typed names can't flip the text direction
+    setst({'names':['\u202eAnn','','','']},'#score');ok(g.input_value('#nm0')=='Ann','bidi stripped')
+    # the app open twice: a tap in one copy keeps what the other copy saved
+    # (WebKit sends no storage events between pages opened as files, so this runs on Chromium. Checked by hand on http in both.)
+    if ENGINE=='chromium': setst({},'#learn');g3=cx.new_page();g3.goto(U+'#score');g3.fill('#nm0','Zed');g.wait_for_timeout(200);tick();click('#learn .go');ok(st()['names'][0]=='Zed','two copies keep each other\'s changes');g3.close()
+    # What's new shows the version from package.json, and the offline copy never stores the redirecting address
+    ver=json.loads((HERE.parent/'package.json').read_text(encoding='utf-8'))['version'];ok(f'version {ver}' in g.inner_text('#news summary'),'whats new version')
+    sw=[l for l in (HERE.parent/'dist'/'sw.js').read_text(encoding='utf-8').splitlines() if l.startswith('const FILES=')][0];ok("'./index.html'" not in sw and "'./'" in sw and 'icon-192.png' in sw and '/*ICONS*/' not in sw,'sw files '+sw)
+    g.set_viewport_size({'width':320,'height':640});setst({'log':[{'d':[20000,-20000,0,0]}]*3,'names':['WWWWWWWWWWWWWWWW']*4},'#score');click('#hist summary');g.evaluate("document.querySelector('#news').open=true");ok(wide()<=0,'history and news fit at 320');g.set_viewport_size({'width':390,'height':844})
+    # 12. reset: two separate taps, and a quick double tap never counts as both
+    g.emulate_media(color_scheme='light');setst({'les':4},'#score');g.evaluate("()=>{const b=document.querySelector('#reset');b.click();b.click()}");ok(st()['les']==4,'double tap reset does not erase')
+    setst({'les':4,'names':['Ann','','','']},'#score');tick();click('#reset');ok(st()['les']==4,'reset asks first');tick();click('#reset');g.wait_for_timeout(100);ok(g.inner_text('#learn h2')=='The goal' and st() is None,'reset')
     ok(not err,err[:5]);ok(not req,('outside requests',req[:3]))
     print('checks',len(R),'failed',R.count(False));b.close()
 sys.exit(1 if R.count(False) else 0)

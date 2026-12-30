@@ -41,6 +41,8 @@ Tap any tile for its name, how many there are, and what it gets confused with. A
 | `goal`, `rack`, `tab`, `use` | Goal hand id, entered tiles, Hands sub-tab (`mine`, `all`, `card`), which list the finder uses (`starter`, `card`) |
 | `mine`, `ed` | My card hands `{id,name,x,v,sh,g:[{s,n,c}]}`, and the unfinished one being edited |
 | `tip` | 1 once the install popup has been closed, so it only shows on the first visit (v1.2.0) |
+| `wake` | 1 when "Keep the screen from going dark" is on (v1.3.0). Asked for again each time the app comes back into view |
+| `how` | Also `m` since v1.3.0: a misnamed tile was called for Mahjong. The misnamer (stored in `threw`) pays 4 times the value and nobody else pays. Jokers don't change it |
 | `tile` | Tile picked in the Tiles tab |
 | `val`, `how`, `jok` | Hand value, `d` discard or `p` picked, Jokers `y` / `n` / `x` (can't use any) |
 | `names`, `log`, `won`, `threw`, `sn` | Scoreboard. `log` is a list of `{d:[4 changes]}` that each add up to 0 |
@@ -55,6 +57,11 @@ Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r
 - **`window.claude?.hot` lines:** removed at v1.1.0 now that the app has its own home.
 - **Install and offline (v1.1.0):** `src/pwa/manifest.webmanifest` and `src/pwa/sw.js` are copied into `dist/` by the build, with icons from `assets/`. The service worker keeps every file in a cache named from a hash of the files, so a new build replaces the old cache. The manifest and icon links are added by script only when the page is on http(s), so opening `dist/index.html` directly (as the tests do) makes no extra requests.
 - **Install popup (v1.2.0):** On the first visit to the real website, a popup explains how to put the app on a home screen. It guesses iPhone, Android, or computer (and which computer browser) from the browser, and has buttons to switch. Where Chrome or Edge offers its own install prompt, it adds an "Install MahmJong" button. It never shows when the page is opened as a file (so the tests never see it) or when the app is already installed. "How to put this app on your phone or computer" at the bottom of the page opens it again.
+- **Updates (v1.3.0):** The service worker caches only `./` for the page. Cloudflare answers `./index.html` with a 307 to `./`, and browsers refuse a cached redirect for a page load, so every navigation is answered with the cached `./`. The page checks for a new `sw.js` each time it comes back into view, and when a new one takes over it shows "MahmJong was updated. Tap here to load the new version." The build writes the icon list into `sw.js`, includes `sw.js` in the version hash, and stops if a listed file is missing.
+- **Security headers (v1.3.0):** `src/pwa/_headers` is copied to `dist/_headers`, which Cloudflare reads (it is not served). The CSP allows inline script and style, data: fonts, and same-origin worker and fetches, which is all the app uses. `npm run serve` sends the same headers.
+- **Two copies open (v1.3.0):** a `storage` listener reloads `S` through `clean()` when another tab or the home screen app saves, so one copy never overwrites the other with stale data.
+- **Screen readers (v1.3.0):** screens are redrawn with innerHTML, which would rebuild any live region inside them. Parts marked `data-say` are copied into the one live region `#say` after each tap instead.
+- **What's new (v1.3.0):** built from CHANGELOG.md into the footer by `tools/build.js` (see CLAUDE.md rule 9).
 - **`meta name="description"`:** replaced the Claude-only `claude:search` tag at the MahmJong rename.
 - **Fonts are inside the file:** so it makes no outside requests.
 
