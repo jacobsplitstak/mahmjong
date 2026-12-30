@@ -1,0 +1,1 @@
+65418524c733b0dfc3598b2b422cbfbdb2eab5748f301f491b3b247e2d3a0e59  mahjong-table-buddy v1.0.0 index.html

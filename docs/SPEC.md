@@ -1,0 +1,62 @@
+# What the app does
+
+One page with five tabs, chosen by the address hash: `#learn` (default), `#play`, `#hands`, `#tiles`, `#score`. An unknown hash shows Learn on load. All state is one object, `S`. A tap changes `S`, saves it, and redraws the current tab.
+
+## Learn
+- 8 short picture lessons (`L`), Back and Next, progress bar. The title banner shows only on lesson 1.
+- A 12-question quiz (`Q`). Each answer is explained. The place in the quiz is saved.
+
+## Play
+- A chain of small prompts, object `P`. Each entry is `[label, heading, text, picture, buttons]`. Text, picture, and buttons may be functions of the number of players.
+- 42 prompts are reachable with 4 players, 35 with 3, and 34 with 2.
+- Covers: putting 14 tiles away the first time, building walls, East, the deal, the Charleston (4 players only), the turn, "can I take that discard?", Joker swaps, dead hands, winning, and moving East for the next game.
+- "Back one step" follows history (last 60). "Start over" returns to the first prompt.
+- If a goal hand is chosen, it shows at the bottom, with the tiles the player already entered.
+- Starting a new game (`n2`) or first-time setup (`z1`) clears the entered tiles and the goal.
+
+## Hands
+Three sub-tabs.
+- **Find my hand:** tap in up to 14 tiles (at most 4 of each, 8 Flowers, 8 Jokers). From 5 tiles on, shows the 3 closest hands: solid tiles are held, faint tiles are needed, "any" means the player chooses, plus the tiles that aren't needed. Ties go to the lower-value (easier) hand. At 14 tiles it recognizes a win and picks the **highest** value hand that matches. "See who pays" carries the value over to Score.
+- **Starter hands:** the 10 built-in hands (`HANDS`), Easy, Medium, Hard. Each group must be a different tile.
+- **My card:** hands typed in from the player's own card, up to 120. Fields: groups (ink color, how many, symbol), X or C, value, how numbers may change, optional name. Exactly 14 tiles to save. Edit, Duplicate, Delete (two taps), Back up (JSON text), Restore. Saving the first one switches the finder to "My card."
+
+How My card hands work (`ways`, `planMine`): each ink color must be a different suit, and any suit can take any color. `D` is the dragon that goes with that color's suit (Dots and Soap, Bams and Green, Craks and Red). `0` is Soap. Numbers can stay fixed, slide by 1, slide by 2 (stay odd or even), or slide within 3, 6, 9. Every possible version is checked and the closest one is shown.
+
+Not supported in My card: "any wind" as one entry, and hands with an "or." The workaround is to save the hand twice using Duplicate.
+
+## Tiles
+Tap any tile for its name, how many there are, and what it gets confused with. Also shows the 14 tiles that stay in the case.
+
+## Score
+- "Who pays the winner?" works out payments from value, how they won, Jokers, and number of players.
+- Scoreboard: names in seat order, who won, who threw the tile, Nobody won, Undo, Clear (two taps). East is `games played % players`. The number of players locks once a game is saved, so totals always add up to zero.
+
+## Saved data
+`localStorage['mahj-buddy-2']`, one JSON object. The app also works with storage turned off.
+
+| Field | Meaning |
+|---|---|
+| `les`, `q`, `ans`, `right` | Lesson, quiz question (-1 is not in the quiz), current answer, number right |
+| `node`, `hist`, `np` | Play prompt, history, players (2 to 4) |
+| `goal`, `rack`, `tab`, `use` | Goal hand id, entered tiles, Hands sub-tab (`mine`, `all`, `card`), which list the finder uses (`starter`, `card`) |
+| `mine`, `ed` | My card hands `{id,name,x,v,sh,g:[{s,n,c}]}`, and the unfinished one being edited |
+| `tile` | Tile picked in the Tiles tab |
+| `val`, `how`, `jok` | Hand value, `d` discard or `p` picked, Jokers `y` / `n` / `x` (can't use any) |
+| `names`, `log`, `won`, `threw`, `sn` | Scoreboard. `log` is a list of `{d:[4 changes]}` that each add up to 0 |
+
+Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r g s` Red, Green, Soap, `F` Flower (`F1`-`F4` are drawings), `J` Joker. `V1`-`V4`, `U1`-`U4`, and `Z` are the spare Flowers and blanks.
+
+## Code that looks odd but is there for a reason
+- **350 ms tap guard** in the click handler: a double tap used to skip a step. It starts at `-1e9` so the first tap after loading isn't ignored.
+- **`scroll-margin-top:5000px` on sections:** the tab ids match the hash, so the browser jumped past the title.
+- **`own()` instead of `Object.hasOwn`, and plain color values instead of `light-dark()`:** older iPhones.
+- **`clean()` checks every field:** damaged saved data must never leave a blank screen.
+- **`window.claude?.hot` lines:** keep the page's state when it is updated inside Claude. They do nothing anywhere else. Remove them once the app has its own home.
+- **`meta name="claude:search"`:** also only for Claude. Replace it with a normal description when publishing.
+- **Fonts are inside the file:** so it makes no outside requests.
+
+## Known limits
+- Not yet tried on a physical iPhone. It passed on the WebKit engine.
+- Phones don't sync with each other.
+- The finder doesn't know which groups are already face up, so it can suggest a hand they no longer fit.
+- Chinese characters and tiles match one specific tile set (YMI "Little Birdie," 166 tiles).

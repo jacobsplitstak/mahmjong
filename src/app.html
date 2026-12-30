@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Mahjong table buddy</title>
+<meta name="claude:search" content="A phone-friendly helper for learning and playing American Mahjong at a real table with a bird-themed tile set. Players tap through picture lessons and a quiz, look up any tile, follow prompts for setup and each turn, enter their tiles to find the closest of ten starter hands or hands typed in from their own card, and keep score. Green felt, a sparrow on a blossom branch, and drawn tiles. Also known as a mah jongg guide, coach, hand finder or score keeper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONTS*/
+:root{color-scheme:light;--bg:#fff;--ink:#14221d;--mute:#4a5a54;--line:#8b9d95;--soft:#e6f1eb;--link:#0d5c46;--felt:#0d5c46;--red:#c02c1d;--gold:#f2b632}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1c17;--ink:#eef5f1;--mute:#b4c5bd;--line:#5f7a6d;--soft:#18352b;--link:#7fd6b5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1c17;--ink:#eef5f1;--mute:#b4c5bd;--line:#5f7a6d;--soft:#18352b;--link:#7fd6b5}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:104px;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol{margin:0}h1{font-size:32px;line-height:1.05;font-weight:700}h2{font-size:26px;line-height:1.15;font-weight:700;text-wrap:balance;outline:0}h3{font-size:19px;line-height:1.25;font-weight:700}h2,h3,p{overflow-wrap:anywhere}button{overflow-wrap:break-word}ol,ul{padding-left:24px;display:grid;gap:4px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:10px 16px;text-align:left}
+button:disabled{cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;text-align:center}.go:disabled{opacity:.45}.quiet{border-color:transparent;background:none;color:var(--link);padding-inline:6px}.on{border-color:var(--link);background:var(--soft);font-weight:700}
+main>section{scroll-margin-top:5000px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.felt{background:var(--felt);color:#fff;border-radius:18px;padding:18px 12px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.tiles{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.lab{text-align:center}.lab span{display:block;margin-top:4px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;text-align:center}.opts{display:grid;gap:10px}.small{font-size:15px;color:var(--mute)}.bar{height:6px;border-radius:3px;background:var(--soft)}.bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.t{display:block;flex:none}.ghost{opacity:.38}.any{border:2px dashed #cfe5db;border-radius:5px;display:grid;place-items:center;font-size:13px;color:#fff;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<style>
+#top{background:var(--felt);color:#fff;overflow:hidden}#top>div{max-width:680px;margin:0 auto;padding:18px 16px 0;position:relative}
+#top h1{max-width:7.5em}#top p{margin-top:6px;max-width:13em}#bird{position:absolute;right:0;top:0;width:min(46%,230px);height:auto}
+#rack{display:flex;justify-content:center;gap:4px;margin-top:16px}#rack svg{width:calc((100% - 32px)/9);height:auto}#top.tiny{position:absolute;width:1px;height:1px;clip-path:inset(50%)}#ledge{height:16px;background:#7a3a1c;border-top:4px solid #a85d30}
+</style>
+<header id="top"><div><svg id="bird" viewBox="0 0 230 140" aria-hidden="true"><path d="M230 104C190 96 168 108 132 92 116 85 104 88 84 80M168 101C172 78 186 66 206 58M206 58C214 44 224 38 230 34" stroke="#3a2417" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#e8607a"><circle cx="206" cy="50" r="6"/><circle cx="214" cy="56" r="6"/><circle cx="211" cy="65" r="6"/><circle cx="201" cy="65" r="6"/><circle cx="198" cy="56" r="6"/><circle cx="96" cy="74" r="5"/><circle cx="103" cy="79" r="5"/><circle cx="100" cy="87" r="5"/><circle cx="92" cy="87" r="5"/><circle cx="89" cy="79" r="5"/><circle cx="196" cy="108" r="5"/><circle cx="203" cy="113" r="5"/><circle cx="200" cy="121" r="5"/><circle cx="192" cy="121" r="5"/><circle cx="189" cy="113" r="5"/><circle cx="224" cy="30" r="5"/><circle cx="184" cy="72" r="4"/></g><g fill="#f2b632"><circle cx="206" cy="58" r="3"/><circle cx="96" cy="81" r="2.600"/><circle cx="196" cy="115" r="2.600"/></g><path d="M171 62L204 30 178 72Z" fill="#4a3626"/><path d="M106 58C106 42 120 34 134 38 152 42 172 52 180 66 170 86 142 94 124 84 112 78 106 70 106 58Z" fill="#d6a55c"/><path d="M118 72C124 82 142 86 156 80 148 92 126 92 118 72Z" fill="#fff6e4"/><path d="M130 50C146 46 168 54 182 68 164 74 142 70 130 50Z" fill="#5d4430"/><path d="M140 56C152 56 164 62 172 68" stroke="#d6a55c" stroke-width="2" fill="none"/><path d="M107 52C112 38 126 34 136 40 128 48 116 48 107 52Z" fill="#5d4430"/><path d="M107 55L94 60 108 63Z" fill="#33241a"/><circle cx="116" cy="54" r="4" fill="#fff6e4"/><circle cx="116" cy="54" r="2.300" fill="#17211d"/><path d="M136 86L134 95M146 87L146 97" stroke="#33241a" stroke-width="3" stroke-linecap="round"/></svg>
+<h1>Mahjong table buddy</h1><p>Learn it, then keep this open while you play.</p><div id="rack" aria-hidden="true"></div></div><div id="ledge"></div></header>
+
+<main>
+<section id="learn" class="wrap" aria-label="Learn"></section>
+<section id="play" class="wrap" aria-label="Play" hidden></section>
+<style>
+.hand{border-top:2px solid var(--line);padding-top:16px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.hand .felt{padding:12px 10px;gap:8px;justify-content:flex-start}.g{display:flex;gap:2px}
+.hh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.hh b{white-space:nowrap;flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{text-align:center;padding:8px 4px;line-height:1.2}
+.line{background:#fffdf8;color:#17211d;border-radius:10px;border:1px solid var(--line);padding:10px 12px;font-weight:700;font-size:20px;letter-spacing:.5px;line-height:1.4;overflow-wrap:anywhere;min-height:50px}
+.syms{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.syms button,.nums button{text-align:center;padding:6px 2px;font-weight:700;font-size:18px}.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.inks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.inks button{text-align:center;color:#fff;font-weight:700;border-width:3px;padding:6px}
+.ed{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.ed p.q{font-weight:700;margin-bottom:6px}textarea{width:100%;min-height:96px;font:16px/1.4 Rubik,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}.pick button,#mine button,.guide button{padding:0;border:0;background:none;min-height:0;border-radius:6px;position:relative}.pick svg,.guide svg{width:100%;height:auto}.pick button:disabled{opacity:.28}
+.pick u{position:absolute;right:-2px;top:-5px;background:var(--red);color:#fff;border-radius:9px;min-width:18px;height:18px;font:700 13px/18px Rubik,sans-serif;text-align:center;text-decoration:none}
+#mine{min-height:88px;align-content:center;gap:4px;padding:12px 8px}
+</style>
+<section id="hands" class="wrap" aria-label="Hands" hidden></section>
+<style>
+.guide{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}.guide .sel{outline:4px solid var(--gold);outline-offset:1px}
+#tinfo{position:sticky;top:0;z-index:3;background:var(--felt);color:#fff;border-radius:0 0 18px 18px;padding:14px;display:flex;gap:14px;align-items:center;min-height:136px}#tinfo p{font-size:16px;line-height:1.4}
+</style>
+<section id="tiles" class="wrap" aria-label="Tiles" hidden></section>
+<style>
+#score fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}#score legend{font-weight:700;padding:0;margin-bottom:8px}
+.vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.vals button,.names button{text-align:center;padding-inline:4px;overflow-wrap:anywhere}.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:10px 14px;font-size:17px}
+.res{display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:12px;padding-inline:4px}.res b{font-size:28px;line-height:1.15}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;align-items:center}.pl b{text-align:right;font-size:22px}.pl label{font-size:15px;color:var(--mute)}
+</style>
+<section id="score" class="wrap" aria-label="Score" hidden>
+<h2 tabindex="-1">Who pays the winner?</h2>
+<div class="felt" id="res" aria-live="polite"></div>
+<fieldset><legend>What is the hand worth?</legend><div class="vals" id="vals"></div><label class="small" for="own">Another value from a card</label><input id="own" type="number" inputmode="numeric" min="1" max="500" step="1" placeholder="Type points" aria-describedby="ownNote"><p class="small" id="ownNote" role="status"></p></fieldset>
+<fieldset><legend>How did they win?</legend><div class="opts" id="how"></div></fieldset>
+<fieldset><legend>Were there Jokers in the hand?</legend><div class="opts" id="jok"></div></fieldset>
+<h2>Keep score</h2>
+<p class="small">Type names in seat order, starting with the first East and going around to the right. Scores save on this phone only, so pick one person to keep them.</p>
+<fieldset><legend>How many are playing?</legend><div class="vals" id="cnt" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><p class="small" id="cntNote">Clear the scoreboard to change this.</p></fieldset>
+<div class="opts" id="players"></div>
+<fieldset><legend>Who won?</legend><div class="names" id="won"></div></fieldset>
+<fieldset id="threwBox"><legend>Who threw the winning tile?</legend><div class="names" id="threw"></div></fieldset>
+<div id="note" class="small" role="status"></div>
+<button class="go" id="addWin">Add this game to the score</button>
+<div class="row"><button data-s="draw">Nobody won</button><button data-s="undo" id="undo">Undo last game</button></div>
+<button class="quiet" data-s="clear" id="clear">Clear the scoreboard</button>
+<p class="small">Only the winner gets paid, and a dead hand still pays. If someone says the wrong tile name and another player calls it for Mahjong, the game ends and the person who misnamed it pays 4 times the hand. Nobody else pays.</p>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+nav a{min-height:54px;border-radius:12px;display:grid;place-items:center;align-content:center;gap:2px;text-decoration:none;color:var(--mute);font-size:14px;touch-action:manipulation}
+nav a[aria-current]{background:var(--felt);color:#fff;font-weight:700}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+footer{max-width:680px;margin:0 auto;padding:8px 16px 24px}
+</style>
+<footer class="small"><p>Unofficial family guide to American Mahjong, based on 2026 National Mah Jongg League rules. Not made or approved by the League. The starter hands are house hands, not the League’s.</p><button class="quiet" id="reset" style="font-size:15px;padding-inline:0">Reset this app on my phone</button></footer>
+<nav aria-label="Main"><div>
+<a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.700-5-2-9-2v14c4 0 7 .3 9 2 2-1.700 5-2 9-2V4c-4 0-7 .3-9 2zM12 6v14"/></svg>Learn</a>
+<a href="#play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19 12z"/></svg>Play</a>
+<a href="#hands"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="6" width="5.500" height="12" rx="1.200"/><rect x="9.300" y="6" width="5.500" height="12" rx="1.200"/><rect x="16" y="6" width="5.500" height="12" rx="1.200"/></svg>Hands</a>
+<a href="#tiles"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg>Tiles</a>
+<a href="#score"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Score</a>
+</div></nav>
+
+<script>
+{
+/*TILES*/
+/*SOLVER*/
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('defs').innerHTML=ALL.map(t=>`<symbol id="t-${t}" viewBox="0 0 34 46">${frame}${face(t)}</symbol>`).join('');
+const fc=k=>k=='F'?'F1':k;
+const T=(t,w=40,cl='')=>`<svg class="t ${cl}" role="img" aria-label="${tname(fc(t))}" width="${w}" height="${(w*46/34).toFixed(1)}"><use href="#t-${fc(t)}"/></svg>`;
+const list=s=>s.split(' ').flatMap(g=>{const m=g.match(/^(.+?)x(\d)$/);return m?Array(+m[2]).fill(m[1]):[g]});
+const X=(s,w)=>list(s).map(t=>T(t,w)).join(''),tiles=(s,w)=>`<div class="tiles">${X(s,w)}</div>`,felt=h=>`<div class="felt">${h}</div>`,lab=(s,l,w)=>`<div class="lab">${tiles(s,w)}<span>${l}</span></div>`;
+const seat=k=>{const P={R:[82,28],A:[50,11],L:[18,28]},a={R:'M70 62C78 61 82 54 82 41M76.500 47L82 38.500 87.500 47',A:'M50 51V23M44 30L50 21 56 30',L:'M30 62C22 61 18 54 18 41M12.500 47L18 38.500 23.500 47'}[k];
+ return `<svg role="img" aria-label="Pass 3 tiles ${{R:'right',A:'across',L:'left'}[k]}" width="190" height="136" viewBox="0 1 100 72">${Object.entries(P).map(([q,[x,y]])=>`<circle cx="${x}" cy="${y}" r="7.500" fill="${q==k?'#f2b632':'none'}" stroke="${q==k?'#f2b632':'#fff'}" stroke-width="1.800"/>`).join('')}<rect x="33" y="54" width="34" height="17" rx="5" fill="#fffdf7"/><text x="50" y="66.300" text-anchor="middle" font-size="11" font-weight="700" fill="#17211d">YOU</text><path d="${a}" stroke="#f2b632" stroke-width="3.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+const table=(cut,np)=>{let s='';const r=(x,y,w,h,f)=>s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.500" fill="${f}" stroke="#17211d" stroke-width=".8"/>`,I='#fffdf7';
+ for(let i=0;i<19;i++){r(46+i*8,34,7.2,12,I);r(26,50+i*8,12,7.2,I);r(206,50+i*8,12,7.2,I);const stay=cut&&i>11;r(42+i*8+(stay?8:0),206,7.2,12,stay?'#9fc7b6':cut&&i>9?'#f2b632':I)}
+ const t=(x,y,l,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" ${o}>${l}</text>`,q=(n,l)=>np>=n?l:'(empty)';
+ return `<svg role="img" aria-label="Table seen from above. East at the bottom, South to East’s right, West across, North to East’s left. Turns go to the right." width="270" height="266" viewBox="0 0 244 240">${s}${t(122,26,q(3,'WEST'))}${t(122,234,'EAST')}${t(16,126,q(4,'NORTH'),'transform="rotate(-90 16 126)"')}${t(228,126,'SOUTH','transform="rotate(90 228 126)"')}<path d="M88 178A62 62 0 0 0 183 124M174 131L183 119 191 132" stroke="#f2b632" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${t(122,122,'Turns go')}${t(122,138,'to the right')}</svg>`};
+
+/* ---------- state, always checked before use so bad saved data can't break the app ---------- */
+const KEY='mahj-buddy-2',fresh=()=>({les:0,q:-1,ans:null,right:0,node:'start',hist:[],np:4,goal:'',tab:'mine',rack:[],tile:'B1',val:25,how:'d',jok:'y',names:['','','',''],log:[],won:-1,threw:-1,sn:4,mine:[],use:'starter',ed:null});
+let S=fresh();
+const int=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
+function clean(o){const f=fresh();if(!o||typeof o!='object')return f;
+ f.les=int(o.les,0,L.length-1,0);f.q=int(o.q,-1,Q.length,-1);f.ans=f.q>=0&&f.q<Q.length?int(o.ans,0,Q[f.q].o.length-1,null):null;f.right=int(o.right,0,Q.length,0);
+ f.np=int(o.np,2,4,4);f.node=typeof o.node=='string'&&own(P,o.node)?o.node:'start';f.hist=Array.isArray(o.hist)?o.hist.filter(n=>typeof n=='string'&&own(P,n)).slice(-60):[];
+ if(Array.isArray(o.mine))o.mine.forEach(m=>{const h=cleanHand(m);if(h&&total(h)==14&&f.mine.length<MAXH&&!f.mine.some(x=>x.id==h.id))f.mine.push(h)});f.ed=cleanHand(o.ed);f.use=o.use=='card'&&f.mine.length?'card':'starter';
+ f.goal=HANDS.some(h=>h.id==o.goal)||f.mine.some(h=>h.id==o.goal)?o.goal:'';f.tab=['all','card'].includes(o.tab)?o.tab:'mine';f.tile=ALL.includes(o.tile)?o.tile:'B1';
+ if(Array.isArray(o.rack))o.rack.forEach(k=>{if((KINDS.includes(k)||k=='J')&&f.rack.length<14&&f.rack.filter(x=>x==k).length<cap(k))f.rack.push(k)});
+ f.val=int(o.val,1,500,25);f.how=o.how=='p'?'p':'d';f.jok='ynx'.includes(o.jok)&&o.jok?o.jok:'y';
+ if(Array.isArray(o.names))f.names=[0,1,2,3].map(i=>typeof o.names[i]=='string'?o.names[i].slice(0,16):'');
+ if(Array.isArray(o.log))f.log=o.log.filter(g=>g&&Array.isArray(g.d)&&g.d.length==4&&g.d.every(n=>Number.isInteger(n)&&Math.abs(n)<=20000)).map(g=>({d:g.d.slice()}));
+ f.sn=int(o.sn,2,4,f.np);if(!f.log.length)f.sn=f.np;f.won=int(o.won,-1,f.sn-1,-1);f.threw=int(o.threw,-1,f.sn-1,-1);if(f.threw==f.won)f.threw=-1;return f}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cap=k=>k=='F'||k=='J'?8:4;
+
+/* ---------- my card: hands typed in by the player, kept on this phone only ----------
+   group: {s:symbol, n:how many, c:ink color 0-2}. symbols: 1-9, F, N E W S, D (dragon of that color's suit), 0 (Soap) */
+const MAXH=120,SYM=[...'123456789FNEWSD0'],SH=['No, only these numbers','Yes, slide them up or down together','Yes, but only 2s: stay odd or stay even','Yes, but only 3, 6, and 9'],INK=['Blue','Green','Red'],INKC=['#1f45a8','#1c6b3c','#b3201f'];
+const total=h=>h.g.reduce((a,g)=>a+g.n,0),inked=s=>/[1-9D]/.test(s);
+function cleanHand(h){if(!h||typeof h!='object'||!Array.isArray(h.g))return null;const g=[];let t=0;h.g.forEach(q=>{if(q&&SYM.includes(q.s)&&Number.isInteger(q.n)&&q.n>0&&q.n<7&&t+q.n<=14){t+=q.n;g.push({s:q.s,n:q.n,c:inked(q.s)?int(q.c,0,2,0):0})}});
+ return{id:typeof h.id=='string'&&/^m[a-z0-9]{1,14}$/.test(h.id)?h.id:newId(),name:typeof h.name=='string'?h.name.slice(0,24):'',x:h.x=='C'?'C':'X',v:int(h.v,1,500,25),sh:int(h.sh,0,3,0),g,pn:int(h.pn,1,6,3),pc:int(h.pc,0,2,0)}}
+const newId=()=>'m'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+/* every real set of tiles that fits the hand: each ink color is a different suit, and numbers may slide */
+function ways(h){const cs=[...new Set(h.g.filter(g=>inked(g.s)).map(g=>g.c))],ns=h.g.filter(g=>/[1-9]/.test(g.s)).map(g=>+g.s),st=[0,1,2,3][h.sh],off=[0];if(st&&ns.length)for(let d=-8;d<9;d++)if(d&&d%st==0&&ns.every(n=>n+d>0&&n+d<10&&(h.sh!=3||(n+d)%3==0)))off.push(d);
+ const pm=[];const go=(a)=>{if(a.length==cs.length)return pm.push(a);for(const s of 'DBC')if(!a.includes(s))go([...a,s])};go([]);const out=[],seen=new Set();
+ for(const p of pm)for(const d of off){const m={};cs.forEach((c,i)=>m[c]=p[i]);const w=h.g.map(g=>[/[1-9]/.test(g.s)?m[g.c]+(+g.s+d):g.s=='D'?{D:'s',B:'g',C:'r'}[m[g.c]]:g.s=='0'?'s':g.s,g.n]),k=JSON.stringify(w);if(!seen.has(k)){seen.add(k);out.push(w)}}return out}
+function planMine(h,rack){const c=tally(rack);let best=null;for(const w of h.ways){const l={...c},gs=w.map(([k,size])=>({k,size,have:0,j:0}));[...gs].sort((a,b)=>a.size-b.size).forEach(g=>{g.have=Math.min(l[g.k],g.size);l[g.k]-=g.have});let j=c.J;gs.filter(g=>g.size>2).sort((a,b)=>b.have-a.have).forEach(g=>{g.j=Math.min(j,g.size-g.have);j-=g.j});const nat=gs.reduce((a,g)=>a+g.have,0),got=nat+c.J-j;if(!best||got>best.got||(got==best.got&&nat>best.nat))best={got,nat,groups:gs,l,j}}
+ const e=best.l;delete e.J;return{h,got:best.got,need:14-best.got,groups:best.groups,extra:KINDS.flatMap(k=>Array(e[k]).fill(k)),spareJ:best.j}}
+const line=(h,b=1)=>h.g.map(g=>{const t=g.s.repeat(g.n);return b?`<span style="color:${inked(g.s)?INKC[g.c]:'#17211d'}">${t}</span>`:t}).join(' ');
+let memo={};const live=h=>{const k=JSON.stringify([h.id,h.g,h.sh,h.x,h.v,h.name]);return memo[k]||(memo[k]={id:h.id,name:h.name||line(h,0),x:h.x,v:h.v,mine:1,raw:h,ways:ways(h),noJ:h.g.every(g=>g.n<3),d:h.name?line(h,0):''})};
+const myHands=()=>S.mine.map(live),deck=()=>S.use=='card'&&S.mine.length?myHands():HANDS,findHand=id=>HANDS.find(h=>h.id==id)||myHands().find(h=>h.id==id);
+const planAny=(h,r)=>h.mine?planMine(h,r):plan(h,r),rankAny=r=>deck().map(h=>planAny(h,r)).sort((a,b)=>a.need-b.need||a.h.v-b.h.v);
+
+/* ---------- learn ---------- */
+const L=[
+['The goal','Be the first to build a winning hand of <b>14 tiles</b>. You pick a tile, then throw one away, until your tiles match a hand on the list.',()=>tiles('B2x3 D5x3 C7x3 Ex3 D9x2',30),'This is a finished hand: four groups of 3 and a pair.'],
+['Three suits','Dots, Bams, and Craks each go from 1 to 9. There are 4 of every tile. The red number in the corner tells you which one it is.',()=>lab('D1 D5 D9','Dots')+lab('B1 B5 B9','Bams')+lab('C1 C5 C9','Craks'),'The <b>1 Bam is the blue bird</b>. It’s easy to mistake for a Flower.'],
+['Winds and dragons','There are 4 winds and 3 dragons, with 4 tiles of each. That makes 16 winds and 12 dragons.',()=>lab('N E W S','North, East, West, South',36)+lab('r g s','Red, Green, White',36),'The White Dragon is the blue frame. Everyone calls it <b>Soap</b>. Red goes with Craks, Green with Bams, and Soap with Dots.'],
+['Flowers and Jokers','Flowers have a plant and a season: SPR, SUM, AUT, or WIN. <b>Ignore the number and the season.</b> Every Flower is just a Flower, and they all match.',()=>lab('F1 F2 F3 F4','All the same: Flower',40)+lab('J','Joker',40),'Jokers are wild, but only in a group of 3 or more matching tiles. Never in a pair or as a single.'],
+['Know the groups','Most hands are built from groups of the same tile.',()=>lab('D5x2','Pair (2)',34)+lab('B6x3','Pung (3)',34)+lab('C3x4','Kong (4)',34),'The official card also has a Quint (5) and a Sextet (6). Those need Jokers unless they’re Flowers.'],
+['Trade before you play','With 4 players, everyone passes tiles they don’t want, 3 at a time, before the first turn. This is called the Charleston.',()=>seat('R'),'First round: right, across, left. Never pass a Joker. The Play tab walks you through it.'],
+['A turn is simple','<b>Pick</b> a tile. <b>Swap</b> for a Joker if you can. <b>Discard</b> one tile and say its name. Then the player on your right goes.',()=>lab('C4','Pick',46)+lab('J','Swap?',46)+lab('W','Discard',46),'You hold 13 tiles while you wait and 14 before you discard.'],
+['Taking a discard','When someone throws a tile you need, you can call it, even if it isn’t your turn. It has to finish a group of 3 or more, or win you the game.',()=>tiles('B6x3',46),'Put the called tile on top of your rack with its group, face up. Then discard.']];
+const Q=[
+{q:'What do you call this tile?',t:'B1',o:['Flower','1 Bam','Red Dragon'],a:1,w:'The blue bird is the 1 Bam. It has a red 1 in the corner.'},
+{q:'Do these two tiles match each other?',t:'F2 F4',o:['Yes','No'],a:0,w:'Both are Flowers. The numbers and seasons don’t matter.'},
+{q:'Which one is Soap?',t:'r g s',o:['The first one','The second one','The third one'],a:2,w:'Soap is the White Dragon, the blue frame.'},
+{q:'You have two 6 Bams and need three. Someone throws a 6 Bam, and you’re playing an X hand. Can you call it?',t:'B6x2',o:['Yes','No'],a:0,w:'It finishes a group of 3, so you can call it.'},
+{q:'You have one 5 Dot and need a pair. Someone throws a 5 Dot, but it won’t win you the game. Can you call it?',t:'D5',o:['Yes','No'],a:1,w:'You can’t call for a pair unless that tile wins the game.'},
+{q:'Same pair, but now that 5 Dot finishes your whole hand. Can you call it?',t:'D5',o:['Yes','No'],a:0,w:'You can call any discard that wins the game, except a Joker.'},
+{q:'Is this pair allowed?',t:'C8 J',o:['Yes','No'],a:1,w:'Jokers only work in groups of 3 or more.'},
+{q:'Someone throws away a Joker. Can you call it?',t:'J',o:['Yes','No'],a:1,w:'A discarded Joker is gone. Nobody can ever call it.'},
+{q:'You’re trading tiles in the Charleston. Can you pass a Joker?',t:'J',o:['Yes','No'],a:1,w:'Never. You wouldn’t want to anyway!'},
+{q:'This group is face up on another player’s rack. You have a 6 Bam and you just picked a tile. Can you swap it for the Joker?',t:'B6x2 J',o:['Yes','No'],a:0,w:'You already picked, so you can swap. The Joker is now yours.'},
+{q:'How many tiles should you have while you wait for your turn?',t:'',o:['12','13','14'],a:1,w:'Count your face-up tiles too. The wrong number makes your hand dead.'},
+{q:'The winner picked the winning tile from the wall. Who pays double?',t:'',o:['Only the last person to discard','Every other player','Nobody'],a:1,w:'When the winner picks it themselves, all the other players pay double.'}];
+const bar=(a,b)=>`<div class="bar" aria-hidden="true"><i style="width:${a/b*100}%"></i></div>`;
+function learn(){let h;
+ if(S.q>=0&&S.q<Q.length){const z=Q[S.q],d=S.ans!==null;h=`<p class="small">Question ${S.q+1} of ${Q.length}</p>${bar(S.q+1,Q.length)}<h2 tabindex="-1">${z.q}</h2>${z.t?felt(tiles(z.t,54)):''}<div class="opts">${z.o.map((x,i)=>`<button data-a="${i}" ${d?'disabled':''} style="${d&&i==z.a?'border-color:#0b6b45;background:#0b6b45;color:#fff':d&&i==S.ans?'border-color:var(--red);text-decoration:line-through':''}">${x}</button>`).join('')}</div><div role="status">${d?`<h3>${S.ans==z.a?'Right!':'Not quite.'}</h3><p>${z.w}</p>`:''}</div>${d?`<button class="go" data-q="next">${S.q+1<Q.length?'Next question':'See my score'}</button>`:''}<button class="quiet" data-l="${S.les}">Leave the quiz</button>`}
+ else if(S.q>=Q.length)h=`<h2 tabindex="-1">You got ${S.right} of ${Q.length}</h2><p>${S.right>9?'You’re ready to play. Open the Play tab when everyone is at the table.':'Good start. Look over the lessons once more, or learn as you go with the Play tab.'}</p>${felt(tiles('F1 F2 F3 F4 J',46))}<button class="go" data-n="#play">Start playing</button><div class="row"><button data-q="0">Try again</button><button data-l="0">Back to lessons</button></div>`;
+ else{const[t,p,v,n]=L[S.les];h=`<p class="small">Lesson ${S.les+1} of ${L.length}</p>${bar(S.les+1,L.length)}<h2 tabindex="-1">${t}</h2><p>${p}</p>${felt(v())}<p>${n}</p><div class="row">${S.les?`<button data-l="${S.les-1}">Back</button>`:''}${S.les<L.length-1?`<button class="go" data-l="${S.les+1}">Next</button>`:'<button class="go" data-q="0">Take the quiz</button>'}</div>${S.les<L.length-1?'<button class="quiet" data-q="0">Skip to the quiz</button>':''}`}
+ $('learn').innerHTML=h}
+
+/* ---------- play: one small prompt at a time. text may be a function of the number of players ---------- */
+const go=(n,l='Next')=>[[l,n,1]],by=(a,b,c)=>n=>n==4?a:n==3?b:c;
+const P={
+start:['','Where are you?','Everyone can follow along on their own phone.','',[['Setting up the table','n0'],['Tiles are dealt, time to trade','c0'],['Already playing','t']]],
+n0:['Set up','How many are playing?','The game is made for 4. It also works with 3. With 2, it’s a simple house version for practice.','',[['4 players','z1','np4'],['3 players','z1','np3'],['2 players','z1','np2']]],
+z1:['Set up','First time? Put 14 tiles away','Your box has 166 tiles, but the game uses 152. Leave these in the case: the <b>8 Flowers with a Chinese word at the top</b>, <b>2 Jokers</b>, and the <b>4 blanks</b>. You only have to do this once.',()=>tiles('V1 V2 V3 V4 U1 U2 U3 U4',34)+lab('J J','2 Jokers',34)+lab('Z Z Z Z','4 blanks',34),[['Done, next','s1',1],['What stays in the game?','z2']]],
+z2:['Set up','You play with these 152','36 Dots, 36 Bams, 36 Craks, 16 winds, 12 dragons, 8 Flowers with English seasons, and 8 Jokers.',()=>tiles('F1 F1 F2 F2 F3 F3 F4 F4',34)+tiles('Jx8',34),go('s1')],
+s1:['Set up','Mix the tiles','Turn all 152 tiles bird side up and mix them on the table.',()=>`<div class="tiles">${back(48).repeat(4)}</div>`,go('s2')],
+s2:['Set up','Build 4 walls',by('Each player lines up a wall along their rack, 19 stacks long and 2 tiles high, bird side up.','Build all 4 walls together, even at the empty seat. Each one is 19 stacks long and 2 tiles high, bird side up.','Build all 4 walls together, even at the empty seats. Each one is 19 stacks long and 2 tiles high, bird side up.'),n=>table(0,n),go('s3')],
+s3:['Set up','Pick who is East',by('Use 2 of the dice. Highest roll is East. South sits on East’s right, then West, then North.','Use 2 of the dice. Highest roll is East. South sits on East’s right, then West. The seat on East’s left stays empty.','Use 2 of the dice. Highest roll is East, and the other player is South. The other two seats stay empty.'),n=>table(0,n)+'<p>Set the round wooden marker in front of East.</p>',go('s4')],
+s4:['Set up','Break the wall','East rolls 2 dice again and counts that many stacks from the <b>right</b> end of East’s own wall. Those stacks stay put and get used last. This picture shows a roll of 7.',n=>table(1,n),go('s5')],
+s5:['Set up','Deal by fours',by('East takes the 2 stacks left of the break (gold in the picture). Then South, West, and North take 2 stacks each. Go around 3 times. Everyone has 12 tiles.','East takes the 2 stacks left of the break (gold in the picture). Then South and West take 2 stacks each. Go around 3 times. Everyone has 12 tiles.','East takes the 2 stacks left of the break (gold in the picture). Then South takes 2 stacks. Do that 3 times. You both have 12 tiles.'),n=>table(1,n)+'<p>If a wall runs out, keep going with the next one to its left.</p>',go('s6')],
+s6:['Set up','Take the last tiles',by('East takes the 1st and 3rd tiles from the top row. Then South, West, and North take 1 each. East has <b>14</b>. Everyone else has <b>13</b>.','East takes the 1st and 3rd tiles from the top row. Then South and West take 1 each. East has <b>14</b>. The others have <b>13</b>.','East takes the 1st and 3rd tiles from the top row. Then South takes 1. East has <b>14</b> and South has <b>13</b>.'),'',go('s7')],
+s7:['Set up','Look at your tiles','Sort them by suit on your rack. Not sure what to go for? Tap your tiles into the hand finder and it will show your closest hands.','',n=>[['Find my best hand','#hands'],[n==4?'I’m ready to trade':'Start the game',n==4?'c1':'e',1]]],
+c0:['The Charleston','How many are playing?','Only a 4 player game trades tiles.','',[['4 players','c1','np4'],['3 players','cs','np3'],['2 players','cs','np2']]],
+cs:['The Charleston','Skip it','You only trade tiles with 4 players. Go right to the first turn.','',go('e')],
+c1:['The Charleston, pass 1 of 3','Pass 3 tiles right','Choose 3 tiles you don’t want. Never pass a Joker.',()=>seat('R'),[['Passed them','c2',1],['Help me choose','#hands']]],
+c2:['The Charleston, pass 2 of 3','Pass 3 tiles across','Never pass a Joker.',()=>seat('A'),go('c3','Passed them')],
+c3:['The Charleston, pass 3 of 3','Pass 3 tiles left','Don’t have 3 to give up? You may do a <b>blind pass</b>: send along 1 to 3 of the tiles just handed to you without looking at them. Still pass 3 in all.',()=>seat('L'),go('c4','Passed them')],
+c4:['The Charleston','Go around again?','You only do a second round if all 4 players want to. Anyone can say no.','',[['Yes, everyone agrees','c5'],['No, stop here','c8']]],
+c5:['Second round, pass 1 of 3','Pass 3 tiles left','This round goes the other way. Never pass a Joker.',()=>seat('L'),go('c6','Passed them')],
+c6:['Second round, pass 2 of 3','Pass 3 tiles across','Never pass a Joker.',()=>seat('A'),go('c7','Passed them')],
+c7:['Second round, pass 3 of 3','Pass 3 tiles right','Last one. A blind pass is OK here too.',()=>seat('R'),go('c8','Passed them')],
+c8:['The Charleston','One more trade?','You and the player across from you may trade 0 to 3 tiles. If you want different numbers, use the lower one. Still no Jokers.',()=>seat('A'),go('e','Done trading')],
+e:['First turn','Are you East?','East goes first.','',[['Yes, I’m East','e1'],['No','t']]],
+e1:['First turn','Discard one tile','You already have 14, so don’t pick. If your hand already wins, say “Mahjong!” Otherwise put one tile face up in the middle and say its name.','',[['Done','t',1],['I already have a winning hand','w1']]],
+t:['Playing','What’s happening?','','',[['It’s my turn','m1',1],['Someone threw a tile I want','d1'],['Someone says my hand is dead','x1'],['Someone won','w2'],['The tiles ran out','o1']]],
+m1:['Your turn, step 1 of 3','Pick a tile','Take the next tile from the wall and put it in your rack. Does it finish your hand?','',[['No, keep going','m2',1],['Yes, I win!','w1']]],
+m2:['Your turn, step 2 of 3','See a Joker you can swap for?','Look at the face-up groups on every rack, even yours. If you have the real tile a Joker is standing in for, you can trade.',()=>lab('B6','You give',46)+lab('J','You get',46),[['No, keep going','m3',1],['Yes','m2b']]],
+m2b:['Your turn, step 2 of 3','Make the swap','Hand over the real tile and take the Joker. It goes in with your hidden tiles. Swap again if you can. Does that finish your hand?','',[['No, keep going','m3',1],['Yes, I win!','w1']]],
+m3:['Your turn, step 3 of 3','Discard one tile',by('Put it face up in the middle and say its name. You should have <b>13</b> tiles left, counting any that are face up. The player on your right goes next.','Put it face up in the middle and say its name. You should have <b>13</b> tiles left, counting any that are face up. The next player to the right goes.','Put it face up in the middle and say its name. You should have <b>13</b> tiles left, counting any that are face up. Then the other player goes.'),'',go('t','Done')],
+d1:['Taking a discard','What would that tile do?','Be quick. Speak up before the next player slides a new tile into their rack or discards.','',[['Finish my whole hand','w0'],['Finish a group of 3, 4, 5, or 6','d2'],['Make a pair or fill a single','dn1'],['It’s a Joker','dn2']]],
+d2:['Taking a discard','Is your hand marked X or C?','Look next to the hand on your list. X means you may call discards. C means you keep it hidden.','',[['X','dy'],['C','dn3']]],
+dy:['Taking a discard','Yes, call it!','<ol><li>Say “Call.”</li><li>Put the tile on top of your rack.</li><li>Put your matching tiles face up beside it. Jokers can help fill the group.</li><li>Swap for a Joker if you can, then discard.</li></ol>',()=>tiles('B6x2 J',46),n=>[['Done','t',1],...(n>2?[['Two of us want it','d3']]:[])]],
+d3:['Taking a discard','Who gets it?','Someone who wins with it always gets it first. If you both want it for the same reason, it goes to whoever’s turn comes sooner. The exception: the other player already put it on top of their rack or showed tiles.','',[['I get it','dy'],['They get it','t']]],
+dn1:['Taking a discard','No, not this one','You can’t call a tile for a pair or a single unless it wins you the game.','',go('t','OK')],
+dn2:['Taking a discard','No, it’s gone','Nobody can ever call a discarded Joker.',()=>tiles('J',52),go('t','OK')],
+dn3:['Taking a discard','No, keep it hidden','With a C hand you can only call the very last tile, the one that wins.','',go('t','OK')],
+w0:['You might win','Is that tile a Joker?','You can call any discard to win, even for a pair or a single, but never a Joker.','',[['No, it’s a real tile','w1',1],['Yes, it’s a Joker','dn2']]],
+w1:['You might win','Check before you say it','<ul><li>You have 14 tiles, counting face-up ones</li><li>They match one hand on your list exactly</li><li>Jokers are only in groups of 3 or more</li><li>For a C hand, you never put a group face up</li></ul>','',[['All good. Say “Mahjong!”','w2',1],['Check my tiles for me','#hands'],['Oops, not quite','t']]],
+w2:['Game over','Mahjong!','The winner shows all 14 tiles so everyone can check them.',()=>tiles('F1 J F2 J F3',44),[['See who pays','#score',1],['Play again','n1']]],
+x1:['Dead hand','Is it really dead?','Your hand is dead if you:<ul><li>have the wrong number of tiles</li><li>put a group face up that fits no hand on the list</li><li>put a group face up for a C hand</li><li>swapped for a Joker before you picked or called</li><li>said Mahjong by mistake and showed your tiles</li></ul>','',[['Yes, it’s dead','x2'],['No, I’m fine','t']]],
+x2:['Dead hand','You’re out until the next game','Stop picking and discarding, and keep your hidden tiles hidden. You still pay the winner.','',[['OK','t',1],['Next game','n1']]],
+o1:['Game over','Nobody wins this one','Nobody pays either. It happens!','',go('n1','Play again')],
+n1:['Next game','East moves',by('The player on East’s right is the new East, no matter who won. Move the round wooden marker.','The next player to the right is the new East, no matter who won. Move the round wooden marker.','The other player is the new East, no matter who won. Move the round wooden marker.'),n=>table(0,n),go('n2')],
+n2:['Next game','Mix and build','Mix all 152 tiles bird side up and rebuild the 4 walls, 19 stacks long and 2 tiles high.',()=>`<div class="tiles">${back(48).repeat(4)}</div>`,go('s4')]};
+const back=w=>`<svg class="t" aria-hidden="true" width="${w}" height="${(w*46/34).toFixed(1)}" viewBox="0 0 34 46"><rect x=".8" y=".8" width="32.400" height="44.400" rx="4.500" fill="#f7f3ec" stroke="#17211d" stroke-width="1.200"/><path d="M33 36C24 33 18 38 6 34M24 35C25 26 28 20 33 16" stroke="#3a2417" stroke-width="2" fill="none"/><g fill="#e0506c"><circle cx="8" cy="8" r="3"/><circle cx="12" cy="11" r="3"/><circle cx="7" cy="13" r="3"/><circle cx="27" cy="19" r="2.500"/><circle cx="29" cy="39" r="2.500"/><circle cx="10" cy="37" r="2.500"/></g><path d="M9 25C9 20 14 18 18 20 23 22 26 25 28 29 24 34 15 34 11 30 9.500 28.500 9 27 9 25Z" fill="#d6a55c"/><path d="M16 23C20 21 26 25 29 30 23 32 18 29 16 23Z" fill="#5d4430"/><path d="M9.500 24L6 26 9.500 27Z" fill="#33241a"/><circle cx="12.300" cy="24" r="1.300" fill="#17211d"/></svg>`;
+const val=(v,n)=>typeof v=='function'?v(n):v;
+function play(){const n=P[S.node]||P.start,g=findHand(S.goal),np=S.np;
+ $('play').innerHTML=(n[0]?`<p class="small">${n[0]}</p>`:'')+`<h2 tabindex="-1">${n[1]}</h2>`+(n[2]?`<div>${val(n[2],np)}</div>`:'')+(n[3]?felt(val(n[3],np)):'')+`<div class="opts">${val(n[4],np).map(([l,t,p])=>`<button ${p===1?'class="go"':''} data-n="${t}" ${p&&p!==1?`data-np="${p[2]}"`:''}>${l}</button>`).join('')}</div>`+(S.node!='start'?`<div class="row"><button class="quiet" data-back="1">Back one step</button><button class="quiet" data-n="start">Start over</button></div>`:'')+(g?`<div class="hand"><p class="small">Aiming for <b>${esc(g.name)}</b> (${g.x}, ${g.v} points)</p>${S.rack.length?hp(planAny(g,S.rack)):hv(g)}<p class="small">${g.d}</p></div>`:'')}
+
+/* ---------- hands ---------- */
+const hv=h=>h.mine?`<div class="felt">${h.ways[0].map(([k,n],i)=>`<span class="g">${k=='F'?Array.from({length:n},(_,j)=>T('F'+(j%4+1),27)).join(''):T(k,27).repeat(n)}</span>`).join('')}</div>`:`<div class="felt">${h.ex.split(' ').reduce((a,t)=>{const m=t.match(/x\d$/);if(m)a.push([t]);else{const z=a[a.length-1];z&&z.open&&(t[0]==z[0][0])&&!(h.id=='pairs'&&z.length>1)?z.push(t):a.push(Object.assign([t],{open:1}))}return a},[]).map(g=>`<span class="g">${X(g.join(' '),27)}</span>`).join('')}</div>`;
+/* a plan drawn as tiles: solid = you have it, faint = still needed, dashed = any tile */
+const hp=p=>{const run=p.h.run?p.groups.filter(g=>g.size==1):[],gs=run.length?[run,...p.groups.filter(g=>g.size>1).map(g=>[g])]:p.groups.map(g=>[g]);
+ return `<div class="felt">${gs.map(q=>`<span class="g" ${q.length>1?'style="flex-wrap:wrap"':''}>${q.map(g=>{const free=!p.h.mine&&!g.have&&g.size>1&&!(p.h.fixed||[]).some(f=>f[0]==g.k);return T(g.k,27).repeat(g.have)+T('J',27).repeat(g.j)+(free?'<span class="any" role="img" aria-label="Any tile" style="width:27px;height:36.500px">any</span>':T(g.k,27,'ghost')).repeat(g.size-g.have-g.j)}).join('')}</span>`).join('')}</div>`};
+const order=k=>k=='J'?99:KINDS.indexOf(k);
+const goalBtn=h=>`<button data-g="${h.id}" aria-pressed="${S.goal==h.id}" class="${S.goal==h.id?'on':''}">${S.goal==h.id?'This is my hand. Tap to clear':'Aim for this hand'}</button>`;
+function hands(){const c=tally(S.rack),n=S.rack.length;
+ let h=`<div class="seg">${[['mine','Find my hand'],['all','Starter hands'],['card','My card']].map(([k,l])=>`<button data-tab="${k}" class="${S.tab==k?'on':''}" aria-pressed="${S.tab==k}">${l}</button>`).join('')}</div>${S.node!='start'?'<button class="quiet" data-n="#play" style="justify-self:start">Back to the game</button>':''}`;
+ if(S.tab=='card')h+=cardView();
+ else if(S.tab=='all')h+=`<h2 tabindex="-1">Ten starter hands</h2><p>Play with these and nobody needs the League’s card. They are house hands made for learning, so everyone at the table should agree to use this list.</p><p class="small">The pictures are examples. Each group must be a different tile. Jokers can fill in any group of 3 or more. <b>X</b> means you may call discards. <b>C</b> means keep it hidden and call only the winning tile.</p>`+['Easy','Medium','Hard'].map(d=>`<h3>${d}</h3>`+HANDS.filter(q=>q.lv==d).map(q=>`<article class="hand"><div class="hh"><h3>${q.name}</h3><b>${q.x}, ${q.v} points</b></div><p>${q.d}</p>${hv(q)}${goalBtn(q)}</article>`).join('')).join('')+`<p><b>Have the official card?</b> Use the hands printed on it instead. You can type them into the My card tab.</p>`;
+ else{const r=n?rankAny(S.rack):[],w0=n==14?r.filter(p=>p.need==0).sort((a,b)=>b.h.v-a.h.v)[0]:null,win=!!w0;
+  const kb=(ks,cols=9)=>`<div class="pick">${ks.map(k=>`<button data-add="${k}" ${n>=14||c[k]>=cap(k)?'disabled':''} aria-label="Add ${tname(fc(k))}, you have ${c[k]}">${T(k,34)}${c[k]?`<u>${c[k]}</u>`:''}</button>`).join('')}</div>`;
+  h+=`<h2 tabindex="-1">Find my hand</h2><p>Tap the tiles you have, face-up ones too. You’ll see which hands are closest.</p>${S.mine.length?`<div><p class="small" style="margin-bottom:6px">Which hands is your table using?</p><div class="names">${[['starter','Starter hands'],['card','My card']].map(([k,l])=>`<button data-use="${k}" aria-pressed="${S.use==k}" class="${S.use==k?'on':''}">${l}</button>`).join('')}</div></div>`:''}<div class="felt" id="mine">${n?S.rack.map((k,i)=>[k,i]).sort((a,b)=>order(a[0])-order(b[0])).map(([k,i])=>`<button data-rm="${i}" aria-label="Remove ${tname(fc(k))}">${T(k,34)}</button>`).join(''):'<p>Your tiles show up here. Tap one to take it back.</p>'}</div><div class="hh"><b role="status">${n} of 14 tiles</b><span><button class="quiet" data-rk="undo" ${n?'':'disabled'}>Undo</button><button class="quiet" data-rk="clear" ${n?'':'disabled'}>Clear all</button></span></div>${['D','B','C'].map(s=>kb([1,2,3,4,5,6,7,8,9].map(i=>s+i))).join('')}${kb([...'NEWSrgsFJ'])}`;
+  if(win)h+=`<div class="felt" style="background:#0b6b45"><h2>That’s Mahjong!</h2><p>It matches ${esc(w0.h.name)}, worth ${w0.h.v} points.${w0.h.x=='C'?' It’s a C hand, so it only counts if you never put a group face up.':''}</p></div><button class="go" data-pay="${w0.h.id}">See who pays</button>`;
+  else if(n>4){h+=`<h2>Your closest hands</h2><p class="small">Bright tiles are ones you have. Faint tiles are ones you still need.</p>`+r.slice(0,3).map(p=>`<article class="hand"><div class="hh"><h3>${esc(p.h.name)}</h3><b>${p.need} to go</b></div>${hp(p)}<p class="small">${esc(p.h.d)} ${p.h.mine&&p.h.ways.length>1?'This is your closest way to make it.':''} ${p.h.x=='C'?'Keep it hidden (C).':''}</p>${p.extra.length?`<div><p class="small" style="margin-bottom:4px">You don’t need these for it:</p><div class="tiles" style="justify-content:flex-start">${p.extra.map(k=>T(k,27)).join('')}</div></div>`:''}${goalBtn(p.h)}</article>`).join('')+(n==14?'<p class="small">You have 14 tiles, so it’s time to discard one you don’t need.</p>':'')}
+  else h+=`<p class="small">Add at least 5 tiles to see your closest hands. A full hand works best: 13 tiles, or 14 on your turn.</p>`}
+ $('hands').innerHTML=h}
+
+let del='',box='',boxMsg='';
+const cardView=()=>S.ed?editor():`<h2 tabindex="-1">My card</h2><p>Have the official card? Type in the hands you want to play, and the hand finder will use them. They stay on this phone and are never part of the link you share.</p><button class="go" data-c="new" ${S.mine.length>=MAXH?'disabled':''}>Add a hand</button><p class="small" role="status">${S.mine.length?`${S.mine.length} hand${S.mine.length>1?'s':''} saved.`:'No hands yet.'} ${esc(boxMsg)}</p>${myHands().map(h=>`<article class="hand"><div class="hh"><h3>${esc(h.name)}</h3><b>${h.x}, ${h.v} points</b></div><div class="line">${line(h.raw)}</div>${hv(h)}<div class="row"><button data-c="edit" data-id="${h.id}">Edit</button><button data-c="copy" data-id="${h.id}" ${S.mine.length>=MAXH?'disabled':''}>Duplicate</button><button data-c="del" data-id="${h.id}">${del==h.id?'Tap to delete':'Delete'}</button></div>${goalBtn(h)}</article>`).join('')}
+ <h3>Back up my hands</h3><p class="small">A phone can clear saved data if you don’t open the app for a while. Copy your backup and keep it in your notes. To bring it back, paste it here and tap Restore.</p><button data-c="backup" ${S.mine.length?'':'disabled'}>Copy my backup</button><label class="small" for="bk">Backup text</label><textarea id="bk" spellcheck="false" autocomplete="off" placeholder="Paste a backup here">${esc(box)}</textarea><button data-c="restore">Restore</button>${box&&boxMsg?`<p class="small">${esc(boxMsg)}</p>`:""}`;
+function editor(){const e=S.ed,t=total(e),left=14-t,on=(k,v)=>`aria-pressed="${e[k]===v}" class="${e[k]===v?'on':''}"`,has=e.g.some(g=>/[1-9]/.test(g.s)),bad3=e.sh==3&&e.g.some(g=>/[1-9]/.test(g.s)&&+g.s%3);
+ return`<h2 tabindex="-1">${S.mine.some(h=>h.id==e.id)?'Edit hand':'Add a hand'}</h2><p>Copy one line from your card, one group at a time. For example, for three blue 4s tap Blue, 3, then 4.</p><div class="ed"><div><div class="line" aria-label="Your hand so far">${e.g.length?line(e):'<span style="font-weight:400;font-size:17px">Your hand shows up here</span>'}</div><p class="small" role="status" style="margin-top:6px"><b>${t} of 14 tiles.</b> ${left?`${left} to go.`:'That’s a full hand.'}</p></div>
+ ${e.g.length?hv({mine:1,ways:ways(e)}):''}
+ <div><p class="q">1. What color is the ink?</p><div class="inks">${INK.map((l,i)=>`<button data-e="pc" data-v="${i}" aria-pressed="${e.pc==i}" style="background:${INKC[i]};border-color:${e.pc==i?'var(--gold)':INKC[i]}">${e.pc==i?'✓ ':''}${l}</button>`).join('')}</div></div>
+ <div><p class="q">2. How many of the same tile?</p><div class="nums">${[1,2,3,4,5,6].map(n=>`<button data-e="pn" data-v="${n}" ${on('pn',n)}>${n}</button>`).join('')}</div></div>
+ <div><p class="q">3. Tap the tile to add it</p><div class="syms">${SYM.map(s=>`<button data-sym="${s}" ${e.pn>left?'disabled style="opacity:.4"':''} aria-label="Add ${e.pn} of ${{F:'Flower',N:'North',E:'East',W:'West',S:'South',D:'Dragon','0':'zero, Soap'}[s]||s}">${s}</button>`).join('')}<button data-c="pop" ${e.g.length?'':'disabled style="opacity:.4"'} aria-label="Undo last group" style="grid-column:span 2;font-size:16px">Undo</button></div><p class="small" style="margin-top:6px">F is Flower, D is Dragon, 0 is Soap. ${e.pn>left&&left?`Only ${left} more fit, so pick a smaller number in step 2.`:''}</p></div>
+ <div><p class="q">4. Is it marked X or C?</p><div class="names"><button data-e="x" data-v="X" ${on('x','X')}>X, exposed</button><button data-e="x" data-v="C" ${on('x','C')}>C, concealed</button></div></div>
+ <div><p class="q">5. What is it worth?</p><div class="vals">${[25,30,35,40,45,50,60,75].map(v=>`<button data-e="v" data-v="${v}" ${on('v',v)}>${v}</button>`).join('')}</div></div>
+ ${has?`<div><p class="q">6. Can the numbers change?</p><p class="small" style="margin-bottom:6px">Check the note in ( ) next to the hand.</p><div class="opts">${SH.map((l,i)=>`<button data-e="sh" data-v="${i}" ${on('sh',i)}>${l}</button>`).join('')}</div>${bad3?'<p class="small">That last choice only works if every number is a 3, 6, or 9.</p>':''}</div>`:''}
+ <div><label class="q" for="en" style="font-weight:700;display:block;margin-bottom:6px">Name it (optional)</label><input id="en" maxlength="24" autocomplete="off" value="${esc(e.name)}" placeholder="${e.g.length?esc(line(e,0)):'Name'}"></div>
+ <button class="go" data-c="save" ${left||bad3?'disabled':''}>${left?`Add ${left} more tile${left>1?'s':''} to save`:'Save this hand'}</button><button class="quiet" data-c="cancel">Cancel</button>
+ <p class="small">If a line gives you a choice, like two sets of numbers with “or,” save it once, then use Duplicate to add the other one.</p></div>`}
+function cardTap(d){const at=S.mine.findIndex(h=>h.id==d.id);if(d.c!='del')del='';boxMsg='';
+ if(d.c=='new'){S.ed=cleanHand({g:[]});return 1}
+ if(d.c=='edit'&&at>=0){S.ed=cleanHand(S.mine[at]);return 1}
+ if(d.c=='copy'&&at>=0&&S.mine.length<MAXH){S.ed=cleanHand({...S.mine[at],id:'',name:''});return 1}
+ if(d.c=='del'&&at>=0){if(del!=d.id){del=d.id;return 0}del='';if(S.goal==d.id)S.goal='';S.mine.splice(at,1);if(!S.mine.length)S.use='starter';boxMsg='Hand deleted.';return 0}
+ if(d.c=='pop'){S.ed.g.pop();return 0}
+ if(d.c=='cancel'){S.ed=null;return 1}
+ if(d.c=='save'){const h=cleanHand(S.ed);if(total(h)!=14)return 0;const i=S.mine.findIndex(x=>x.id==h.id);if(i>=0)S.mine[i]=h;else S.mine.push(h);if(S.mine.length==1&&i<0)S.use='card';S.ed=null;boxMsg='Saved.';return 1}
+ if(d.c=='backup'){box=JSON.stringify({mahjong:1,hands:S.mine.map(({pn,pc,...h})=>h)});boxMsg='Your backup is in the box at the bottom.';try{navigator.clipboard.writeText(box).then(()=>{boxMsg='Backup copied. Paste it into your notes.';if(view()=='hands')hands()},()=>{})}catch(e){}return 0}
+ if(d.c=='restore'){let a=null;try{a=JSON.parse(box)}catch(e){}const l=a&&Array.isArray(a.hands)?a.hands.map(cleanHand).filter(h=>h&&total(h)==14):[];let n=0;l.forEach(h=>{const i=S.mine.findIndex(x=>x.id==h.id);if(i>=0){S.mine[i]=h;n++}else if(S.mine.length<MAXH){S.mine.push(h);n++}});if(n)box='';boxMsg=n?`${n} hand${n>1?'s':''} restored.`:'That doesn’t look like a backup. Nothing changed.';return 1}
+ return 0}
+
+/* ---------- tile guide ---------- */
+const INFO=t=>{const k=t[0],n=t[1];if(t=='D1')return['1 Dot','4 tiles','One big green wheel with a red middle. Don’t mix it up with the Joker, which is a blue ring with the word JOKER.'];if(t=='B1')return['1 Bam','4 tiles','The blue bird. It’s a Bam, not a Flower. Look for the red 1.'];if(t=='B8')return['8 Bam','4 tiles','The sticks make a zigzag, like an M and a W.'];
+ if(k=='D')return[`${n} Dot`,'4 tiles','Count the circles, or read the red number.'];if(k=='B')return[`${n} Bam`,'4 tiles','Bam is short for bamboo. Count the sticks, or read the red number.'];if(k=='C')return[`${n} Crak`,'4 tiles','Craks have a red symbol at the bottom. Read the red number in the corner.'];
+ if('NEWS'.includes(k))return[TNAME[t]+' wind','4 tiles',`Look for the red ${t} in the corner.`];
+ if(t=='r')return['Red Dragon','4 tiles','A red dragon with no number. It goes with Craks. Say “Red.”'];if(t=='g')return['Green Dragon','4 tiles','A green dragon with no number. It goes with Bams. Say “Green.”'];if(t=='s')return['Soap','4 tiles','The White Dragon. A blue frame with an empty middle. It goes with Dots, and it’s the zero on the official card.'];
+ if(k=='F')return['Flower','8 tiles in all','Ignore the number and the season. Every Flower matches every other Flower. Say “Flower.”'];if(t=='J')return['Joker','8 tiles','Wild in groups of 3 or more. Never in a pair or a single. Never pass one in the Charleston.'];
+ if(t=='Z')return['Blank','Leave in the case','Spares in case you lose a tile. There are 4.'];return['Spare Flower','Leave in the case','Your box has 16 Flowers, but the game uses 8. Put away the ones with a Chinese word at the top.']};
+function tilesView(){const[a,b,c]=INFO(S.tile),r=(h,ks)=>`<h3>${h}</h3><div class="guide">${ks.map(k=>`<button data-t="${k}" class="${S.tile==k?'sel':''}" aria-pressed="${S.tile==k}" aria-label="${tname(k)}">${T(k,34)}</button>`).join('')}</div>`,s=k=>[1,2,3,4,5,6,7,8,9].map(n=>k+n);
+ $('tiles').innerHTML=`<h2 tabindex="-1">What’s this tile?</h2><p>Tap any tile that looks like yours.</p><div id="tinfo" role="status">${T(S.tile,74)}<div><h3>${a}</h3><p><b>${b}</b></p><p>${c}</p></div></div>${r('Dots',s('D'))}${r('Bams',s('B'))}${r('Craks',s('C'))}${r('Winds and dragons',[...'NEWSrgs'])}${r('Flowers and Joker',['F1','F2','F3','F4','J'])}${r('Leave these in the case',['V1','V2','V3','V4','U1','U2','U3','U4','Z'])}<p class="small">You also put 2 of the 10 Jokers away, so you play with 8.</p>`}
+
+/* ---------- score ---------- */
+const sn=()=>S.log.length?S.sn:S.np;
+const pays=()=>{const v=S.val*(S.jok=='n'?2:1),o=sn()-1;return S.how=='d'?{thrower:v*2,other:v,win:v*2+v*(o-1)}:{thrower:v*2,other:v*2,win:v*2*o}};
+const nm=i=>S.names[i].trim()||'Player '+(i+1),eastNow=()=>S.log.length%sn();
+let clr=0,msg='';
+function score(){const b=(k,v,l)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}" class="${S[k]==v?'on':''}">${l}</button>`,o=sn()-1,m=pays(),l=(a,n)=>`<div class="res"><span>${a}</span><b>${n}</b></div>`;
+ $('vals').innerHTML=[25,30,35,40,45,50,60,75].map(v=>b('val',v,v)).join('');
+ $('how').innerHTML=b('how','d','Called someone’s discard')+b('how','p','Picked it, or got it with a Joker swap');
+ $('jok').innerHTML=b('jok','y','Yes')+b('jok','n','No Jokers, but it could have used them')+b('jok','x','This hand can never use Jokers (like Seven Pairs)');
+ $('res').innerHTML=(S.how=='d'?l('Whoever threw the tile pays',m.thrower)+(o>1?l(o>2?'The other two each pay':'The other player pays',m.other):''):l(o>1?`All ${o==3?'three':'two'} other players each pay`:'The other player pays',m.other))+l('Winner gets',m.win);
+ $('cnt').innerHTML=[2,3,4].map(v=>`<button data-k="np" data-v="${v}" ${S.log.length?'disabled':''} aria-pressed="${sn()==v}" class="${sn()==v?'on':''}" ${S.log.length&&sn()!=v?'style="opacity:.45"':''}>${v}</button>`).join('');$('cntNote').hidden=!S.log.length;if(document.activeElement!=$('own'))$('own').value=[25,30,35,40,45,50,60,75].includes(S.val)?'':S.val;
+ const tot=[0,1,2,3].map(i=>S.log.reduce((a,g)=>a+g.d[i],0)),e=eastNow();
+ if(!$('players').contains(document.activeElement)||$('players').childElementCount!=sn())$('players').innerHTML=[...Array(sn()).keys()].map(i=>`<div><div class="pl"><label for="nm${i}" id="lb${i}"></label><span></span><input id="nm${i}" maxlength="16" autocomplete="off" placeholder="Player ${i+1}" value="${esc(S.names[i])}"><b id="tt${i}"></b></div></div>`).join('');
+ for(let i=0;i<sn();i++){$('lb'+i).textContent=`Player ${i+1}${i==e?' (East now)':''}`;$('tt'+i).textContent=(tot[i]>0?'+':tot[i]<0?'\u2212':'')+Math.abs(tot[i])}
+ const p=(k,skip)=>[...Array(sn()).keys()].map(i=>`<button data-k="${k}" data-v="${i}" ${i===skip?'disabled style="opacity:.4"':''} aria-pressed="${S[k]==i}" class="${S[k]==i?'on':''}">${esc(nm(i))}</button>`).join('');
+ $('won').innerHTML=p('won');$('threw').innerHTML=p('threw',S.won);$('threwBox').hidden=S.how!='d'||sn()==2;
+ $('undo').disabled=!S.log.length;$('clear').textContent=clr?'Tap again to erase all scores':'Clear the scoreboard';$('clear').disabled=!S.log.length;$('note').textContent=msg}
+function addWin(){const w=S.won;let t=S.threw;if(sn()==2&&S.how=='d')t=1-w;if(w<0){msg='Choose who won first.';return}if(S.how=='d'&&(t<0||t==w)){msg='Choose who threw the winning tile.';return}
+ const m=pays(),d=[0,0,0,0];for(let i=0;i<sn();i++)if(i!=w){const x=S.how=='d'&&i==t?m.thrower:m.other;d[i]-=x;d[w]+=x}
+ if(!S.log.length)S.sn=S.np;S.log=[...S.log,{d}];msg=`Saved. ${nm(w)} gets ${d[w]}. Next East: ${nm(eastNow())}.`;S.won=S.threw=-1}
+
+/* ---------- wiring ---------- */
+const V={learn,play,hands,tiles:tilesView,score},view=()=>{const h=location.hash.slice(1);return own(V,h)?h:'learn'};
+function show(top){const v=view();for(const x in V)$(x).hidden=x!=v;document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('top').className=v!='learn'||S.les>0||S.q>=0?'tiny':'';V[v]();if(top){scrollTo(0,0);$(v).querySelector('h2')?.focus({preventScroll:true})}}
+let last=-1e9,rst=0;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;let top=false,keep='';
+ /* a quick double tap must not skip a step */
+ const step=d.l!==undefined||d.q!==undefined||d.n||d.back||d.s||(d.c&&d.c!='pop')||b.id=='addWin';if(step){const dt=e.timeStamp-last;if(dt>=0&&dt<350)return;last=e.timeStamp}
+ if(b.id!='clear')clr=0;if(b.id!='reset'){rst=0;$('reset').textContent='Reset this app on my phone'}if(!d.s&&b.id!='addWin')msg='';
+ if(b.id=='reset'){if(!rst){rst=1;b.textContent='Tap again to erase everything saved here, even My card';return}rst=0;b.textContent='Reset this app on my phone';S=fresh();box=boxMsg=del='';try{localStorage.removeItem(KEY)}catch(x){}if(location.hash&&location.hash!='#learn'){location.hash='#learn';return}show(true);return}
+ if(d.l!==undefined){S.les=+d.l;S.q=-1;S.ans=null;top=true}
+ else if(d.q=='next'){S.q++;S.ans=null;top=true}
+ else if(d.q!==undefined){S.q=0;S.ans=null;S.right=0;top=true}
+ else if(d.a!==undefined){S.ans=+d.a;if(S.ans==Q[S.q].a)S.right++;keep='[data-q=next]'}
+ else if(d.n){if(d.np&&+d.np!=S.np){S.np=+d.np;if(!S.log.length)S.won=S.threw=-1}if(d.n[0]=='#'){if(d.n=='#hands'){S.tab='mine';S.ed=null}save();location.hash=d.n;return}if(d.n=='start')S.hist=[];else S.hist=[...S.hist,S.node].slice(-60);if(d.n=='n2'||d.n=='z1')S.rack=[],S.goal='';S.node=d.n;top=true}
+ else if(d.back){S.node=S.hist.pop()||'start';top=true}
+ else if(d.tab){S.tab=d.tab;top=true}
+ else if(d.add){if(S.rack.length<14&&S.rack.filter(k=>k==d.add).length<cap(d.add))S.rack.push(d.add);keep=`[data-add="${d.add}"]`}
+ else if(d.rm){S.rack.splice(+d.rm,1)}
+ else if(d.rk){if(d.rk=='undo')S.rack.pop();else S.rack=[];keep=`[data-rk="${d.rk}"]`}
+ else if(d.pay||d.g){const h=findHand(d.pay||d.g);if(!h)return;if(d.g){S.goal=S.goal==h.id?'':h.id;keep=`[data-g="${h.id}"]`}if(S.goal==h.id||d.pay){S.val=h.v;S.jok=h.noJ?'x':d.pay?(S.rack.includes('J')?'y':'n'):'y'}if(d.pay){save();location.hash='#score';return}}
+ else if(d.c)top=!!cardTap(d);
+ else if(d.sym){const e=S.ed;if(e&&total(e)+e.pn<=14)e.g.push({s:d.sym,n:e.pn,c:inked(d.sym)?e.pc:0});keep=`[data-sym="${d.sym}"]`}
+ else if(d.e){if(S.ed)S.ed[d.e]=d.e=='x'?d.v:+d.v;keep=`[data-e="${d.e}"][data-v="${d.v}"]`}
+ else if(d.use){S.use=d.use;keep=`[data-use="${d.use}"]`}
+ else if(d.t){S.tile=d.t;keep=`[data-t="${d.t}"]`}
+ else if(d.k){S[d.k]=['val','np','won','threw'].includes(d.k)?+d.v:d.v;if(d.k=='val')$('own').value='';if(d.k=='won'&&S.threw==S.won)S.threw=-1;if(d.k=='np'){if(S.won>=S.np)S.won=-1;if(S.threw>=S.np)S.threw=-1}keep=`[data-k="${d.k}"][data-v="${d.v}"]`}
+ else if(b.id=='addWin')addWin();
+ else if(d.s=='draw'){if(!S.log.length)S.sn=S.np;S.log=[...S.log,{d:[0,0,0,0]}];S.won=S.threw=-1;msg=`Saved. Nobody paid. Next East: ${nm(eastNow())}.`}
+ else if(d.s=='undo'){S.log=S.log.slice(0,-1);msg='Last game removed.'}
+ else if(d.s=='clear'){if(clr){S.log=[];clr=0;msg='Scoreboard cleared.'}else clr=1}
+ else return;
+ save();show(top);if(keep)document.querySelector(keep)?.focus({preventScroll:true})});
+$('own').addEventListener('input',e=>{const n=Math.floor(+e.target.value);const ok=n>0&&n<=500;e.target.setAttribute('aria-invalid',!ok&&e.target.value!='');$('ownNote').textContent=ok||!e.target.value?'':'Type a number from 1 to 500.';if(ok){S.val=n;save();score()}});
+$('players').addEventListener('input',e=>{const i=+e.target.id.slice(2);S.names[i]=e.target.value.slice(0,16);save();score()});
+$('hands').addEventListener('input',e=>{if(e.target.id=='en'&&S.ed){S.ed.name=e.target.value.slice(0,24);save()}if(e.target.id=='bk')box=e.target.value});
+addEventListener('hashchange',()=>{if(!location.hash||own(V,location.hash.slice(1)))show(true)});
+$('rack').innerHTML=X('B1 D5x2 C8 r g F1 F3 J');
+const boot=d=>{let o=d&&d.node?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=clean(o);show()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script></body></html>

@@ -1,0 +1,3 @@
+// Try the app in a browser: npm run serve   |   on a phone on the same Wi-Fi: npm run serve -- --lan
+const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),lan=process.argv.includes('--lan'),port=8123,file=path.join(__dirname,'../dist/index.html');
+http.createServer((q,r)=>{if(!['/','/index.html'].includes(q.url.split('?')[0])){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});r.end(fs.readFileSync(file))}).listen(port,lan?'0.0.0.0':'127.0.0.1',()=>{console.log(`http://localhost:${port}`);if(lan)Object.values(os.networkInterfaces()).flat().filter(a=>a.family=='IPv4'&&!a.internal).forEach(a=>console.log(`http://${a.address}:${port}  (phone)`))});

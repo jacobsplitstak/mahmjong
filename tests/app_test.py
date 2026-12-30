@@ -1,0 +1,177 @@
+"""End-to-end test of dist/index.html. About 960 checks, takes a few minutes.
+Setup:  pip install playwright   then   python -m playwright install chromium webkit
+Run:    python tests/app_test.py            (Chromium, the engine in Chrome on Android)
+        python tests/app_test.py webkit     (WebKit, the engine in Safari on iPhone)
+"""
+import json,random,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+ENGINE=sys.argv[1] if len(sys.argv)>1 else 'chromium'
+from playwright.sync_api import sync_playwright
+U=(HERE.parent/'dist'/'index.html').as_uri();K='mahj-buddy-2'
+R=[];
+def ok(c,m):
+    R.append(bool(c)); 
+    if not c: print('FAIL',m)
+with sync_playwright() as p:
+    b=getattr(p,ENGINE).launch();cx=b.new_context(viewport={'width':390,'height':844},has_touch=True);g=cx.new_page();err=[]
+    g.on('pageerror',lambda e:err.append(str(e)));g.on('console',lambda m:m.type in('error','warning') and err.append(m.text));req=[];g.on('request',lambda r:req.append(r.url) if r.url.startswith('http') else None)
+    st=lambda:json.loads(g.evaluate(f"localStorage['{K}']||'null'") or 'null')
+    def setst(o,h='#play'): g.goto(U+h) if '#' not in g.url else None; g.evaluate("([k,v])=>localStorage[k]=v",[K,json.dumps(o) if not isinstance(o,str) else o]); g.goto('about:blank'); g.goto(U+h)
+    wide=lambda:g.evaluate("document.documentElement.scrollWidth-innerWidth")
+    click=lambda s:g.eval_on_selector(s,"e=>e.click()")
+    tick=lambda:g.wait_for_timeout(360)
+    g.goto(U)
+    # 1. walk every prompt for 2, 3, 4 players: every button leads somewhere real, no overflow at 320
+    g.set_viewport_size({'width':320,'height':640})
+    for np in(2,3,4):
+        seen=set();q=['start']
+        while q:
+            n=q.pop()
+            if n in seen: continue
+            seen.add(n);setst({'node':n,'np':np});ok(st() is None or st().get('node')==n,'node');
+            ok(g.inner_text('#play h2').strip()!='',n);ok(wide()<=0,f'overflow {n} {np} {wide()}')
+            t=g.inner_text('#play')
+            ok('undefined' not in t and '[object' not in t and 'NaN' not in t and '=>' not in t,f'bad text {n}')
+            if np<4: ok('North' not in t or n in('s3',),f'{n} mentions North with {np}')
+            if np==2: ok('West' not in t,f'{n} mentions West with 2')
+            for x in g.eval_on_selector_all('#play .opts button','e=>e.map(x=>[x.dataset.n,x.dataset.np])'):
+                if x[0][0]=='#': ok(x[0][1:] in('hands','score','play'),x)
+                elif x[1] and int(x[1])!=np: pass
+                else: q.append(x[0])
+        print(np,'players reach',len(seen),'prompts')
+        if np<4: ok(not seen&{'c1','c2','c3','c4','c5','c6','c7','c8'},'charleston leaked')
+    allseen=seen
+    # 2. a whole game by tapping, 4 players
+    g.set_viewport_size({'width':390,'height':844});setst({},'#play')
+    def tap(txt): tick();g.locator('#play .opts button, #play .row button').filter(has_text=txt).first.click()
+    for t in['Setting up','4 players','Done, next','Next','Next','Next','Next','Next','Next','ready to trade','Passed','Passed','Passed','Yes, everyone','Passed','Passed','Passed','Done trading','No','It’s my turn','No, keep','No, keep','Done','Someone threw','Finish a group','X','Done','Someone threw','Finish my whole','No, it’s a real','All good','Play again','Next','Next']: tap(t)
+    ok(g.inner_text('#play h2')=='Break the wall','full game ended at '+g.inner_text('#play h2'))
+    for _ in range(40):
+        if g.locator('[data-back]').count(): tick();click('[data-back]')
+    ok(g.inner_text('#play h2')=='Where are you?','back to beginning')
+    # 3. fast double tap must not skip
+    setst({'node':'c1','np':4});g.evaluate("()=>{for(let i=0;i<4;i++)document.querySelector('#play .go').click()}");ok(st()['node']=='c2','double tap went to '+st()['node'])
+    setst({'les':0},'#learn');g.evaluate("()=>{for(let i=0;i<4;i++)document.querySelector('#learn .go').click()}");ok(st()['les']==1,'lesson double tap')
+    setst({'np':4,'won':0,'threw':1},'#score');g.evaluate("()=>{for(let i=0;i<3;i++)document.querySelector('#addWin').click()}");ok(len(st()['log'])==1,'double save')
+    # 4. broken saved data
+    bad=['','null','[]','{','"x"','123','{"node":"__proto__"}','{"node":"constructor","hist":["toString"]}','{"node":7,"hist":7,"rack":"JJJ","names":5,"log":"x","les":-4,"q":99}','{"rack":["D5","D5","D5","D5","D5","D5","zz",null,"J"],"q":3,"ans":77}',
+      '{"les":2.5,"val":-1,"val2":1,"np":9,"won":3,"threw":3,"goal":"nope","tile":"<img>","log":[{"d":[1,2]},{"d":["a",0,0,0]},null,{"d":[25,-25,0,0]}]}','{"q":12}','{"q":5,"ans":0}','{"names":["<img src=x onerror=alert(1)>","\\"\'&","WWWWWWWWWWWWWWWWWWWW",""]}']
+    for v in bad:
+        for h in['#learn','#play','#hands','#tiles','#score','','#nope','#__proto__']:
+            setst(v,h);vis=g.evaluate("[...document.querySelectorAll('main>section')].filter(s=>!s.hidden&&s.textContent.trim().length>20).length");ok(vis==1,f'{v} {h} shows {vis}')
+    setst(bad[9],'#hands');ok(g.locator('#mine button').count()==5,'rack cap from bad data %d'%g.locator('#mine button').count())
+    # 5. names with code stay text
+    setst(bad[-1],'#score');ok(g.locator('#score img').count()==0,'html injection');ok('<img src=x onerr' in g.inner_text('#won'),'name text');ok(wide()<=0,'long names overflow')
+    # 6. pay sheet vs hand worked table
+    for np in(2,3,4):
+        for v in(25,50,37):
+            for how in'dp':
+                for j in'ynx':
+                    setst({'np':np,'val':v,'how':how,'jok':j},'#score');m=v*(2 if j=='n' else 1);o=np-1
+                    exp=[2*m]+([m] if o>1 else [])+[2*m+m*(o-1)] if how=='d' else [2*m,2*m*o]
+                    got=[int(x) for x in g.eval_on_selector_all('#res b','e=>e.map(x=>x.textContent)')];ok(got==exp,(np,v,how,j,got,exp))
+    # 7. scoreboard: random nights always balance, undo restores, East rotates
+    rnd=random.Random(5)
+    for np in(2,3,4):
+        setst({'np':np},'#score');tot=[0]*4;n=0
+        g.evaluate("()=>{let t=0;Object.defineProperty(Event.prototype,'timeStamp',{get(){return t+=1000}})}")
+        for _ in range(40):
+            how=rnd.choice('dp');j=rnd.choice('ynx');v=rnd.choice([25,30,50,75]);w=rnd.randrange(np)
+            click(f'[data-k=how][data-v={how}]');click(f'[data-k=jok][data-v={j}]');click(f'[data-k=val][data-v="{v}"]')
+            if rnd.random()<.15: click('[data-s=draw]');n+=1;continue
+            click(f'[data-k=won][data-v="{w}"]');t=None
+            if how=='d' and np>2: t=rnd.choice([i for i in range(np) if i!=w]);click(f'[data-k=threw][data-v="{t}"]')
+            if how=='d' and np==2:t=1-w
+            click('#addWin');n+=1;m=v*(2 if j=='n' else 1)
+            for i in range(np):
+                if i!=w: x=2*m if how=='p' or i==t else m;tot[i]-=x;tot[w]+=x
+        s=st();got=[sum(l['d'][i] for l in s['log']) for i in range(4)];ok(got==tot and sum(got)==0 and len(s['log'])==n,('totals',np,got,tot))
+        ok(f'Player {n%np+1} (East now)' in g.inner_text('#players'),'east');ok(g.locator('#cnt button:disabled').count()==3,'count locked')
+        for _ in range(n): click('[data-s=undo]')
+        ok(st()['log']==[],'undo all');ok(g.locator('#undo').is_disabled(),'undo off')
+    setst({'np':4},'#score');click('#addWin');ok('Choose who won' in g.inner_text('#note'),'needs winner');tick();click('[data-k=won][data-v="0"]');click('#addWin');ok('Choose who threw' in g.inner_text('#note'),'needs thrower')
+    ok(g.locator('[data-k=threw][data-v="0"]').is_disabled(),'winner cannot be thrower')
+    # clear needs two taps
+    setst({'log':[{'d':[25,-25,0,0]}]},'#score');click('#clear');ok(len(st()['log'])==1,'one tap');tick();click('#clear');ok(st()['log']==[],'two taps')
+    # 8. hand finder through the screen: each example is a win and hands off to the right score
+    ex={'family':'B2x3 D5x3 C7x3 Ex3 D9x2','kongs':'D3x4 B8x4 C1x4 rx2','garden':'Fx4 B4x4 C6x3 D9x3','low':'D1x3 B2x3 C3x3 D4x3 C2x2','suit':'B1x3 B3x3 B6x3 B8x3 B9x2','dragons':'rx3 gx3 sx3 D5x3 B1x2','winds':'Nx3 Ex3 Wx3 Sx3 C2x2','pairs':'D1x2 B3x2 C4x2 D8x2 Fx2 gx2 Wx2','straight':'D1 D2 D3 D4 D5 D6 D7 D8 D9 C5x3 rx2'}
+    for k,v in ex.items():
+        setst({},'#hands')
+        for t in v.split():
+            a,_,c=t.partition('x')
+            for _ in range(int(c or 1)): click(f'[data-add="{a}"]')
+        ok('That’s Mahjong' in g.inner_text('#hands'),k+' win');ok(g.locator('[data-add]:not([disabled])').count()==0,'15th tile blocked');ok(wide()<=0,'wide')
+    click('[data-pay]');g.wait_for_timeout(50);ok(st()['val']==50,'val to score')
+    setst({'rack':['B1']*3+['B2']*3+['B3']*3+['B4']*3+['B7']*2},'#hands');ok('One Suit, worth 35' in g.inner_text('#hands'),'best value wins')
+    setst({'rack':['B1']*3+['B2']*3+['B3']*3+['J']*3+['B4']*2},'#hands');ok('worth 35' in g.inner_text('#hands'),'jokers best value')
+    # 9. monkey: random taps everywhere, checking after each batch
+    setst({},'#learn')
+    g.evaluate("()=>{let t=0;Object.defineProperty(Event.prototype,'timeStamp',{get(){return t+=1000}})}")
+    res=g.evaluate("""async()=>{let s=11;const r=n=>{s=(s*1103515245+12345)&0x7fffffff;return s%n};let bad=[],seen=new Set();
+     for(let i=0;i<9000;i++){const els=[...document.querySelectorAll('main>section:not([hidden]) button:not([disabled]),nav a')].filter(e=>e.id!='reset');const e=els[r(els.length)];if(r(25)==0){const n=document.querySelector('main>section:not([hidden]) input');if(n){n.value=['','0','-3','9999','37','abc'][r(6)];n.dispatchEvent(new Event('input',{bubbles:true}))}}
+      e.click();if(e.tagName=='A'||e.dataset.n?.[0]=='#'||e.dataset.pay)await new Promise(q=>setTimeout(q,2));
+      const o=JSON.parse(localStorage['mahj-buddy-2']||'{}');seen.add(location.hash+(o.node||''));
+      const c={};(o.rack||[]).forEach(k=>c[k]=(c[k]||0)+1);
+      if((o.rack||[]).length>14||Object.entries(c).some(([k,v])=>v>(k=='F'||k=='J'?8:4)))bad.push('rack');if((o.log||[]).some(g=>g.d.reduce((a,b)=>a+b)!=0))bad.push('log');
+      const v=[...document.querySelectorAll('main>section')].filter(x=>!x.hidden);if(v.length!=1||v[0].textContent.length<20)bad.push('blank '+location.hash);if(/undefined|NaN|\\[object/.test(v[0].textContent))bad.push('text '+location.hash+o.node);if(document.documentElement.scrollWidth>innerWidth)bad.push('wide '+location.hash+o.node)}
+     return{bad:[...new Set(bad)].slice(0,10),screens:seen.size}}""");ok(not res['bad'],res);print('monkey 9000 taps',res)
+    # 10. every width, both themes, accessibility rules
+    axe=(HERE/'vendor'/'axe.min.js').read_text(encoding='utf-8');v={}
+    for th in('light','dark'):
+        g.emulate_media(color_scheme=th)
+        for w,h in((320,568),(360,740),(390,844),(740,360),(768,1024),(1280,800)):
+            g.set_viewport_size({'width':w,'height':h})
+            for o,hs in[({},'#learn'),({'les':3},'#learn'),({'q':3,'ans':1},'#learn'),({'q':12,'right':4},'#learn'),({'node':'z1','goal':'pairs'},'#play'),({'node':'t','goal':'straight','rack':['D1','D2','J','J']},'#play'),({'rack':['D1','D2','D3','F','F','J','E','E','s','B1','B1','C5','C5','C5'],'goal':'family'},'#hands'),({'tab':'all'},'#hands'),({},'#tiles'),({'names':['WWWWWWWWWWWWWWWW']*4,'log':[{'d':[20000,-20000,0,0]}]*3},'#score')]:
+                setst(o,hs);ok(wide()<=0,f'overflow {w} {hs} {o}')
+                if w==390:
+                    g.evaluate(axe);r=g.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,110),v.nodes[0].any[0]?.message?.slice(0,120)]))")
+                    for x in r: v.setdefault(x[0],[th,hs]+x)
+    for x in v.values(): ok(False,x)
+    # 11. storage switched off
+    c2=b.new_context(viewport={'width':390,'height':844});g2=c2.new_page();e2=[];g2.on('pageerror',lambda e:e2.append(str(e)));g2.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}})");g2.goto(U);g2.click('#learn .go');ok(g2.inner_text('#learn h2')=='Three suits','no storage');ok(not e2,e2)
+    # 13. my card: add made-up hands by tapping, find them, edit, duplicate, delete, back up
+    g.set_viewport_size({'width':390,'height':844})
+    def slow(): g.evaluate("()=>{let t=0;Object.defineProperty(Event.prototype,'timeStamp',{configurable:true,get(){return t+=1000}})}")
+    def add(gs,x='X',v=25,sh=None,name=''):
+        click('[data-c=new]')
+        for c,n,sy in gs: click(f'[data-e=pc][data-v="{c}"]');click(f'[data-e=pn][data-v="{n}"]');click(f'[data-sym="{sy}"]')
+        click(f'[data-e=x][data-v="{x}"]');click(f'[data-e=v][data-v="{v}"]')
+        if sh is not None: click(f'[data-e=sh][data-v="{sh}"]')
+        if name: g.fill('#en',name)
+        click('[data-c=save]')
+    setst({'tab':'card'},'#hands');slow()
+    add([(0,3,'F'),(0,4,'5'),(1,4,'6'),(2,3,'D')],name='Test <b>one</b>',v=30,sh=1)
+    s=st();ok(len(s['mine'])==1 and s['use']=='card' and s['ed'] is None,'saved');ok(g.locator('#hands h3 b').count()==0,'name html')
+    add([(0,2,'N'),(0,2,'S'),(1,1,'2'),(1,1,'0'),(1,2,'7'),(2,2,'D'),(0,2,'F'),(0,2,'E')],x='C',v=50);ok(len(st()['mine'])==2,'second')
+    click('[data-tab=mine]')
+    for k in ['F']*3+['C7']*4+['D8']*4+['g']*3: click(f'[data-add="{k}"]')
+    ok('That’s Mahjong' in g.inner_text('#hands') and 'worth 30' in g.inner_text('#hands'),'slid and recolored win: '+g.inner_text('#hands')[-300:])
+    click('[data-rk=undo]');ok('1 to go' in g.inner_text('#hands'),'one to go');click('[data-add=J]');ok('That’s Mahjong' in g.inner_text('#hands'),'joker finishes')
+    click('[data-use=starter]');ok('Test <b>' not in g.inner_text('#hands'),'starter list only');click('[data-use=card]');click('[data-rk=clear]')
+    for k in ['B2','s','B7','B7','C1','r']: click(f'[data-add="{k}"]')
+    ok('5 of 14' not in g.inner_text('#hands') and '9 to go' in g.inner_text('#hands'),'S and P count: '+str(__import__('re').findall(r'\d+ to go',g.inner_text('#hands'))))
+    click('[data-tab=card]');i=st()['mine'][0]['id'];click(f'[data-c=copy][data-id={i}]');click('[data-c=pop]');ok(g.locator('[data-c=save]').is_disabled(),'11 tiles cannot save');click('[data-e=pn][data-v="4"]');ok(g.locator('[data-sym="1"]').is_disabled(),'4 more cannot fit');click('[data-e=pn][data-v="3"]');click('[data-sym=W]');click('[data-c=save]');ok(len(st()['mine'])==3,'duplicate')
+    click('[data-c=backup]');bk=g.input_value('#bk');ok(len(json.loads(bk)['hands'])==3,'backup');g.reload();slow();ok(len(st()['mine'])==3,'survives reload')
+    click(f'[data-c=edit][data-id={i}]');g.fill('#en','Renamed');g.reload();slow();ok(g.input_value('#en')=='Renamed','draft survives reload');click('[data-c=save]');ok(st()['mine'][0]['name']=='Renamed' and len(st()['mine'])==3,'edit in place')
+    click(f'[data-g={i}]');ok(st()['goal']==i,'goal');g.goto(U+'#play');ok('Renamed' in g.inner_text('#play'),'goal shows');g.goto(U+'#hands');slow()
+    click(f'[data-c=del][data-id={i}]');ok(len(st()['mine'])==3,'delete asks');click(f'[data-c=del][data-id={i}]');ok(len(st()['mine'])==2 and st()['goal']=='','deleted')
+    for j in range(2): k=st()['mine'][0]['id'];click(f'[data-c=del][data-id={k}]');click(f'[data-c=del][data-id={k}]')
+    ok(st()['use']=='starter','falls back to starter hands')
+    for junk in ['','hello','{}','{"hands":5}','{"hands":[{"g":[{"s":"1","n":99}]}]}']: g.fill('#bk',junk);click('[data-c=restore]');ok(st()['mine']==[] ,'junk restore')
+    g.fill('#bk',bk);click('[data-c=restore]');ok(len(st()['mine'])==3,'restore');g.fill('#bk',bk);click('[data-c=restore]');ok(len(st()['mine'])==3,'restore twice does not double')
+    setst({'mine':[None,5,{'g':'x'},{'id':'"><img src=x>','g':[{'s':'F','n':6},{'s':'<b>','n':4},{'s':'1','n':4,'c':9},{'s':'D','n':4}],'name':'<img src=x onerror=1>','sh':44}],'ed':{'g':[{'s':'9','n':3}]},'use':'card','goal':'zz','tab':'card'},'#hands');ok(g.locator('#hands img').count()==0,'bad hands safe');click('[data-c=cancel]');ok(g.locator('#hands article').count()==1,'keeps only the valid hand')
+    many={'mine':[{'id':f'm{i}','name':'W'*24,'x':'X','v':25,'sh':1,'g':[{'s':'F','n':2},{'s':str(i%5+1),'n':4,'c':0},{'s':str(i%5+2),'n':4,'c':1},{'s':str(i%5+3),'n':4,'c':2}]} for i in range(120)],'use':'card'}
+    for w in (320,390,768):
+        g.set_viewport_size({'width':w,'height':700})
+        for o,hs in [({**many,'tab':'card'},'#hands'),({**many,'tab':'card','ed':{'g':[{'s':'1','n':1,'c':0}]*13}},'#hands'),({**many,'tab':'mine','rack':['F','J','B3','B3','C4','D5','N']},'#hands'),({**many,'goal':'m3'},'#play')]:
+            setst(o,hs);ok(wide()<=0,f'card overflow {w}')
+            if w==390:
+                g.evaluate(axe);r=g.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}).then(r=>r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].html.slice(0,140),v.nodes[0].any[0]?.message?.slice(0,120)]))");ok(not r,r)
+    setst({**many,'tab':'mine'},'#hands');slow();ms=g.evaluate("()=>{const t=performance.now();document.querySelector('[data-add=F]').click();for(const k of['B3','B4','C5','J'])document.querySelector(`[data-add=${k}]`).click();return (performance.now()-t)/5}");print('120 hands, ms per tap',round(ms));ok(ms<150,'slow')
+    for h in ('#learn','#play','#tiles','#score','#hands'): setst({},h);g.wait_for_timeout(150);ok(g.evaluate('scrollY')==0,'starts at top '+h)
+    # 12. reset
+    g.emulate_media(color_scheme='light');setst({'les':4,'names':['Ann','','','']},'#score');tick();click('#reset');ok(st()['les']==4,'reset asks first');click('#reset');g.wait_for_timeout(100);ok(g.inner_text('#learn h2')=='The goal' and st() is None,'reset')
+    ok(not err,err[:5]);ok(not req,('outside requests',req[:3]))
+    print('checks',len(R),'failed',R.count(False));b.close()
+sys.exit(1 if R.count(False) else 0)
