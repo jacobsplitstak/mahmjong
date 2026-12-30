@@ -203,6 +203,10 @@ with sync_playwright() as p:
     g.fill('#qline','1111111 2222 3333 4444');ok('at most 6' in g.inner_text('#hands') and 'more than 14' in g.inner_text('#hands'),'too big explained');ok(sum(q['n'] for q in st()['ed']['g'])<=14,'never over 14')
     tick();click('[data-c=cancel]');tick();click('[data-c=new]');g.fill('#qline','3333 8888 1111 DD');click('[data-qc="1"]');click('[data-qc="2"]');click('[data-qc="2"]');click('[data-qc="3"]');click('[data-qc="3"]');tick();click('[data-c=save]')
     h=st()['mine'][-1];ok(h['g']==[{'s':'3','n':4,'c':0},{'s':'8','n':4,'c':1},{'s':'1','n':4,'c':2},{'s':'D','n':2,'c':2}] and st()['ed'] is None,'typed hand saved')
+    # the card guide in My card: closed at first, and it stays open while you work
+    setst({'tab':'card'},'#hands');slow();ok(g.locator('.cg').count()==1 and not g.evaluate("document.querySelector('.cg').open"),'guide on My card, closed')
+    click('[data-c=new]');ok('Every line on the card is a winning hand' in g.text_content('.cg'),'guide in the editor');g.click('.cg summary');g.fill('#qline','3333 8888');click('[data-qc="1"]')
+    ok(g.evaluate("document.querySelector('.cg').open"),'guide stays open');g.set_viewport_size({'width':320,'height':640});ok(wide()<=0,'guide fits 320');g.set_viewport_size({'width':390,'height':844})
     # typed names can't flip the text direction
     setst({'names':['\u202eAnn','','','']},'#score');ok(g.input_value('#nm0')=='Ann','bidi stripped')
     # the app open twice: a tap in one copy keeps what the other copy saved
