@@ -8,4 +8,4 @@ if(out('git status --porcelain'))throw new Error('There are unsaved changes. Com
 run('git push origin main');
 const sha=out('git subtree split --prefix dist main');
 run(`git push --force origin ${sha}:refs/heads/gh-pages`);
-console.log('\nSent. The site updates in a minute or two: https://jacobsplitstak.github.io/momjong/');
+console.log('\nSent. The site updates in a minute or two: https://jacobsplitstak.github.io/mahmjong/');

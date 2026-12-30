@@ -1,6 +1,6 @@
-# Momjong
+# MahmJong
 
-Formerly "Mahjong table buddy." A phone-first web app that helps a family of beginners learn and play American Mahjong at a real table with real tiles. It is a companion, not a video game. The owner is publishing it for family use under the name Momjong without losing anything it did at v1.0.0.
+Formerly "Mahjong table buddy," briefly "Momjong." Spell it MahmJong (capital M and J). A phone-first web app that helps a family of beginners learn and play American Mahjong at a real table with real tiles. It is a companion, not a video game. The owner is publishing it for family use under the name MahmJong without losing anything it did at v1.0.0.
 
 The owner is non-technical. Explain things in plain words.
 
@@ -13,9 +13,9 @@ npm run test:logic  # hand finder against brute force, a few seconds, no install
 npm run test:app    # about 960 screen checks. Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
 ```
 
-**Live site:** https://jacobsplitstak.github.io/momjong/ (repo `jacobsplitstak/momjong`). To update it: commit, then `npm run publish:site`. That rebuilds, runs the logic tests, pushes `main`, and pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves ("Deploy from a branch"). A GitHub Actions workflow was tried first, but its runs sat queued and never started on this account, so don't add one back without checking that.
+**Live site:** https://jacobsplitstak.github.io/mahmjong/ (repo `jacobsplitstak/mahmjong`). To update it: commit, then `npm run publish:site`. That rebuilds, runs the logic tests, pushes `main`, and pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves ("Deploy from a branch"). A GitHub Actions workflow was tried first, but its runs sat queued and never started on this account, so don't add one back without checking that.
 
-The untouched original is git tag `v1.0.0`. The byte-for-byte `verify` check was retired at the Momjong rename (v1.1.0). The saved-data key stays `mahj-buddy-2` on purpose so saved data survives.
+The untouched original is git tag `v1.0.0`. The byte-for-byte `verify` check was retired at the MahmJong rename (v1.1.0). The saved-data key stays `mahj-buddy-2` on purpose so saved data survives.
 
 `python tests/app_test.py webkit` runs the same checks on Safari's engine. The original was checked on WebKitGTK with a shorter script, not with this command, so treat a first-run failure as possibly a test problem.
 

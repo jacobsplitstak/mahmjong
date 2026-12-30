@@ -53,7 +53,7 @@ Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r
 - **`clean()` checks every field:** damaged saved data must never leave a blank screen.
 - **`window.claude?.hot` lines:** removed at v1.1.0 now that the app has its own home.
 - **Install and offline (v1.1.0):** `src/pwa/manifest.webmanifest` and `src/pwa/sw.js` are copied into `dist/` by the build, with icons from `assets/`. The service worker keeps every file in a cache named from a hash of the files, so a new build replaces the old cache. The manifest and icon links are added by script only when the page is on http(s), so opening `dist/index.html` directly (as the tests do) makes no extra requests.
-- **`meta name="description"`:** replaced the Claude-only `claude:search` tag at the Momjong rename.
+- **`meta name="description"`:** replaced the Claude-only `claude:search` tag at the MahmJong rename.
 - **Fonts are inside the file:** so it makes no outside requests.
 
 ## Known limits
