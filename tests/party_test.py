@@ -49,7 +49,7 @@ try:
         if i==1:  # by typing the code
             tap(g,'[data-pa=join]');g.fill('#pcode',code.lower())
         else:     # by the link East sends
-            g.goto(U+'#join='+code);g.wait_for_timeout(200)
+            g.goto(U+'#join='+code);g.wait_for_selector('#pcode')
         ok(g.input_value('#pcode')==code,'code filled in, capital letters')
         g.fill('#pnm',names[i]);tap(g,'[data-pa=find]')
         wait(g,lambda:h2(g)=='Where are you sitting?','seat picker')
@@ -122,7 +122,7 @@ try:
     everyone('East moves','Mix and build');everyone('Mix and build','Break the wall')
     ok(P[1].locator('#play > .opts [data-pa=go]').count()==1 and E.locator('#play > .opts button').count()==0,'new East breaks the wall')
     # a new phone can take over a seat only while that phone is away
-    n=phone();n.goto(U+'#join='+code);n.wait_for_timeout(200);n.fill('#pnm','Newphone');tap(n,'[data-pa=find]')
+    n=phone();n.goto(U+'#join='+code);n.wait_for_selector('#pcode');n.fill('#pnm','Newphone');tap(n,'[data-pa=find]')
     wait(n,lambda:h2(n)=='This party already started','late phone told');ok(n.locator('[data-pa=sit]').count()==0,'no seat while everyone is here')
     P[3].context.close();n.wait_for_timeout(1500);n.reload();wait(n,lambda:n.locator('[data-pa=sit]').count()==1,'away seat offered',15000)
     tap(n,'[data-pa=sit]');wait(n,lambda:h2(n)=='Break the wall' and 'You are' in n.inner_text('.pty'),'took the seat back');P[3]=n
