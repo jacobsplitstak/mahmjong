@@ -1,17 +1,19 @@
-# Mahjong table buddy
+# Momjong
 
-A phone-first web app that helps a family of beginners learn and play American Mahjong at a real table with real tiles. It is a companion, not a video game. It is finished and working at v1.0.0. The owner wants to publish it as an official app without losing anything it does now.
+Formerly "Mahjong table buddy." A phone-first web app that helps a family of beginners learn and play American Mahjong at a real table with real tiles. It is a companion, not a video game. The owner is publishing it for family use under the name Momjong without losing anything it did at v1.0.0.
 
-## First, prove you have the same app
+The owner is non-technical. Explain things in plain words.
+
+## Commands
 
 ```
-npm run verify      # rebuilds from src/ and compares with the original, byte for byte
+npm run build       # rebuilds dist/index.html from src/
 npm run serve       # http://localhost:8123   (add "-- --lan" to open it on a phone on the same Wi-Fi)
 npm run test:logic  # hand finder against brute force, a few seconds, no installs
 npm run test:app    # about 960 screen checks. Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
 ```
 
-If `verify` fails on a fresh copy, something altered the files (often line endings on Windows; see .gitattributes). Fix that before doing anything else. After the first deliberate change it is supposed to fail: retire it then, or update docs/ORIGINAL-SHA256.txt.
+The untouched original is git tag `v1.0.0`. The byte-for-byte `verify` check was retired at the Momjong rename (v1.1.0). The saved-data key stays `mahj-buddy-2` on purpose so saved data survives.
 
 `python tests/app_test.py webkit` runs the same checks on Safari's engine. The original was checked on WebKitGTK with a shorter script, not with this command, so treat a first-run failure as possibly a test problem.
 

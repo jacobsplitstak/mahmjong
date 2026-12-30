@@ -52,7 +52,7 @@ Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r
 - **`own()` instead of `Object.hasOwn`, and plain color values instead of `light-dark()`:** older iPhones.
 - **`clean()` checks every field:** damaged saved data must never leave a blank screen.
 - **`window.claude?.hot` lines:** keep the page's state when it is updated inside Claude. They do nothing anywhere else. Remove them once the app has its own home.
-- **`meta name="claude:search"`:** also only for Claude. Replace it with a normal description when publishing.
+- **`meta name="description"`:** replaced the Claude-only `claude:search` tag at the Momjong rename.
 - **Fonts are inside the file:** so it makes no outside requests.
 
 ## Known limits
