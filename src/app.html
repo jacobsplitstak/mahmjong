@@ -33,15 +33,30 @@ main>section{scroll-margin-top:5000px}
 <style>
 #top{background:var(--felt);color:#fff;overflow:hidden}#top>div{max-width:680px;margin:0 auto;padding:18px 16px 0;position:relative}
 #top h1{max-width:7.5em}#top p{margin-top:6px;max-width:13em}#bird{position:absolute;right:0;top:0;width:min(46%,230px);height:auto}
-#rack{display:flex;justify-content:center;gap:4px;margin-top:16px;perspective:520px}#rack svg{width:calc((100% - 32px)/9);height:auto}
-/* the header game: tap a tile and it falls over backwards. Tap the bird and a gust stands them all back up */
-#top{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#rack svg,#bird{cursor:pointer;touch-action:manipulation}
-#rack svg{transform-origin:50% 100%;--tz:0deg}
-#rack .down{transform:rotateX(84deg) rotateZ(var(--tz));filter:brightness(.78);animation:fall .6s cubic-bezier(.5,0,.9,.5) both}
-#rack .up{animation:rise .5s cubic-bezier(.2,.7,.35,1.25) both}#rack .spin{animation:spin .32s ease-in-out both}
-@keyframes fall{0%{transform:none;filter:none}68%{transform:rotateX(88deg) rotateZ(var(--tz))}82%{transform:rotateX(72deg) rotateZ(var(--tz))}100%{transform:rotateX(84deg) rotateZ(var(--tz));filter:brightness(.78)}}
-@keyframes rise{0%{transform:rotateX(84deg) rotateZ(var(--tz));filter:brightness(.78)}70%{transform:rotateX(-12deg)}100%{transform:none;filter:none}}
-@keyframes spin{50%{transform:rotateY(90deg)}}
+/* the header game. The tiles are solid blocks, shaped like a real American tile (about 30 tall, 22 wide, 15 deep):
+   an ivory face layer on a colored back. Each tile has its own viewpoint, a little above it, so none lean into a neighbor.
+   Tap a tile and it tips over backwards onto its back. Tap the bird and a gust stands them all up */
+#top{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#bird{cursor:pointer;touch-action:manipulation}
+#rack{display:flex;justify-content:center;gap:6px;margin-top:16px;--w:min(56px,calc((100vw - 80px)/9));--h:calc(var(--w)*46/34);--d:calc(var(--w)*.68)}
+/* the top and bottom faces reach 4px under the front face so there is never a seam between them.
+   Each face is placed on its own around one shared point (the bottom front edge), so no browser needs to sort them in 3D.
+   --a tips the tile back, --k slides it so it rests where it stood, --r turns it to show a new face */
+@property --a{syntax:'<angle>';inherits:true;initial-value:0deg}@property --r{syntax:'<angle>';inherits:true;initial-value:0deg}@property --k{syntax:'<number>';inherits:true;initial-value:0}
+#rack .tw{position:relative;flex:none;width:var(--w);height:var(--h);perspective:calc(var(--w)*7);perspective-origin:50% -260%;cursor:pointer;touch-action:manipulation;--a:0deg;--r:0deg;--k:0}
+#rack .tw>i{position:absolute;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--w)*.1);
+ --T:translateZ(calc(var(--d)/-2)) rotateY(var(--r)) translateZ(calc(var(--d)/2)) rotateX(var(--a)) translateZ(calc(var(--d)*var(--k)))}
+#rack .fr,#rack .bk{left:0;top:0;width:var(--w);height:var(--h);transform-origin:50% 100%}
+#rack .fr{transform:var(--T);border-radius:calc(var(--w)*.13)}#rack .fr svg{display:block;width:100%;height:100%}
+#rack .bk{transform:var(--T) translateZ(calc(var(--d)*-1)) rotateY(180deg);background:#c98d2a}
+#rack .tw>.tp{left:0;top:calc(var(--d)*-1);width:var(--w);height:calc(var(--d) + 4px);border-radius:calc(var(--w)*.12) calc(var(--w)*.12) 0 0;transform-origin:50% calc(var(--h) + var(--d));transform:var(--T) translateY(calc(var(--h)*-1)) rotateX(90deg) translateY(var(--h));background:linear-gradient(to top,#fffaf0 0 58%,#9c6a1c 58% 64%,#e7ad45 64%)}
+#rack .tw>.bt{left:0;top:calc(var(--h) - 4px);width:var(--w);height:calc(var(--d) + 4px);transform-origin:50% 4px;border-radius:0 0 calc(var(--w)*.12) calc(var(--w)*.12);transform:var(--T) rotateX(-90deg);background:linear-gradient(#e6dcc4 0 58%,#7a4f12 58% 64%,#c98d2a 64%)}
+#rack .sl{left:calc(var(--d)*-1);top:0;width:var(--d);height:var(--h);transform-origin:calc(var(--w)/2 + var(--d)) 100%;transform:var(--T) translateX(calc(var(--w)/-2)) rotateY(-90deg) translateX(calc(var(--w)/2));background:linear-gradient(270deg,#e2d6bb 0 56%,#8a5c16 56% 62%,#c48a2a 62%)}
+#rack .sr{left:var(--w);top:0;width:var(--d);height:var(--h);transform-origin:calc(var(--w)/-2) 100%;transform:var(--T) translateX(calc(var(--w)/2)) rotateY(90deg) translateX(calc(var(--w)/-2));background:linear-gradient(90deg,#cfc2a4 0 56%,#7a4f12 56% 62%,#b47c22 62%)}
+#rack .down{--a:90deg;--k:1;animation:fall .62s cubic-bezier(.55,0,1,.45) both}
+#rack .up{animation:rise .5s cubic-bezier(.2,.7,.35,1.25) both}#rack .spin{animation:spin .34s ease-in-out both}
+@keyframes fall{0%{--a:0deg;--k:0}72%{--a:90deg;--k:1}85%{--a:80deg;--k:1}100%{--a:90deg;--k:1}}
+@keyframes rise{0%{--a:90deg;--k:1}70%{--a:-8deg;--k:0}100%{--a:0deg;--k:0}}
+@keyframes spin{50%{--r:90deg}}
 #wing{transform-box:view-box;transform-origin:134px 53px}#birdy{transform-box:view-box;transform-origin:150px 96px}#alarm{opacity:0;transition:opacity .2s}
 #bird.panic #wing{animation:flap .14s ease-in-out infinite alternate}#bird.panic #birdy{animation:hop .28s ease-in-out infinite alternate}#bird.panic #alarm{opacity:1;animation:blink .5s steps(2) infinite}
 #bird.gusting #wing{animation:beat .55s ease-out}#bird.gusting #birdy{animation:puff .55s ease-out}
@@ -578,18 +593,18 @@ addEventListener('storage',e=>{if(e.key!==KEY&&e.key!==null)return;let o=null;tr
 document.addEventListener('visibilitychange',()=>{if(S.wake&&'wakeLock' in navigator)wakeSet();if(document.visibilityState=='visible'&&S.party&&(!pc.ws||pc.ws.readyState>1)){pc.tries=0;pconnect()}});
 /* phones drop quiet connections, so say something every 20 seconds, and reconnect if the room has gone quiet */
 setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(pc.seen&&Date.now()-pc.seen>50000){pc.seen=0;pc.ws.close()}}},20000);
-$('rack').innerHTML=X('B1 D5x2 C8 r g F1 F3 J');
+$('rack').innerHTML=list('B1 D5x2 C8 r g F1 F3 J').map(k=>`<div class="tw"><i class="bk"></i><i class="sl"></i><i class="sr"></i><i class="bt"></i><i class="tp"></i><i class="fr">${T(k,40)}</i></div>`).join('');
 /* ---------- the header game. Nothing is saved, and it never gets in the way of the app ---------- */
 {const rk=$('rack'),bird=$('bird'),top=$('top'),POOL=[...KINDS,'F1','F2','F3','F4','J'].filter(k=>k!='F');let busy=0;
- const ts=()=>[...rk.querySelectorAll('svg')],mood=()=>bird.classList.toggle('panic',ts().some(t=>t.classList.contains('down')));
- rk.addEventListener('click',e=>{const t=e.target.closest('svg');if(!t||busy||t.classList.contains('down'))return;
-  t.style.setProperty('--tz',(Math.random()*12-6).toFixed(1)+'deg');t.classList.remove('up','spin');t.classList.add('down');mood()});
+ const ts=()=>[...rk.querySelectorAll('.tw')],mood=()=>bird.classList.toggle('panic',ts().some(t=>t.classList.contains('down')));
+ rk.addEventListener('click',e=>{const t=e.target.closest('.tw');if(!t||busy||t.classList.contains('down'))return;
+  t.classList.remove('up','spin');t.classList.add('down');mood()});
  bird.addEventListener('click',()=>{if(busy)return;busy=1;const l=ts(),n=l.length;
   bird.classList.remove('panic','gusting');top.classList.remove('gusty');void top.offsetWidth;bird.classList.add('gusting');top.classList.add('gusty');
   /* the wind comes from the bird on the right, so the right-hand tiles stand up first */
   l.forEach((t,i)=>setTimeout(()=>{if(t.classList.contains('down')){t.classList.remove('down');t.classList.add('up')}},200+(n-1-i)*55));
   const shuffle=200+n*55+500;
-  l.forEach((t,i)=>setTimeout(()=>{t.classList.remove('up');t.classList.add('spin');setTimeout(()=>{const k=POOL[Math.random()*POOL.length|0];t.querySelector('use').setAttribute('href','#t-'+k);t.setAttribute('aria-label',tname(k))},160)},shuffle+i*45));
+  l.forEach((t,i)=>setTimeout(()=>{t.classList.remove('up');t.classList.add('spin');setTimeout(()=>{const k=POOL[Math.random()*POOL.length|0];t.querySelector('use').setAttribute('href','#t-'+k);t.querySelector('svg').setAttribute('aria-label',tname(k))},160)},shuffle+i*45));
   setTimeout(()=>{l.forEach(t=>t.classList.remove('spin'));bird.classList.remove('gusting');top.classList.remove('gusty');busy=0;mood()},shuffle+n*45+400)})}
 const boot=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=clean(o);if(!NET)S.party=null;joinLink();if(S.party)pconnect();show();announce(true);if(S.wake&&'wakeLock' in navigator)wakeSet()};
 boot();
