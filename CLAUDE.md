@@ -13,6 +13,8 @@ npm run test:logic  # hand finder against brute force, a few seconds, no install
 npm run test:app    # about 960 screen checks. Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
 ```
 
+**Live site:** https://mahmjong.jacoba1998.workers.dev/
+
 **Hosting:** Cloudflare Worker `mahmjong` (static assets only, `wrangler.jsonc` serves `dist/`), connected to GitHub repo `jacobsplitstak/mahmjong` with Workers Builds, the same way the owner's splitstak site is set up. Every push to `main` republishes. To update: commit, then `npm run publish:site` (rebuilds, runs the logic tests, refuses if anything is uncommitted, pushes `main`). Always commit the rebuilt `dist/`.
 
 GitHub Pages was tried first and abandoned: on 2026-12-30 every Pages job for this new repo (both the Actions workflow and "Deploy from a branch") sat queued and never started, while the owner's older repos had published fine. Don't move back to GitHub Pages without checking that this is fixed.

@@ -6,4 +6,4 @@ run('node tools/build.js');
 run('npm run test:logic');
 if(out('git status --porcelain'))throw new Error('There are unsaved changes (or dist/ was out of date). Commit them first so the site matches what is saved.');
 run('git push origin main');
-console.log('\nSent. Cloudflare updates the site in a minute or two: https://mahmjong.splitstak.com/');
+console.log('\nSent. Cloudflare updates the site in a minute or two: https://mahmjong.jacoba1998.workers.dev/');
