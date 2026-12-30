@@ -29,7 +29,7 @@ Prices and store rules were looked up in December 2026. Check them again before 
 - **Name and branding.** Don't use the League's name or logo, or the tile maker's product name, as the app's name or in a way that suggests they approve it. Keep the "unofficial" line.
 - **Tile art.** The tiles were redrawn as simplified SVGs to match photos of one commercial set. That is fine for a family helper. For a public or paid app, use original or clearly generic art, or get permission.
 - **Hands.** Only the starter hands ship with the app. See rule 1 in CLAUDE.md.
-- **Privacy.** The app collects nothing and everything stays on the device. Stores still require a short privacy policy.
+- **Privacy.** Everything a person types or saves stays on the device. The website counts visits with Cloudflare Web Analytics (no cookies, chosen by the owner 2026-12-30). A store app would not need that. Stores still require a short privacy policy.
 - **Licenses.** Rubik and Noto Serif TC use the SIL Open Font License. Include `licenses/` with any release.
 
 ## Ideas, only if the owner wants them

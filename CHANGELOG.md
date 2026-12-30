@@ -9,6 +9,9 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.3.1 (2026-12-30)
+- The website now counts visits with Cloudflare Web Analytics. It uses no cookies, and it never sees the names, hands, or scores you type in.
+
 ## 1.3.0 (2026-12-30)
 - New: a button on the Play tab keeps your phone's screen from going dark while you play.
 - New: the Score tab lists every game so far, with who won and what each person got.

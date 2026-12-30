@@ -46,7 +46,7 @@ Never edit `dist/index.html` by hand. Edit `src/` and run `npm run build`.
 
 1. **Never add the National Mah Jongg League's hands** to the app, tests, docs, or sample data. Their yearly card is copyrighted. The app ships only its own 10 starter hands. "My card" lets a person type in hands from a card they own, stored only on their device. Keep it that way: no syncing, sharing, or bundling of those hands.
 2. **Don't change a game rule from memory.** Check docs/RULES.md and its sources. Beginners will trust whatever the app says.
-3. **Keep it working with no account and no network requests.** If a change needs either, ask the owner first.
+3. **Keep it working with no account and no network requests.** If a change needs either, ask the owner first. The one exception, chosen by the owner on 2026-12-30: Cloudflare Web Analytics, which Cloudflare adds to the live page by itself, counts visits. The CSP in `src/pwa/_headers` allows only its script (static.cloudflareinsights.com) and its report (cloudflareinsights.com). The app's own code still makes no requests, and nothing a person types or saves is ever sent.
 4. **Saved data must survive updates.** Keep the storage key and field names, or convert old data. Everything loaded goes through `clean()`. Add new fields there.
 5. **Escape anything a person typed** (player names, hand names, backups) with `esc()` before it goes into HTML.
 6. **Writing style:** plain everyday words a beginner's parent would understand. Short sentences. No em dashes. Say "face up," not "exposed," unless explaining the X on a card.
