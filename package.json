@@ -1,6 +1,6 @@
 {
   "name": "mahmjong",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Phone-first helper for learning and playing American Mahjong with a real tile set.",
   "scripts": {

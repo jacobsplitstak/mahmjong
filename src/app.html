@@ -62,7 +62,8 @@ button.chip{border-style:dashed;border-color:var(--link);color:var(--link)}butto
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{text-align:center;padding:8px 4px;line-height:1.2}
 .line{background:#fffdf8;color:#17211d;border-radius:10px;border:1px solid var(--line);padding:10px 12px;font-weight:700;font-size:20px;letter-spacing:.5px;line-height:1.4;overflow-wrap:anywhere;min-height:50px}
 .syms{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.syms button,.nums button{text-align:center;padding:6px 2px;font-weight:700;font-size:18px}.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.inks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.inks button{text-align:center;color:#fff;font-weight:700;border-width:3px;padding:6px}
-.ed{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.ed p.q{font-weight:700;margin-bottom:6px}textarea{width:100%;min-height:96px;font:16px/1.4 Rubik,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.ed{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.quick{display:grid;gap:8px;background:var(--soft);border-radius:14px;padding:14px}.quick .q{font-weight:700}#qline{font-size:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.qwords{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qwords button{color:#fff;font-weight:700;font-size:18px;letter-spacing:.5px;min-width:52px;text-align:center;padding:8px 10px}.qwords span{font-weight:700;font-size:18px;padding:0 4px}.ed p.q{font-weight:700;margin-bottom:6px}textarea{width:100%;min-height:96px;font:16px/1.4 Rubik,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
 .pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}.pick button,#mine button,.guide button{padding:0;border:0;background:none;min-height:0;border-radius:6px;position:relative}.pick svg,.guide svg{width:100%;height:auto}.pick button:disabled{opacity:.28}
 .pick u{position:absolute;right:-2px;top:-5px;background:var(--red);color:#fff;border-radius:9px;min-width:18px;height:18px;font:700 13px/18px Rubik,sans-serif;text-align:center;text-decoration:none}
 #mine{min-height:88px;align-content:center;gap:4px;padding:12px 8px}
@@ -415,10 +416,21 @@ function hands(){const c=tally(S.rack),n=S.rack.length;
 let del='',box='',boxMsg='';
 const cardView=()=>S.ed?editor():`<h2 tabindex="-1">My card</h2><p>Have the official card? Type in the hands you want to play, and the hand finder will use them. They stay on this phone only and are never sent anywhere.</p><button class="go" data-c="new" ${S.mine.length>=MAXH?'disabled':''}>Add a hand</button><p class="small" data-say>${S.mine.length?`${S.mine.length} hand${S.mine.length>1?'s':''} saved.`:'No hands yet.'} ${esc(boxMsg)}</p>${myHands().map(h=>`<article class="hand"><div class="hh"><h3>${esc(h.name)}</h3><b>${h.x}, ${h.v} points</b></div><div class="line">${line(h.raw)}</div>${hv(h)}<div class="row"><button data-c="edit" data-id="${h.id}">Edit</button><button data-c="copy" data-id="${h.id}" ${S.mine.length>=MAXH?'disabled':''} aria-label="Copy ${esc(h.name)}">Copy</button><button data-c="del" data-id="${h.id}">${del==h.id?'Tap to delete':'Delete'}</button></div>${goalBtn(h)}</article>`).join('')}
  <h3>Back up my hands</h3><p class="small">A phone can clear saved data if you don’t open the app for a while. Copy your backup and keep it in your notes. To bring it back, paste it here and tap Restore.</p><button data-c="backup" ${S.mine.length?'':'disabled'}>Copy my backup</button><label class="small" for="bk">Backup text</label><textarea id="bk" spellcheck="false" autocomplete="off" placeholder="Paste a backup here">${esc(box)}</textarea><button data-c="restore">Restore</button>${box&&boxMsg?`<p class="small">${esc(boxMsg)}</p>`:""}`;
+/* the fast way: type a line the way the card prints it, then tap each word to set its ink color.
+   A run of the same character is one group, so 2222 is four 2s and 2026 is four single tiles */
+let qraw='',qc=[],qnote='',qfor=null;
+const qwords=()=>qraw.toUpperCase().split(/\s+/).filter(Boolean);
+function qparse(){const g=[];let t=0,bad=0,big=0,over=0;
+ qwords().forEach((w,i)=>{for(const m of w.matchAll(/(.)\1*/g)){const sy=m[1],n=Math.min(m[0].length,6);if(!SYM.includes(sy)){bad=1;continue}if(m[0].length>6)big=1;if(t+n>14){over=1;continue}t+=n;g.push({s:sy,n,c:inked(sy)?(qc[i]||0):0})}});
+ qnote=[bad?'Only 1 to 9, N, E, W, S, F, D, and 0 (Soap) work here.':'',big?'A group can have at most 6 tiles.':'',over?'That’s more than 14 tiles, so the extra ones were left off.':''].filter(Boolean).join(' ');
+ if(S.ed)S.ed.g=g}
+function quickBox(e){if(qfor!==e.id){qfor=e.id;qraw=e.g.map(g=>g.s.repeat(g.n)).join(' ');qc=e.g.map(g=>g.c);qnote=''}
+ const ws=qwords();
+ return `<div class="quick"><label class="q" for="qline">Fastest: type the line</label><p class="small">Type it the way the card shows it, with spaces between groups, like <b>222 555 777 EEE 99</b>. F is Flower, D is Dragon, 0 is Soap.</p><input id="qline" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(qraw)}" placeholder="222 555 777 EEE 99">${ws.some(w=>/[1-9D]/.test(w))?`<p class="small">Tap a group to change its ink color so it matches the card:</p><div class="qwords">${ws.map((w,i)=>/[1-9D]/.test(w)?`<button data-qc="${i}" style="background:${INKC[qc[i]||0]};border-color:${INKC[qc[i]||0]}" aria-label="${esc(w)}, ${INK[qc[i]||0]} ink. Tap to change">${esc(w)}</button>`:`<span>${esc(w)}</span>`).join('')}</div>`:''}<p class="small" data-say>${qnote}</p></div>`}
 function editor(){const e=S.ed,t=total(e),left=14-t,on=(k,v)=>`aria-pressed="${e[k]===v}" class="${e[k]===v?'on':''}"`,has=e.g.some(g=>/[1-9]/.test(g.s)),bad3=e.sh==3&&e.g.some(g=>/[1-9]/.test(g.s)&&+g.s%3);
- return`<h2 tabindex="-1">${S.mine.some(h=>h.id==e.id)?'Edit hand':'Add a hand'}</h2><p>Copy one line from your card, one group at a time. For example, for three blue 4s tap Blue, 3, then 4.</p><div class="ed"><div><div class="line" aria-label="Your hand so far">${e.g.length?line(e):'<span style="font-weight:400;font-size:17px">Your hand shows up here</span>'}</div><p class="small" role="status" style="margin-top:6px"><b>${t} of 14 tiles.</b> ${left?`${left} to go.`:'That’s a full hand.'}</p></div>
+ return`<h2 tabindex="-1">${S.mine.some(h=>h.id==e.id)?'Edit hand':'Add a hand'}</h2><p>Copy one line from your card.</p>${quickBox(e)}<div class="ed"><div><div class="line" aria-label="Your hand so far">${e.g.length?line(e):'<span style="font-weight:400;font-size:17px">Your hand shows up here</span>'}</div><p class="small" role="status" style="margin-top:6px"><b>${t} of 14 tiles.</b> ${left?`${left} to go.`:'That’s a full hand.'}</p></div>
  ${e.g.length?hv({mine:1,ways:ways(e)}):''}
- <div><p class="q">1. What color is the ink?</p><div class="inks">${INK.map((l,i)=>`<button data-e="pc" data-v="${i}" aria-pressed="${e.pc==i}" style="background:${INKC[i]};border-color:${e.pc==i?'var(--gold)':INKC[i]}">${e.pc==i?'✓ ':''}${l}</button>`).join('')}</div></div>
+ <h3 style="margin-bottom:-6px">Or tap it in, one group at a time</h3><p class="small" style="margin-top:-8px">For three blue 4s, tap Blue, 3, then 4.</p><div><p class="q">1. What color is the ink?</p><div class="inks">${INK.map((l,i)=>`<button data-e="pc" data-v="${i}" aria-pressed="${e.pc==i}" style="background:${INKC[i]};border-color:${e.pc==i?'var(--gold)':INKC[i]}">${e.pc==i?'✓ ':''}${l}</button>`).join('')}</div></div>
  <div><p class="q">2. How many of the same tile?</p><div class="nums">${[1,2,3,4,5,6].map(n=>`<button data-e="pn" data-v="${n}" ${on('pn',n)}>${n}</button>`).join('')}</div></div>
  <div><p class="q">3. Tap the tile to add it</p><div class="syms">${SYM.map(s=>`<button data-sym="${s}" ${e.pn>left?'disabled style="opacity:.4"':''} aria-label="Add ${e.pn} of ${{F:'Flower',N:'North',E:'East',W:'West',S:'South',D:'Dragon','0':'zero, Soap'}[s]||s}">${s}</button>`).join('')}<button data-c="pop" ${e.g.length?'':'disabled style="opacity:.4"'} aria-label="Undo last group" style="grid-column:span 2;font-size:16px">Undo</button></div><p class="small" style="margin-top:6px">F is Flower, D is Dragon, 0 is Soap. ${e.pn>left&&left?`Only ${left} more fit, so pick a smaller number in step 2.`:''}</p></div>
  <div><p class="q">4. Is it marked X or C?</p><div class="names"><button data-e="x" data-v="X" ${on('x','X')}>X, exposed</button><button data-e="x" data-v="C" ${on('x','C')}>C, concealed</button></div></div>
@@ -427,12 +439,12 @@ function editor(){const e=S.ed,t=total(e),left=14-t,on=(k,v)=>`aria-pressed="${e
  <div><label class="q" for="en" style="font-weight:700;display:block;margin-bottom:6px">Name it (optional)</label><input id="en" maxlength="24" autocomplete="off" value="${esc(e.name)}" placeholder="${e.g.length?esc(line(e,0)):'Name'}"></div>
  <button class="go" data-c="save" ${left||bad3?'disabled':''}>${left?`Add ${left} more tile${left>1?'s':''} to save`:'Save this hand'}</button><button class="quiet" data-c="cancel">Cancel</button>
  <p class="small">If a line gives you a choice, like two sets of numbers with “or,” save it once, then use Copy to add the other one.</p></div>`}
-function cardTap(d){const at=S.mine.findIndex(h=>h.id==d.id);if(d.c!='del')del='';boxMsg='';
+function cardTap(d){const at=S.mine.findIndex(h=>h.id==d.id);if(['new','edit','copy','cancel','save'].includes(d.c))qfor=null;if(d.c!='del')del='';boxMsg='';
  if(d.c=='new'){S.ed=cleanHand({g:[]});return 1}
  if(d.c=='edit'&&at>=0){S.ed=cleanHand(S.mine[at]);return 1}
  if(d.c=='copy'&&at>=0&&S.mine.length<MAXH){S.ed=cleanHand({...S.mine[at],id:'',name:''});return 1}
  if(d.c=='del'&&at>=0){if(del!=d.id){del=d.id;return 0}del='';if(S.goal==d.id)S.goal='';S.mine.splice(at,1);if(!S.mine.length)S.use='starter';boxMsg='Hand deleted.';return 0}
- if(d.c=='pop'){S.ed.g.pop();return 0}
+ if(d.c=='pop'){S.ed.g.pop();qfor=null;return 0}
  if(d.c=='cancel'){S.ed=null;return 1}
  if(d.c=='save'){const h=cleanHand(S.ed);if(total(h)!=14)return 0;const i=S.mine.findIndex(x=>x.id==h.id);if(i<0&&S.mine.length>=MAXH){boxMsg=`Your list is full. It holds ${MAXH} hands.`;return 0}if(i>=0)S.mine[i]=h;else S.mine.push(h);if(S.mine.length==1&&i<0)S.use='card';S.ed=null;boxMsg=i>=0?'Changes saved.':'Your new hand is at the bottom of the list.';return 1}
  if(d.c=='backup'){box=JSON.stringify({mahjong:1,hands:S.mine.map(({pn,pc,...h})=>h)});boxMsg='Your backup is in the box at the bottom.';try{navigator.clipboard.writeText(box).then(()=>{boxMsg='Backup copied. Paste it into your notes.';if(view()=='hands')hands()},()=>{})}catch(e){}return 0}
@@ -501,8 +513,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.rk){if(d.rk=='undo')S.rack.pop();else S.rack=[];keep=`[data-rk="${d.rk}"]`}
  else if(d.pay||d.g){const h=findHand(d.pay||d.g);if(!h)return;if(d.g){S.goal=S.goal==h.id?'':h.id;keep=`[data-g="${h.id}"]`}if(S.goal==h.id||d.pay){S.val=h.v;S.jok=h.noJ?'x':d.pay?(S.rack.includes('J')?'y':'n'):'y'}if(d.pay){save();location.hash='#score';return}}
  else if(d.c)top=!!cardTap(d);
- else if(d.sym){const e=S.ed;if(e&&total(e)+e.pn<=14)e.g.push({s:d.sym,n:e.pn,c:inked(d.sym)?e.pc:0});keep=`[data-sym="${d.sym}"]`}
+ else if(d.sym){const e=S.ed;if(e&&total(e)+e.pn<=14){e.g.push({s:d.sym,n:e.pn,c:inked(d.sym)?e.pc:0});qfor=null}keep=`[data-sym="${d.sym}"]`}
  else if(d.e){if(S.ed)S.ed[d.e]=d.e=='x'?d.v:+d.v;keep=`[data-e="${d.e}"][data-v="${d.v}"]`}
+ else if(d.qc!==undefined){qc[+d.qc]=((qc[+d.qc]||0)+1)%3;qparse();keep=`[data-qc="${d.qc}"]`}
  else if(d.use){S.use=d.use;keep=`[data-use="${d.use}"]`}
  else if(d.t){S.tile=d.t;keep=`[data-t="${d.t}"]`}
  else if(d.k){S[d.k]=['val','np','won','threw'].includes(d.k)?+d.v:d.v;if(d.k=='val')$('own').value='';if(d.k=='won'&&S.threw==S.won)S.threw=-1;if(d.k=='np'){if(S.won>=S.np)S.won=-1;if(S.threw>=S.np)S.threw=-1}keep=`[data-k="${d.k}"][data-v="${d.v}"]`}
@@ -522,7 +535,8 @@ $('play').addEventListener('toggle',e=>{if(e.target.matches('.fix'))fixOpen=e.ta
 $('play').addEventListener('input',e=>{const t=e.target;if(t.id=='pnm'){S.pname=plain(t.value).slice(0,16);save()}
  if(t.id=='pcode'){const v=t.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(v!=t.value)t.value=v;pc.code=v}});
 $('play').addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='pcode'||e.target.id=='pnm'))$('play').querySelector('[data-pa=find],[data-pa=make]')?.click()});
-$('hands').addEventListener('input',e=>{if(e.target.id=='en'&&S.ed){S.ed.name=plain(e.target.value).slice(0,24);save()}if(e.target.id=='bk')box=e.target.value});
+$('hands').addEventListener('input',e=>{if(e.target.id=='en'&&S.ed){S.ed.name=plain(e.target.value).slice(0,24);save()}
+ if(e.target.id=='qline'&&S.ed){qraw=e.target.value.slice(0,80);qparse();save();const c=e.target.selectionStart;hands();const q=$('qline');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(c,c)}catch(x){}}announce()}if(e.target.id=='bk')box=e.target.value});
 /* leaving a screen cancels a half-done "tap again" on Clear or Reset */
 const joinLink=()=>{const m=location.hash.match(/^#join=([A-Za-z]{4})$/);if(!m)return 0;if(!S.party){pc.pd='@join';pc.code=m[1].toUpperCase();pc.err=''}history.replaceState(null,'','#play');return 1};
 addEventListener('hashchange',()=>{if(joinLink()){show(true);return}clr=0;rst=0;$('reset').textContent='Reset this app on my phone';if(!location.hash||own(V,location.hash.slice(1))){show(true);announce(true)}});

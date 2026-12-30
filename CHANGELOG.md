@@ -9,6 +9,10 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.5.0 (2026-12-30)
+- Adding a hand in My card is much faster. Type the line the way your card prints it, like 222 555 777 EEE 99, then tap each group to set its ink color.
+- Tapping groups in one at a time still works, and the typed line keeps up with it.
+
 ## 1.4.0 (2026-12-30)
 - New: Play together. East taps Host a party on the Play tab, and everyone else joins with a 4 letter code or a link sent in a text.
 - In a party, every phone shows the same step. Steps everyone does have a Done button, and the game moves on when the last person taps it.

@@ -50,6 +50,10 @@ Tap any tile for its name, how many there are, and what it gets confused with. A
 
 Tile codes: `D1`-`D9` Dots, `B1`-`B9` Bams, `C1`-`C9` Craks, `N E W S` winds, `r g s` Red, Green, Soap, `F` Flower (`F1`-`F4` are drawings), `J` Joker. `V1`-`V4`, `U1`-`U4`, and `Z` are the spare Flowers and blanks.
 
+## My card, typed (v1.5.0)
+
+The hand editor has a "type the line" box. Words are split on spaces, and a run of the same character is one group (2222 is a kong, 2026 is four singles), so it reads a line the way the card prints it. Each word with numbers or D gets a color button that cycles Blue, Green, Red, stored in `qc` by word position, so retyping keeps the colors. Groups over 6 are cut to 6 and anything past 14 tiles is left off, each with a note. Tapping groups in still works and rewrites the typed line (`qfor=null`).
+
 ## Play together (v1.4.0)
 
 East taps Host a party on the Play start screen (only on the website, not the file). The phone makes a 4 letter code from consonants (no I or O) and opens a WebSocket to `/party/CODE`. Others tap Join a party, or open the `#join=CODE` link East sends, and pick a seat on a picture of the table. At the start, gaps close up so 3 players sit East, South, West and 2 players sit East, South.
