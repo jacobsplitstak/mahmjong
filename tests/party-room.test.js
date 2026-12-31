@@ -36,13 +36,28 @@ import(url.pathToFileURL(path.join(__dirname, '../worker/room.mjs')).href).then(
   ok(!act(r, K[0], { a: 'pass', step: 'play' }), 'not your turn');
   act(r, K[2], { a: 'pass', step: 'play' }); ok(r.turn == 2, 'West next');
   act(r, K[1], { a: 'pass', step: 'play' }); ok(r.turn == 0 && r.last == 2, 'around to East');
-  ok(act(r, K[2], { a: 'call', step: 'play' }) && r.turn == 2 && r.called == 1 && r.last == 1, 'South calls, then West');
+  ok(act(r, K[2], { a: 'call', step: 'play' }) && r.turn == 1 && r.called == 1 && r.last == 2, 'South calls West’s tile: now it is South’s turn');
+  ok(!act(r, K[2], { a: 'call', step: 'play' }), 'calling twice does nothing');
+  ok(act(r, K[2], { a: 'pass', step: 'play' }) && r.turn == 2 && r.called == -1 && r.last == 1, 'South discards, then West, and East missed a turn');
+  // going back one step during play undoes one turn, not the whole game
+  ok(act(r, K[0], { a: 'back', step: 'play' }) && r.step == 'play' && r.turn == 1 && r.called == 1, 'back undoes one turn');
+  act(r, K[2], { a: 'pass', step: 'play' });
   act(r, K[0], { a: 'dead', step: 'play' }); act(r, K[1], { a: 'pass', step: 'play' });
   ok(r.turn == 1, 'dead East is skipped');
   ok(act(r, K[1], { a: 'turn', step: 'play', seat: 2 }) && r.turn == 2, 'fix whose turn');
   // winning, paying, and the next game
   act(r, K[1], { a: 'win', step: 'play', how: 'd', from: 1 });
-  ok(r.step == 'won' && r.win.p == 2 && r.win.from == 1, 'win on a discard');
+  ok(r.step == 'won' && r.win.p == 2 && r.win.from == 1 && r.win.v == 0, 'win on a discard');
+  // a claimed win that turns out wrong: that hand is dead and play goes on
+  ok(act(r, K[2], { a: 'nowin', step: 'won' }) && r.step == 'play' && !r.win && r.dead[2] && r.turn != 2, 'not a win after all: that hand is dead');
+  ok(act(r, K[0], { a: 'back', step: 'play' }) && r.step == 'won' && r.win && !r.dead[2], 'and that can be undone too');
+  ok(act(r, K[0], { a: 'back', step: 'won' }) && r.step == 'play' && !r.win, 'undo the win itself');
+  act(r, K[1], { a: 'win', step: 'play', how: 'd', from: 1, v: 50, j: 'n' });
+  ok(r.win.v == 50 && r.win.j == 'n', 'the winner’s phone sends the points');
+  ok(act(r, K[0], { a: 'back', step: 'won' }) && r.step == 'play', 'undo again');
+  act(r, K[1], { a: 'win', step: 'play', how: 'd', from: 1, v: 9999, j: 'q' }); ok(r.win.v == 0 && r.win.j == '', 'bad points ignored');
+  act(r, K[0], { a: 'back', step: 'won' });
+  act(r, K[1], { a: 'win', step: 'play', how: 'd', from: 1 });
   ok(act(r, K[0], { a: 'back', step: 'won' }) && r.step == 'play' && !r.win, 'undo a mistaken win');
   act(r, K[1], { a: 'win', step: 'play', how: 'd', from: 2 }); ok(r.win.from == -1, 'you cannot throw your own winning tile');
   ok(act(r, K[0], { a: 'next', step: 'won' }) && r.step == 'n1' && r.east == 1 && !r.dead.length && !r.win && r.game == 2, 'East moves right');

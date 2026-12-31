@@ -66,7 +66,7 @@ try:
         for j,g in enumerate(order):
             wait(g,lambda:h2(g)==title,f'{title} on {j}');tap(g,'[data-pa=ready]')
             if j<3: g.wait_for_timeout(150);ok(h2(P[0])==title,f'{title} waits')
-        for g in P: wait(g,lambda:h2(g)==nxt,f'{title} -> {nxt}')
+        for j,g in enumerate(P): want=nxt[j] if isinstance(nxt,list) else nxt;wait(g,lambda:h2(g)==want,f'{title} -> {want}')
     tap(P[1],'[data-pa=ready]');wait(P[1],lambda:'Waiting for' in P[1].inner_text('#play'),'waiting list shown')
     ok('Mom' in P[1].inner_text('.status') and 'Al' not in P[1].inner_text('.status'),'waiting list names the others')
     tap(P[1],'[data-pa=ready]');wait(P[1],lambda:'Waiting for' not in P[1].inner_text('#play'),'undo ready')
@@ -81,7 +81,7 @@ try:
     ok(h2(E)=='Go around again?','vote waits for the last one');tap(P[3],'[data-pa=vote][data-v=y]')
     for g in P: wait(g,lambda:h2(g)=='Pass 3 tiles left','everyone said yes')
     everyone('Pass 3 tiles left','Pass 3 tiles across');everyone('Pass 3 tiles across','Pass 3 tiles right');everyone('Pass 3 tiles right','One more trade?')
-    everyone('One more trade?','Discard one tile')
+    everyone('One more trade?',['Discard one tile','East goes first','East goes first','East goes first'])
     ok(P[1].locator('#play > .opts button').count()==0,'only East discards first')
     tap(E,'.opts [data-pa=pass]')
     wait(P[1],lambda:h2(P[1])=='Pick a tile' and 'It’s your turn' in P[1].inner_text('#play'),'South picks next')
@@ -92,8 +92,12 @@ try:
     wait(P[2],lambda:h2(P[2])=='Pick a tile','West is next');wait(E,lambda:'Al just discarded' in E.inner_text('#play'),'who just discarded')
     # North calls South's tile while West is picking: the turn jumps past North
     tap(P[3],'[data-pd=d1]');tap(P[3],'[data-pd=d2]');tap(P[3],'[data-pd=dy]');ok(h2(P[3])=='Yes, call it!','call steps');tap(P[3],'[data-pa=call]')
-    wait(E,lambda:h2(E)=='Pick a tile','after North, East goes');wait(P[2],lambda:h2(P[2])=='Mom’s turn','West stops picking')
-    ok('Bea called a tile' in P[1].inner_text('#play'),'everyone hears about the call')
+    wait(P[3],lambda:h2(P[3])=='See a Joker you can swap for?' and 'You called the tile' in P[3].inner_text('#play'),'the caller goes on to swap and discard');wait(P[2],lambda:h2(P[2])=='Bea’s turn','West stops picking')
+    ok('Bea called Al’s tile' in P[1].inner_text('#play') and 'throws one away' in E.inner_text('#play'),'everyone hears about the call')
+    ok(P[3].locator('.chip.me').inner_text().find('Your turn')>=0,'your own seat says your turn')
+    tap(P[3],'[data-pd=m3]');tap(P[3],'[data-pa=pass]')
+    wait(E,lambda:h2(E)=='Pick a tile','after North, East goes, and West missed a turn')
+    ok('I want the tile just thrown' in E.inner_text('#play .opts'),'the next player can still call the tile just thrown')
     # a dead hand is skipped
     tap(P[2],'[data-pd=x1]');tap(P[2],'[data-pd=x2]');tap(P[2],'[data-pa=dead]')
     wait(P[2],lambda:'You’re out until the next game' in P[2].inner_text('#play'),'dead hand screen')

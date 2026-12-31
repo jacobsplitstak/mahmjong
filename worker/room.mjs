@@ -35,9 +35,13 @@ export function hello(r, m) {
 }
 
 const nextSeat = (r, p) => { for (let k = 1; k <= r.n; k++) { const q = (p + k) % r.n; if (!r.dead[q]) return q } return (p + 1) % r.n };
-function go(r, to, turn) {
+// remember how things were, so "Go back one step for everyone" can undo a step or a turn
+function snap(r) {
   r.hist.push({ step: r.step, turn: r.turn, last: r.last, called: r.called, east: r.east, win: r.win, dead: r.dead });
   if (r.hist.length > 40) r.hist.shift();
+}
+function go(r, to, turn) {
+  snap(r);
   r.step = to; r.ready = []; r.votes = []; r.sv++;
   if (turn !== undefined) { r.turn = turn; r.called = -1; r.tn++ }
 }
@@ -97,26 +101,28 @@ export function act(r, key, m, online = []) {
   if (a == 'pass') {
     if (s == 'e1') { r.last = r.east; go(r, 'play', nextSeat(r, r.east)); return 1 }
     if (s != 'play' || r.turn != me) return 0;
-    r.last = me; r.turn = nextSeat(r, me); r.called = -1; r.tn++;
+    snap(r); r.last = me; r.turn = nextSeat(r, me); r.called = -1; r.tn++;
     return 1;
   }
   if (a == 'call') {
-    if (s != 'play' || r.dead[me]) return 0;
-    // the caller puts their group face up and discards, so the turn goes to the player on their right
-    r.last = me; r.turn = nextSeat(r, me); r.called = me; r.tn++;
+    if (s != 'play' || r.dead[me] || r.called == me) return 0;
+    // the caller's turn starts now: they put their group face up, skip picking, and discard.
+    // Then their "pass" sends play on to their right, so anyone in between misses a turn
+    snap(r); r.turn = me; r.called = me; r.tn++;
     return 1;
   }
   if (a == 'win') {
     if (s != 'play' && s != 'e1') return 0;
-    const how = m.how == 'd' ? 'd' : 'p', f = m.from;
+    const how = m.how == 'd' ? 'd' : 'p', f = m.from, v = Number.isInteger(m.v) && m.v > 0 && m.v <= 500 ? m.v : 0;
     go(r, 'won');
-    r.win = { p: me, how, from: how == 'd' && Number.isInteger(f) && f >= 0 && f < n && f != me ? f : -1 };
+    // v: the hand's points from the winner's phone, so every phone shows the same payments. j: were Jokers used
+    r.win = { p: me, how, from: how == 'd' && Number.isInteger(f) && f >= 0 && f < n && f != me ? f : -1, v, j: ['y', 'n', 'x'].includes(m.j) ? m.j : '' };
     return 1;
   }
   if (a == 'draw') { if (s != 'play' && s != 'e1') return 0; go(r, 'o1'); return 1 }
   if (a == 'dead') {
     if (s != 'play') return 0;
-    r.dead = r.dead.slice(); r.dead[me] = 1;
+    snap(r); r.dead = r.dead.slice(); r.dead[me] = 1;
     // with 3 dead hands the game ends and nobody gets paid
     if (r.dead.filter(Boolean).length >= 3) { go(r, 'o1'); return 1 }
     if (r.turn == me) { r.turn = nextSeat(r, me); r.tn++ }
@@ -125,7 +131,20 @@ export function act(r, key, m, online = []) {
   if (a == 'turn') {
     const p = m.seat;
     if (s != 'play' || !Number.isInteger(p) || p < 0 || p >= n) return 0;
-    r.turn = p; r.called = -1; r.tn++;
+    snap(r); r.turn = p; r.called = -1; r.tn++;
+    return 1;
+  }
+  if (a == 'nowin') {
+    // the claimed win was wrong. Everyone saw the tiles, so that hand is dead and the game goes on
+    if (s != 'won' || !r.win) return 0;
+    const p = r.win.p, h = r.hist.pop();
+    if (!h) return 0;
+    const now = { step: r.step, turn: r.turn, last: r.last, called: r.called, east: r.east, win: r.win, dead: r.dead };
+    Object.assign(r, h); r.hist.push(now); r.ready = []; r.votes = []; r.sv++; r.tn++; r.win = null;
+    r.dead = r.dead.slice(); r.dead[p] = 1;
+    if (r.dead.filter(Boolean).length >= 3) { go(r, 'o1'); return 1 }
+    if (r.step == 'e1') { r.last = r.east; r.step = 'play'; r.turn = nextSeat(r, r.east); r.called = -1 }
+    else if (r.turn == p || r.called == p) { r.turn = nextSeat(r, p); r.called = -1 }
     return 1;
   }
   if (a == 'next') {

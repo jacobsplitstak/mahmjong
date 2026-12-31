@@ -10,7 +10,7 @@ The owner is non-technical. Explain things in plain words.
 npm run build       # rebuilds dist/index.html from src/
 npm run serve       # http://localhost:8123   (add "-- --lan" to open it on a phone on the same Wi-Fi)
 npm run test:logic  # hand finder against brute force, the party room rules, and the title screen toy's physics. A few seconds, no installs
-npm run test:app    # about 1060 screen checks, then a 4 phone party test (tests/party_test.py). Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
+npm run test:app    # about 1120 screen checks, then a 4 phone party test (tests/party_test.py). Needs: pip install -r tests/requirements.txt && python -m playwright install chromium webkit
 ```
 
 **Live site:** https://mahmjong.app/ (domain bought on Cloudflare Registrar 2026-12-30, renews yearly). www.mahmjong.app, mahmjong.splitstak.com and mahmjong.jacoba1998.workers.dev also serve it; keep them so older home screen icons keep working.

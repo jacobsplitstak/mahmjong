@@ -4,13 +4,13 @@ American Mahjong as played under National Mah Jongg League rules, 2026. Last che
 
 **Tiles.** The game uses 152: 36 Dots, 36 Bams, 36 Craks, 16 winds, 12 dragons, 8 Flowers, 8 Jokers. This tile set has 166 (16 Flowers, 10 Jokers, 4 blanks), so 14 stay in the case.
 
-**Setup.** All tiles face down (bird side up), mixed, and built into four walls, 19 stacks long, 2 high. Highest roll is East. East rolls again and leaves that many stacks at the right end of the wall. Deal 2 stacks (4 tiles) at a time, 3 rounds. When a wall runs out, keep going with the wall to its left. Then East takes the 1st and 3rd top tiles and everyone else takes 1. East has 14, others 13.
+**Setup.** All tiles face down (bird side up), mixed, and built into four walls, 19 stacks long, 2 high. Highest roll is East. East rolls again and leaves that many stacks at the right end of the wall. Deal 2 stacks (4 tiles) at a time, 3 rounds. When a wall runs out, keep going with the wall to its left. Then East takes the top tiles of the next 1st and 3rd stacks, South the bottom of the 1st, West the top of the 2nd, and North the bottom of the 2nd (Yellow Mountain's guide, from its picture). East has 14, others 13. Every pick after that takes the next tile in line from where the deal stopped, never any other tile.
 
 **Charleston.** 4 players only. The first round (right, across, left) must be done. It can only stop after that first left. A second round (left, across, right) only if all agree. Then an optional trade of 0 to 3 with the player across (the courtesy pass), which still happens if the Charleston stops. Jokers can never be passed. A blind pass of 1 to 3 tiles is allowed on the first left and the last right, the last pass of each round.
 
-**Turn.** The game starts with East discarding their 14th tile. A turn begins when you pick or call a tile. Pick or call, swap for a Joker if possible, discard and name it. Turns go to the right.
+**Turn.** The game starts with East discarding their 14th tile. A turn begins when you pick or call a tile. Pick or call, swap for a Joker if possible, discard and name it. Turns go to the right. After a call, the caller exposes, swaps if they can, and discards without picking. Play then goes on to the caller's right, so anyone in between misses a turn (Yellow Mountain's guide).
 
-**Calling.** Only the latest discard, before the next player racks a new tile or discards. It must finish a group of 3 or more, or win the game. A called tile goes on top of the rack (new in the League's 2026 bulletin). Winning beats a group. For the same reason, whoever's turn comes sooner gets it, unless the other player already placed it on top of their rack or showed tiles. A concealed (C) hand can call only the winning tile. You must say you're calling ("call," "take," or similar). A tile can't be called until it's named right. Until you discard, you may still change the tiles you put face up.
+**Calling.** Only the latest discard, before the next player racks a new tile or discards. It must finish a group of 3 or more, or win the game. A called tile goes on top of the rack (new in the League's 2026 bulletin). Winning beats a group. For the same reason (two groups, or two wins), whoever's turn comes sooner after the thrower gets it, unless the other player already placed it on top of their rack or showed tiles. A concealed (C) hand can call only the winning tile. You must say you're calling ("call," "take," or similar). A tile can't be called until it's named right. Until you discard, you may still change the tiles you put face up.
 
 **Jokers.** Only in groups of 3 or more of the same tile, including sextets. Never in a single, a pair, NEWS, or a year such as 2026. A discarded Joker can't be called. Swap a real tile for a face-up Joker on any rack, on your turn, after picking or calling. The real tile can be any matching tile on your rack, and you may swap as many Jokers as you can in one turn, from any racks (Rules FAQ, Jokers section). That includes the face-up groups of a dead hand, if they were put down before it died. A Joker you discard is named "Joker," "same," or the name of the tile thrown just before it.
 
@@ -21,7 +21,7 @@ American Mahjong as played under National Mah Jongg League rules, 2026. Last che
 | Won on a discard | Thrower 2V, others V | Thrower 4V, others 2V |
 | Picked it, or won by a Joker swap | Everyone 2V | Everyone 4V |
 
-Hands that can never use Jokers (singles and pairs) don't get the extra double. A dead hand still pays. If the tiles run out, nobody pays. If a tile is misnamed and someone calls it for Mahjong, the game ends and the person who misnamed it pays 4V and nobody else pays. If someone puts a group face up with a misnamed tile, that hand is dead, and the misnamer pays nothing.
+Hands that can never use Jokers (singles and pairs) don't get the extra double. A dead hand still pays. If the tiles run out, nobody pays. If a tile is misnamed and someone calls it for Mahjong because they needed the tile that was named, the game ends and the person who misnamed it pays them 4V and nobody else pays. If someone just spots the wrong name, it's corrected and play goes on. If someone puts a group face up with a misnamed tile, that hand is dead, and the misnamer pays nothing. (This last part is from the owner's card. The Rules FAQ instead says there's no penalty when a misnamed tile is called for a group. Ask the owner if this comes up.) Neither source says anything different for 3 players, so the app uses 4V there too.
 
 **Dead hands.** A hand is dead with too few or too many tiles, or a wrong group face up. That player stops picking and discarding but still pays the winner. If 3 hands are dead (not from a Mahjong called by mistake), the game ends and nobody gets paid. Nobody should throw in their tiles until a Mahjong is checked.
 
@@ -32,6 +32,7 @@ Hands that can never use Jokers (singles and pairs) don't get the extra double. 
 **House rules, labeled that way in the app:** the 10 starter hands and the 2-player version. With 3 players the Charleston is skipped.
 
 ## Sources
+- How to play, with the deal picture: https://www.ymimports.com/pages/how-to-play-american-mahjong
 - League bulletin: https://nationalmahjonggleague.org/blogs/news/bulletin
 - 2025 and 2026 card changes: https://mahjongbank.com/blogs/mahjong/mahjong-2025-vs-2026-nmjl-mahjong-card-changes
 - Rules FAQ: https://sloperama.com/mjfaq/mjfaq19.html

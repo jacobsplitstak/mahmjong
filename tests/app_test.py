@@ -1,4 +1,4 @@
-"""End-to-end test of dist/index.html. About 1060 checks, takes a few minutes.
+"""End-to-end test of dist/index.html. About 1120 checks, takes a few minutes.
 Setup:  pip install playwright   then   python -m playwright install chromium webkit
 Run:    python tests/app_test.py            (Chromium, the engine in Chrome on Android)
         python tests/app_test.py webkit     (WebKit, the engine in Safari on iPhone)
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     # 2. a whole game by tapping, 4 players
     g.set_viewport_size({'width':390,'height':844});setst({},'#play')
     def tap(txt): tick();g.locator('#play .opts button, #play .row button').filter(has_text=txt).first.click()
-    for t in['Setting up','4 players','Done, next','Next','Next','Next','Next','Next','Next','ready to trade','Passed','Passed','Passed','Yes, everyone','Passed','Passed','Passed','Done trading','No','It’s my turn','No, keep','No, keep','Done','Someone threw','Finish a group','X','Done','Someone threw','Finish my whole','No, it’s a real','All good','Play again','Next','Next']: tap(t)
+    for t in['Setting up','4 players','Done, next','Next','Next','Next','Next','Next','Next','ready to trade','Passed','Passed','Passed','Yes, everyone','Passed','Passed','Passed','Done trading','No','It’s my turn','No, keep','No, keep','Done','Someone threw','Finish a group','X','Done, finish','No, keep','Done','Someone threw','Finish my whole','No, it’s a real','All good','Play again','Next','Next']: tap(t)
     ok(g.inner_text('#play h2')=='Break the wall','full game ended at '+g.inner_text('#play h2'))
     for _ in range(40):
         if g.locator('[data-back]').count(): tick();click('[data-back]')
@@ -219,10 +219,27 @@ with sync_playwright() as p:
     setst({'node':'x1','np':4},'#play');ok('Face up means' in g.inner_text('#play'),'face up explained on dead hand')
     setst({'node':'m2','np':4},'#play');ok('not just the one you picked' in g.inner_text('#play'),'any tile can swap')
     setst({'node':'m2b','np':4},'#play');ok('as many Jokers' in g.inner_text('#play'),'more than one swap')
-    for n in ['m3','e1']: setst({'node':n,'np':4},'#play');ok('Say it right' in g.inner_text('#play'),'name the discard right on '+n)
+    for n in ['m3','e1']: setst({'node':n,'np':4},'#play');ok('Say its name right' in g.inner_text('#play'),'name the discard right on '+n)
     setst({'node':'w2','np':4},'#play');ok('Everyone pays double' in g.inner_text('#play'),'who pays shown at game over')
-    setst({'how':'m','val':50},'#score');ok('pays for everyone' in g.inner_text('#howNote') and 'Paying is how you keep score' in g.inner_text('#score'),'wrong name explained')
+    setst({'how':'m','val':50},'#score');ok('pays South 4 times' in g.inner_text('#howNote') and 'Paying is how you keep score' in g.inner_text('#score'),'wrong name explained')
     setst({'how':'d','val':50},'#score');ok(g.inner_text('#howNote').strip()=='','note only for a wrong name')
+    # from the 10 beginner games: after a call you finish your turn, the turn step can call or end the game, a wrong win claim is handled,
+    # the Score tab remembers how they won and the hand's points, and the deal's last tiles say who takes which
+    setst({'node':'dy','np':4},'#play');tap('Done, finish');ok(st()['node']=='m2','after a call you go on to swap and discard')
+    setst({'node':'m1','np':4},'#play');ok('I want the tile just thrown' in g.inner_text('#play .opts') and 'The tiles ran out' in g.inner_text('#play .opts'),'your turn can still call or end')
+    tap('I want the tile just thrown');ok(st()['node']=='d1','call from your turn')
+    setst({'node':'w1','np':4},'#play');tap('Oops');ok(st()['node']=='w3','oops asks if tiles were shown');tap('No, they stayed');tap('It’s my turn, keep');ok(st()['node']=='m2','oops goes back to your turn')
+    setst({'node':'w0','np':4},'#play');ok('Two of us want it to win' in g.inner_text('#play'),'two want it to win');tap('Two of us');ok(st()['node']=='d3w','who gets a win');tap('I get it');ok(st()['node']=='w1' and st()['how']=='d','win on a discard remembered')
+    setst({'node':'w0','np':2},'#play');ok('Two of us' not in g.inner_text('#play'),'not with 2 players')
+    setst({'node':'m1','np':4,'goal':'pairs','how':'d','val':25},'#play');tap('Yes, I win');tap('All good');S2=st();ok(S2['how']=='p' and S2['val']==50 and S2['jok']=='x','picked win and hand points carried to the Score tab '+str([S2['how'],S2['val'],S2['jok']]))
+    ok('It doesn’t win after all' in g.inner_text('#play .opts'),'a win can be taken back')
+    for np,want in [(4,'ESWNE'),(3,'ESWE'),(2,'ESE')]:
+        setst({'node':'s6','np':np},'#play');got=g.evaluate("[...document.querySelectorAll('#play svg text')].filter(t=>t.getAttribute('fill')=='#17211d').map(t=>t.textContent).join('')")
+        ok(sorted(got)==sorted(want),f'last tiles marked for {np} players: '+got)
+    for n in ['c3','c7']: setst({'node':n,'np':4},'#play');ok('Never pass a Joker' in g.inner_text('#play'),'no Jokers on '+n)
+    setst({'node':'s7','np':3},'#play');ok('no trading' in g.inner_text('#play'),'3 players told there is no trading')
+    setst({'node':'n1','np':3},'#play');ok(g.locator('#play svg').count()==0 and 'Nobody changes chairs' in g.inner_text('#play'),'3 player next game')
+    setst({'np':3,'val':25,'how':'p'},'#score');ok('Both other players each pay' in g.inner_text('#res'),'3 player pay wording')
     # the title screen toy: tap a tile and it tips over backwards, tap it again and it flips, the bird panics while any lie down
     setst({},'#learn');before=st();rk=g.locator('#rack .tw');TOY="document.querySelector('#rack').toy"
     def settle(ms=6000):

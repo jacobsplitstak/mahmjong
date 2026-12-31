@@ -9,6 +9,22 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.10.0 (2026-12-30)
+- We had 10 pretend beginners play full games, alone and together. These fixes come from what confused them.
+- After you call a tile, the app now walks you through your turn: no pick, swap for a Joker if you can, then throw one away. It says play goes on to your right, so anyone in between misses a turn.
+- Playing together, the player whose turn is next can now call the tile just thrown, and the caller's phone goes on to their discard.
+- Playing together, every phone now shows the same payments, using the points from the winner's phone.
+- A win that turns out wrong can be taken back. That hand is dead and play goes on.
+- "Go back one step for everyone" now undoes one turn, not the whole game.
+- Your turn now says to pick the next tile in line, never any other, and has buttons for calling the tile just thrown and for running out of tiles.
+- "Oops, not quite" now asks if anyone saw your tiles, and takes you back to your turn.
+- Take the last tiles now says exactly which tile each player takes, with a picture.
+- Two players who both want a tile to win are told who gets it.
+- The wrong tile name rule now has an example, and says what to do if someone just spots the mistake.
+- The Score tab remembers if the winner picked the tile, fills in the hand's points, and says "Both other players" with 3.
+- Clearer words: face up, the wall, X and C, bird side up, the blind pass, no Jokers in a pass, the Joker bonus, and no trading with 2 or 3 players.
+- Smaller fixes: your own seat says "Your turn," a party phone opens to Play, and the last game's hand doesn't carry over.
+
 ## 1.9.0 (2026-12-30)
 - New pictures in the steps: who takes which stacks in the deal, East's last 2 tiles, tiles passed face down, how a blind pass works, and where X or C sits on a card line.
 - Calling a tile now shows what face up means: the group sits on top of your rack for everyone to see, and your other tiles stay hidden.
