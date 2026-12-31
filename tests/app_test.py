@@ -315,21 +315,27 @@ with sync_playwright() as p:
     ok(g.evaluate("[...document.querySelectorAll('#rack use')].every(u=>document.getElementById(u.getAttribute('href').slice(1)))"),'new tiles all draw')
     ok(g.evaluate("[...document.querySelectorAll('#rack .fr svg')].every(s=>s.getAttribute('aria-label')&&!s.getAttribute('aria-label').includes('undefined'))"),'new tiles named')
     ok(g.evaluate("[...document.querySelectorAll('#rack .tw')].every(t=>t.querySelector('.bk svg[aria-hidden]')&&t.querySelectorAll('.fr svg').length==1)"),'every tile has the bird back')
-    # side to side: every tile rolls onto its side toward the side that went down, packed against that wall. The other way stands them back up
+    # side to side: every tile turns around in place to show its bird back, the way the phone turned. Again, and they all show their faces
     gam=lambda *v:[g.evaluate("v=>{const e=new Event('deviceorientation');e.beta=60;e.gamma=v;dispatchEvent(e)}",x) or g.wait_for_timeout(60) for x in v]
-    sides=lambda:g.evaluate(f"{TOY}.tiles.map(t=>{{const b=t.b,c=Math.abs(Math.cos(b.t)),s=Math.abs(Math.sin(b.t));return 2*(c*b.hx+s*b.hy)>2*(s*b.hx+c*b.hy)+4}})")
-    inside=lambda:g.evaluate(f"{TOY}.tiles.every(t=>t.b.x-t.b.hx>-1&&t.b.x+t.b.hx<{TOY}.W+1)")
-    g.wait_for_timeout(1300);gam(0,0);gam(10,25,45);settle(6000)
-    ok(all(sides()),'tip right: every tile rolls onto its side '+str(sides()));ok(apart()>-2 and inside() and all(x<FL+1.5 for x in bots()),'rolled tiles stay inside, no overlaps '+str(apart()))
-    ok(g.evaluate(f"{TOY}.tiles.some(t=>Math.abs(t.b.x+t.b.hx-{TOY}.W)<4)"),'they slide against the right side')
-    ok(g.evaluate(f"{TOY}.tiles.every(t=>t.O[3]>.9||t.O[3]<-.9)") and g.evaluate(f"{TOY}.tiles.filter(t=>t.O[3]<-.9).length")==9,'each one turned to the right '+str(g.evaluate(f"{TOY}.tiles.map(t=>t.O[3])")))
-    g.wait_for_timeout(1300);gam(45,30,10,0);settle(6000);ok(not any(sides()) and not any(downs()),'tip left: they roll back up '+str(sides()));ok(apart()>-2 and inside(),'still inside, no overlaps')
-    g.wait_for_timeout(1300);gam(0,-20,-40);settle(6000);ok(all(sides()) and g.evaluate(f"{TOY}.tiles.filter(t=>t.O[3]>.9).length")==9,'tip left again: they roll onto their sides to the left')
-    ok(g.evaluate(f"{TOY}.tiles.some(t=>Math.abs(t.b.x-t.b.hx)<4)"),'they slide against the left side')
-    g.wait_for_timeout(1300);gam(-40,-30,-45,-35);g.wait_for_timeout(300);ok(all(sides()),'small side wobbles are not a flip')
-    g.wait_for_timeout(1300);gam(85,-85);g.wait_for_timeout(300);ok(all(sides()),'passing straight up is not a flip')
-    ok(st()==before,'rolling saves nothing')
-    g.locator('#bird').click();g.wait_for_timeout(2600);settle();ok(downs().count(True)==0 and not any(sides()),'the gust stands rolled tiles back up')
+    see=lambda i,c:g.evaluate(f"getComputedStyle(document.querySelectorAll('#rack .tw')[{i}].querySelector('{c}')).visibility")=='visible'
+    backs=lambda:[see(i,'.bk') and not see(i,'.fr') for i in range(9)];faces=lambda:[see(i,'.fr') and not see(i,'.bk') for i in range(9)]
+    xs=lambda:g.evaluate(f"{TOY}.tiles.map(t=>t.b.x)")
+    x0=xs();g.wait_for_timeout(1300);gam(0,0);gam(10,25,45);g.wait_for_timeout(250)
+    turn=g.evaluate(f"{TOY}.tiles.map(t=>{{const M=t.M||t.O,O=t.O;return M[0]*O[6]+M[1]*O[7]+M[2]*O[8]}}).filter(v=>Math.abs(v)>.3)");ok(turn and all(v>0 for v in turn),'tip right: they turn to the right '+str(turn))
+    settle();ok(all(backs()),'tip right: every tile shows its bird back '+str(backs()))
+    ok(max(abs(a-b) for a,b in zip(x0,xs()))<2 and not any(downs()),'they turn in place, still standing')
+    ok(apart()>-2 and all(abs(x-FL)<1.5 for x in bots()),'no overlaps, on the table')
+    g.wait_for_timeout(1300);gam(45,30,10,0);g.wait_for_timeout(250)
+    turn=g.evaluate(f"{TOY}.tiles.map(t=>{{const M=t.M||t.O,O=t.O;return M[0]*O[6]+M[1]*O[7]+M[2]*O[8]}}).filter(v=>Math.abs(v)>.3)");ok(turn and all(v<0 for v in turn),'tip left: they turn to the left '+str(turn))
+    settle();ok(all(faces()),'tip again: every tile shows its face '+str(faces()))
+    # a tile lying face up flips over too, and one already showing its back waits for the rest
+    rk.nth(4).click();settle();ok(downs()[4],'one tile lying down')
+    g.wait_for_timeout(1300);gam(0,-20,-40);settle();ok(all(backs()) and downs()[4] and flips()[4],'a lying tile flips face down with the rest '+str(backs()))
+    g.wait_for_timeout(1300);gam(-40,-30,-45,-35);g.wait_for_timeout(300);ok(all(backs()),'small side wobbles are not a flip')
+    g.wait_for_timeout(1300);gam(85,-85);g.wait_for_timeout(300);ok(all(backs()),'passing straight up is not a flip')
+    g.wait_for_timeout(1300);gam(-40,-20,0);settle();ok(all(faces()) and not flips()[4],'and back to faces')
+    ok(st()==before,'turning saves nothing')
+    g.locator('#bird').click();g.wait_for_timeout(2600);settle();ok(downs().count(True)==0,'the gust stands them back up')
     # tilts and taps go by which way each tile really faces. A tile lying on its side lies down along its length when you tilt away
     TH=g.evaluate("[document.querySelector('#rack .fr').offsetHeight,document.querySelector('#rack .tp').offsetHeight]")
     g.evaluate(f"(()=>{{const T={TOY},b=T.tiles[8].b,h={TH[0]};b.t=Math.PI/2;b.x+=(h-2*b.hx)/2+1;b.y=T.floor-b.hx-.3;b.vx=b.vy=b.w=0;T.wake()}})()");settle()

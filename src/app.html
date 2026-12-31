@@ -612,7 +612,7 @@ document.addEventListener('visibilitychange',()=>{if(S.wake&&'wakeLock' in navig
 setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(pc.seen&&Date.now()-pc.seen>50000){pc.seen=0;pc.ws.close()}}},20000);
 /* ---------- the title screen toy. Tiles have weight: drag, toss and stack them, tap one to tip it over or flip it.
    Tip the top of the phone toward you and they all stand up, away from you and they all lie down.
-   Tip it to one side and they all roll over onto their sides that way.
+   Tip it to one side and they all turn around to show their bird backs. Tip it again and they turn back to their faces.
    The bird's gust puts them back in a row with new faces. Nothing is saved, and it never gets in the way of the app ---------- */
 {const rk=$('rack'),box=rk.parentNode,bird=$('bird'),top=$('top'),POOL=[...KINDS,'F1','F2','F3','F4','J'].filter(k=>k!='F');
  const RM=matchMedia('(prefers-reduced-motion: reduce)'),STEP=1/120,E=.12,GAP=6,R=Math.PI/180;
@@ -646,7 +646,7 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
   world=Toy.world(h*55);world.vmax=h*80;
   /* the table top, and walls at both sides that reach far above the header so a tossed tile always comes back */
   world.bodies.push(Toy.body(W/2,floor+500,W+1000,500),Toy.body(-500,floor-3000,500,3000),Toy.body(W+500,floor-3000,500,3000));
-  tiles.forEach((t,i)=>{if(t.anim)t.O=t.anim.to;if(t.roll)t.O=t.roll.to;if(t.fly||t.spin)t.O=I3;t.anim=t.fly=t.spin=t.roll=null;t.M=t.O;const[ex,ey]=ext(t.O);
+  tiles.forEach((t,i)=>{if(t.anim)t.O=t.anim.to;if(t.fly||t.spin)t.O=I3;t.anim=t.fly=t.spin=null;t.M=t.O;const[ex,ey]=ext(t.O);
    t.b=Toy.body(slot(i),floor-ey/2,ex/2,ey/2,1);world.bodies.push(t.b);t.key=''});
   hold=null;gust=null;if(busy)end();tiles.forEach(draw)};
  /* the six sides: which piece draws it, which way it points, and its corners (top-left, along its width, along its height) */
@@ -675,26 +675,24 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
  const tip=(t,f,dur,fn,wait=0)=>{norm(t);const O0=t.O,to=snap(mul(rx(f),O0));if(RM.matches){t.O=to;setM(t,to);return}t.anim={M:p=>mul(rx(f*fn(p)),O0),to,t0:now+wait,dur}};
  const tick=dt=>{now+=dt;
   for(const t of tiles){
-   if(t.anim){const A=t.anim,p=clamp((now-A.t0)/A.dur);setM(t,p>=1?A.to:A.M(p));if(p>=1){t.O=A.to;t.anim=null;mood()}}
+   if(t.anim){const A=t.anim,p=clamp((now-A.t0)/A.dur);setM(t,p>=1?A.to:A.M(p),A.kx);if(p>=1){t.O=A.to;t.anim=null;mood()}}
    if(t.fly){const F=t.fly,b=t.b,p=clamp((now-F.t0)/F.dur),e=io(p);setM(t,p>=1?I3:mul(rot(F.a[0],F.a[1],F.a[2],F.a[3]*e),F.O));
     b.x=F.x+(F.x1-F.x)*e;b.y=F.y+(floor-b.hy-F.y)*e-F.lift*Math.sin(Math.PI*p);b.t=F.t*(1-e)}
    if(t.spin){const S=t.spin,p=clamp((now-S.t0)/S.dur),r=p<.4?180*io(p/.4):p<.6?180:180*(1-io((p-.6)/.4));setM(t,p>=1?I3:ry(r),1);
-    if(p>=.5&&!S.done){S.done=1;face(t)}if(p>=1)t.spin=null}
-   if(t.roll){const Q=t.roll,b=t.b,p=clamp((now-Q.t0)/Q.dur),e=io(p);b.x=Q.x+(Q.x1-Q.x)*e;b.y=Q.y+(Q.y1-Q.y)*e-Q.lift*Math.sin(Math.PI*p);b.t=Q.t+(Q.dir*Math.PI/2-Q.t)*e;
-    if(p>=1){done(t);mood()}}}
+    if(p>=.5&&!S.done){S.done=1;face(t)}if(p>=1)t.spin=null}}
   if(gust)gust();world.step(dt)};
  /* the loop runs only while something moves, and only while the header shows */
  const live=()=>world&&!top.classList.contains('tiny')&&!document.hidden;
  const frame=ts=>{if(!run)return;if(!live()){run=0;return}acc+=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;
   for(let n=0;acc>=STEP&&n<8;n++){tick(STEP);acc-=STEP}tiles.forEach(draw);
-  calm=!hold&&!gust&&!tiles.some(t=>t.anim||t.fly||t.spin||t.roll)&&world.still()?calm+1:0;
+  calm=!hold&&!gust&&!tiles.some(t=>t.anim||t.fly||t.spin)&&world.still()?calm+1:0;
   if(calm>20){run=0;tiles.forEach(t=>t.b.vx=t.b.vy=t.b.w=0)}else requestAnimationFrame(frame)};
  const wake=()=>{calm=0;if(run||!live())return;run=1;last=performance.now();acc=0;requestAnimationFrame(frame)};
  const end=()=>{bird.classList.remove('gusting');top.classList.remove('gusty');busy=0;mood()};
  const drop=()=>{if(hold)hold.t.el.classList.remove('held');hold=null;if(world)world.joint=null};
  /* tap a tile that stands taller than it is deep and it tips over backwards. Tap a lying tile and it hops and flips to its other side,
     turning toward you through standing if its face is up, so you see the face go by */
- const tap=t=>{if(busy||t.anim||t.fly||t.roll)return;norm(t);const[,ey,ez]=ext(t.O);
+ const tap=t=>{if(busy||t.anim||t.fly)return;norm(t);const[,ey,ez]=ext(t.O);
   if(ey>ez)tip(t,90,.42,fall);else{tip(t,t.O[5]>0?-180:180,.5,io);if(!RM.matches)t.b.vy-=Math.sqrt(2*world.g*h*.4)}mood();wake()};
  /* the gust: every tile flies back to its place in the row, standing, then turns to show its bird back and comes round with a new face.
     The wind comes from the bird on the right, so the right-hand tiles go first */
@@ -723,19 +721,15 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
  /* away: every tile taller than it is deep tips over backwards. Toward: every lying tile rolls up toward you, so a tile lying face down comes up showing its bird back */
  const all=away=>{if(busy||!world)return;tiles.forEach((t,i)=>{if(t.anim||t.fly)return;norm(t);const[,ey,ez]=ext(t.O);
   if(away&&ey>ez)tip(t,90,.42,fall,i*.03);else if(!away&&ey<ez)tip(t,-90,.4,out,i*.03)});mood();wake()};
- /* side to side: every tile rolls a quarter turn onto its side, toward the side of the phone that went down, and slides that way.
-    There isn't room for every tile on its side in one row, so they pack against that wall and the rest land on top.
-    Each one glides to its place while it turns (its box doesn't bump anything on the way), then the physics takes over again */
- const done=t=>{const Q=t.roll,b=t.b;t.roll=null;t.O=Q.to;t.M=Q.to;const[ex,ey]=ext(Q.to);Toy.size(b,ex/2,ey/2);b.x=Q.x1;b.y=Q.y1;b.t=b.vx=b.vy=b.w=0;b.off=0;
-  if(!tiles.some(u=>u.roll)){world.arb.clear();busy=0;mood()}};
- const side=dir=>{if(busy||!world)return;busy=1;drop();
-  tiles.forEach(t=>{if(t.anim){t.O=t.anim.to;t.anim=null;setM(t,t.O)}norm(t)});
-  const L=[...tiles].sort((a,b)=>dir*(b.b.x-a.b.x)),G=2;let cx=dir>0?W:0,base=floor,row=0;
-  L.forEach((t,i)=>{const b=t.b,to=snap(mul(rz(dir),t.O)),[ex,ey]=ext(to);
-   if(dir>0?cx-G-ex<0:cx+G+ex>W){cx=dir>0?W:0;base-=row+1;row=0}
-   const x1=dir>0?cx-G-ex/2:cx+G+ex/2;cx+=dir>0?-G-ex:G+ex;row=Math.max(row,ey);
-   t.roll={x:b.x,y:b.y,t:b.t,x1,y1:base-ey/2,dir,to,lift:h*.5,t0:now+i*.04,dur:.55};b.off=1;b.vx=b.vy=b.w=0});
-  if(RM.matches)tiles.forEach(done);mood();wake()};
+ /* side to side: every tile turns around in place, the way the phone turned. If any tile shows its face, they all turn to show their bird backs.
+    If they all show their backs, they all turn back to their faces. A standing tile spins like a door, a lying tile flips over */
+ const shows=t=>Math.abs(t.O[8])>.7?t.O[8]>0:t.O[5]>0;
+ const side=dir=>{if(busy||!world)return;drop();tiles.forEach(t=>{if(t.anim){t.O=t.anim.to;t.anim=null;setM(t,t.O)}norm(t)});
+  const back=tiles.some(shows),L=[...tiles].sort((a,b)=>dir*(b.b.x-a.b.x));
+  L.forEach((t,i)=>{if(t.fly||shows(t)!=back)return;const O0=t.O;
+   if(Math.abs(O0[8])>.7){const to=snap(mul(ry(dir*180),O0));if(RM.matches){t.O=to;setM(t,to,1)}else t.anim={M:p=>mul(ry(dir*180*io(p)),O0),to,t0:now+i*.04,dur:.6,kx:1}}
+   else{tip(t,O0[5]>0?-180:180,.5,io,i*.04);if(!RM.matches)t.b.vy-=Math.sqrt(2*world.g*h*.4)}});
+  mood();wake()};
  let gh=[];
  const tilt=e=>{const b=e.beta,gm=e.gamma;if(!world)return;if((screen.orientation?screen.orientation.angle:window.orientation||0)%360)return;
   const tm=performance.now();if(typeof b=='number'){hist.push([tm,b]);while(tm-hist[0][0]>500)hist.shift()}

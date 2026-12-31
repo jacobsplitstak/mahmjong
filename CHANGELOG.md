@@ -9,6 +9,9 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.11.1 (2026-12-30)
+- Tipping your phone to one side now spins the title screen tiles around in place to show their bird backs. Tip it again and they turn back to their faces. They turn the same way the phone turned.
+
 ## 1.11.0 (2026-12-30)
 - Tip your phone to one side and the title screen tiles all roll over onto their sides that way.
 - Find my hand can now mark the tiles you put face up. Then it leaves out C hands and any hand those tiles don't fit.
