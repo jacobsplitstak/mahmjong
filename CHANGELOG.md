@@ -9,6 +9,11 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.6.2 (2026-12-30)
+- The title screen tiles now stand up straight. You see them from the front, with only a thin top edge, so they no longer look tipped forward.
+- The backs of the tiles show the bird on a branch, like the real tiles.
+- When the bird's gust deals new tiles, each one turns halfway round to show its bird back, then turns back with a new face.
+
 ## 1.6.1 (2026-12-30)
 - The tiles on the title screen are now solid blocks shaped like real tiles, with an ivory face on a gold back.
 - A tile you knock over now lies on its back in its own spot instead of sliding over the tile next to it.

@@ -219,7 +219,8 @@ with sync_playwright() as p:
     g.locator('#bird').click();g.wait_for_timeout(150);rk.nth(0).click();ok(not downs()[0],'no knocking over during the gust')
     g.wait_for_timeout(2600);ok(downs().count(True)==0,'gust stands them up');ok(not g.evaluate("document.querySelector('#bird').classList.contains('panic')"),'bird rests')
     ok(g.evaluate("[...document.querySelectorAll('#rack use')].every(u=>document.getElementById(u.getAttribute('href').slice(1)))"),'new tiles all draw')
-    ok(g.evaluate("[...document.querySelectorAll('#rack svg')].every(s=>s.getAttribute('aria-label')&&!s.getAttribute('aria-label').includes('undefined'))"),'new tiles named')
+    ok(g.evaluate("[...document.querySelectorAll('#rack .fr svg')].every(s=>s.getAttribute('aria-label')&&!s.getAttribute('aria-label').includes('undefined'))"),'new tiles named')
+    ok(g.evaluate("[...document.querySelectorAll('#rack .tw')].every(t=>t.querySelector('.bk svg[aria-hidden]')&&t.querySelectorAll('.fr svg').length==1)"),'every tile has the bird back')
     ok(st()==before,'the game saves nothing');rk.nth(0).click();ok(downs()[0],'can play again')
     g.emulate_media(reduced_motion='reduce');g.locator('#bird').click();g.wait_for_timeout(2600);ok(downs().count(True)==0,'gust works with reduced motion');g.emulate_media(reduced_motion='no-preference')
     # typed names can't flip the text direction
