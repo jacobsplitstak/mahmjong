@@ -22,7 +22,7 @@ function build(){
   // drop the module.exports line that only the tests use
   const code=f=>read(f).toString('utf8').replace(/if\(typeof module.*\n?/g,'');
   // function replacers, so "$" in the code is never treated as a pattern
-  return read('src/app.html').toString('utf8').replaceAll('/*FONTS*/',()=>fonts).replaceAll('/*TILES*/',()=>code('src/tiles.js')).replaceAll('/*SOLVER*/',()=>code('src/solver.js')).replaceAll('<!--NEWS-->',()=>news());
+  return read('src/app.html').toString('utf8').replaceAll('/*FONTS*/',()=>fonts).replaceAll('/*TILES*/',()=>code('src/tiles.js')).replaceAll('/*SOLVER*/',()=>code('src/solver.js')).replaceAll('/*TOY*/',()=>code('src/toy.js')).replaceAll('<!--NEWS-->',()=>news());
 }
 const ICONS=['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','icon.svg'];
 function write(){

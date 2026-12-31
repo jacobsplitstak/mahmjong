@@ -1,4 +1,4 @@
-"""End-to-end test of dist/index.html. About 960 checks, takes a few minutes.
+"""End-to-end test of dist/index.html. About 1030 checks, takes a few minutes.
 Setup:  pip install playwright   then   python -m playwright install chromium webkit
 Run:    python tests/app_test.py            (Chromium, the engine in Chrome on Android)
         python tests/app_test.py webkit     (WebKit, the engine in Safari on iPhone)
@@ -207,22 +207,64 @@ with sync_playwright() as p:
     setst({'tab':'card'},'#hands');slow();ok(g.locator('.cg').count()==1 and not g.evaluate("document.querySelector('.cg').open"),'guide on My card, closed')
     click('[data-c=new]');ok('Every line on the card is a winning hand' in g.text_content('.cg'),'guide in the editor');g.click('.cg summary');g.fill('#qline','3333 8888');click('[data-qc="1"]')
     ok(g.evaluate("document.querySelector('.cg').open"),'guide stays open');g.set_viewport_size({'width':320,'height':640});ok(wide()<=0,'guide fits 320');g.set_viewport_size({'width':390,'height':844})
-    # the header game: tap a tile and it falls over, the bird panics, tap the bird and a gust stands them up with new tiles
-    setst({},'#learn');before=st();rk=g.locator('#rack .tw');rk.nth(2).click();rk.nth(6).click();g.wait_for_timeout(100)
+    # the title screen toy: tap a tile and it tips over backwards, tap it again and it flips, the bird panics while any lie down
+    setst({},'#learn');before=st();rk=g.locator('#rack .tw');TOY="document.querySelector('#rack').toy"
+    def settle(ms=6000):
+        for _ in range(ms//100):
+            if not g.evaluate(TOY+".running"): return True
+            g.wait_for_timeout(100)
+        return False
     downs=lambda:g.evaluate("[...document.querySelectorAll('#rack .tw')].map(s=>s.classList.contains('down'))")
+    flips=lambda:g.evaluate("[...document.querySelectorAll('#rack .tw')].map(s=>s.classList.contains('flip'))")
+    ok(settle(),'the toy sleeps when nothing moves')
+    rk.nth(2).click();rk.nth(6).click();g.wait_for_timeout(100)
     ok(downs()==[False,False,True,False,False,False,True,False,False],'tapped tiles fall '+str(downs()));ok(g.evaluate("document.querySelector('#bird').classList.contains('panic')"),'bird panics')
-    rk.nth(2).click();ok(downs().count(True)==2,'a fallen tile stays down')
-    # a fallen tile stays in its own spot, never over a neighbor, and rests on the ledge
-    g.wait_for_timeout(700);fit=g.evaluate("[...document.querySelectorAll('#rack .down')].map(t=>{const s=t.getBoundingClientRect();return [...t.querySelectorAll('.fr,.bt')].every(f=>{const r=f.getBoundingClientRect();return r.left>=s.left-.5&&r.right<=s.right+.5})&&Math.abs(t.querySelector('.bt').getBoundingClientRect().bottom-s.bottom)<2.5})")
-    ok(fit==[True,True],'fallen tiles stay in their spot '+str(fit))
-    ok(g.evaluate("[...document.querySelectorAll('#rack .tw')].map(t=>t.getBoundingClientRect().left).every((l,i,a)=>!i||l>a[i-1]+document.querySelector('#rack .tw').offsetWidth)"),'tiles never overlap')
+    settle();rk.nth(2).click();settle();ok(downs()[2] and flips()[2],'tap a lying tile and it flips onto its face')
+    rk.nth(2).click();settle();ok(downs()[2] and not flips()[2],'tap again and it flips back')
+    bot="t=>{const b=t.b,c=Math.abs(Math.cos(b.t)),s=Math.abs(Math.sin(b.t));return b.y+c*b.hy+s*b.hx}"
+    bots=lambda:g.evaluate(f"{TOY}.tiles.map({bot})");FL=g.evaluate(TOY+".floor")
+    ok(all(abs(x-FL)<1.5 for x in bots()),'every tile rests on the table top '+str(bots()))
+    # no two tiles ever sit inside each other
+    apart=lambda:g.evaluate(f"(()=>{{const L={TOY}.tiles.map(t=>t.b);let worst=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){{const c={TOY}.collide(L[i],L[j]);if(c)for(const p of c)worst=Math.min(worst,p.sep)}}return worst}})()")
+    ok(apart()>-2,'tiles never overlap '+str(apart()))
+    def drag(i,path,hold=60):
+        bx=rk.nth(i).bounding_box();x,y=bx['x']+bx['width']/2,bx['y']+bx['height']/2;g.mouse.move(x,y);g.mouse.down()
+        for tx,ty in path:
+            for k in range(1,9): g.mouse.move(x+(tx-x)*k/8,y+(ty-y)*k/8);g.wait_for_timeout(16)
+            x,y=tx,ty
+        g.wait_for_timeout(hold);g.mouse.up()
+    # pick a tile up, carry it over its neighbor and set it down: it stacks
+    t0=rk.nth(0).bounding_box();t1=rk.nth(1).bounding_box()
+    drag(0,[(t0['x']+t0['width']/2,t1['y']-90),(t1['x']+t1['width']/2,t1['y']-90),(t1['x']+t1['width']/2,t1['y']-t1['height']/2+4)],400);settle()
+    sk=g.evaluate(f"(()=>{{const[a,b]={TOY}.tiles.map(t=>t.b);return[Math.abs(a.x-b.x),({bot})({{b:a}})-(b.y-b.hy)]}})()")
+    ok(sk[0]<g.evaluate(TOY+".tiles[0].b.hx") and abs(sk[1])<3,'drop a tile on another and it stacks '+str(sk))
+    # a tile can't be dragged into the table, and a hard toss stays inside the header and comes to rest
+    t5=rk.nth(5).bounding_box();drag(5,[(t5['x']+20,t5['y']-60),(t5['x']+20,t5['y']+300)],300);settle()
+    ok(all(x<FL+1.5 for x in bots()),'nothing goes below the table top '+str(bots()))
+    t7=rk.nth(7).bounding_box();g.mouse.move(t7['x']+10,t7['y']+10);g.mouse.down();g.mouse.move(t7['x']-20,t7['y']-80,steps=4);g.wait_for_timeout(40);g.mouse.move(t7['x']+300,t7['y']-260,steps=2);g.mouse.up()
+    g.wait_for_timeout(150);ok(g.evaluate(TOY+".running"),'a tossed tile keeps moving after you let go');ok(wide()<=0,'tossing never scrolls sideways')
+    ok(settle(8000),'tossed tile comes to rest');Wd=g.evaluate("document.querySelector('#top>div').clientWidth")
+    ok(g.evaluate(f"{TOY}.tiles.every(t=>t.b.x>0&&t.b.x<{Wd})") and all(x<FL+1.5 for x in bots()),'tossed tile lands inside the header');ok(apart()>-2,'still no overlaps '+str(apart()))
+    # tilt the top of the phone away: every tile lies down where it is. Toward you: every tile stands up, stacks included
+    tilt=lambda *v:[g.evaluate("v=>{const e=new Event('deviceorientation');e.beta=v;dispatchEvent(e)}",x) or g.wait_for_timeout(60) for x in v]
+    tilt(60,50,40,20);settle();ok(all(downs()),'tilt away lays every tile down '+str(downs()));ok(apart()>-2,'lying stacks don\'t overlap '+str(apart()))
+    ok(all(x<FL+1.5 for x in bots()),'lying tiles stay on the table')
+    g.wait_for_timeout(1300);tilt(20,30,45,70);settle();ok(not any(downs()),'tilt toward stands every tile up '+str(downs()));ok(apart()>-2,'standing stacks don\'t overlap '+str(apart()))
+    g.wait_for_timeout(1300);tilt(60,58,62,60,55);g.wait_for_timeout(300);ok(not any(downs()),'small wobbles are not a tilt')
+    g.evaluate("()=>{const e=new Event('deviceorientation');e.beta=60;dispatchEvent(e)}")
+    # the gust: every tile flies back to its place in the row, standing, with new faces
     g.locator('#bird').click();g.wait_for_timeout(150);rk.nth(0).click();ok(not downs()[0],'no knocking over during the gust')
-    g.wait_for_timeout(2600);ok(downs().count(True)==0,'gust stands them up');ok(not g.evaluate("document.querySelector('#bird').classList.contains('panic')"),'bird rests')
+    g.wait_for_timeout(2600);settle();ok(downs().count(True)==0,'gust stands them up');ok(not g.evaluate("document.querySelector('#bird').classList.contains('panic')"),'bird rests')
+    gp=g.evaluate(f"{TOY}.tiles.map((t,i)=>[+(t.b.x-{TOY}.slot(i)).toFixed(2),+t.b.t.toFixed(4)])");ok(all(abs(x)<1 and abs(t)<.01 for x,t in gp),'gust puts every tile back in its place in the row '+str(gp))
+    ok(all(abs(x-FL)<1.5 for x in bots()),'back on the table')
     ok(g.evaluate("[...document.querySelectorAll('#rack use')].every(u=>document.getElementById(u.getAttribute('href').slice(1)))"),'new tiles all draw')
     ok(g.evaluate("[...document.querySelectorAll('#rack .fr svg')].every(s=>s.getAttribute('aria-label')&&!s.getAttribute('aria-label').includes('undefined'))"),'new tiles named')
     ok(g.evaluate("[...document.querySelectorAll('#rack .tw')].every(t=>t.querySelector('.bk svg[aria-hidden]')&&t.querySelectorAll('.fr svg').length==1)"),'every tile has the bird back')
     ok(st()==before,'the game saves nothing');rk.nth(0).click();ok(downs()[0],'can play again')
-    g.emulate_media(reduced_motion='reduce');g.locator('#bird').click();g.wait_for_timeout(2600);ok(downs().count(True)==0,'gust works with reduced motion');g.emulate_media(reduced_motion='no-preference')
+    # off the title screen the toy stops, and coming back it still works
+    g.evaluate("location.hash='#tiles'");g.wait_for_timeout(200);ok(not g.evaluate(TOY+".running"),'toy stops when the header is hidden')
+    g.evaluate("location.hash='#learn'");g.wait_for_timeout(300);settle();rk.nth(3).click();g.wait_for_timeout(100);ok(downs()[3],'toy works after coming back')
+    g.emulate_media(reduced_motion='reduce');rk.nth(4).click();ok(downs()[4],'tap works with reduced motion');g.locator('#bird').click();g.wait_for_timeout(900);settle();ok(downs().count(True)==0,'gust works with reduced motion');g.emulate_media(reduced_motion='no-preference')
     # typed names can't flip the text direction
     setst({'names':['\u202eAnn','','','']},'#score');ok(g.input_value('#nm0')=='Ann','bidi stripped')
     # the app open twice: a tap in one copy keeps what the other copy saved

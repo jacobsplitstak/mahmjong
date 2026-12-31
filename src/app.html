@@ -33,33 +33,19 @@ main>section{scroll-margin-top:5000px}
 <style>
 #top{background:var(--felt);color:#fff;overflow:hidden}#top>div{max-width:680px;margin:0 auto;padding:18px 16px 0;position:relative}
 #top h1{max-width:7.5em}#top p{margin-top:6px;max-width:13em}#bird{position:absolute;right:0;top:0;width:min(46%,230px);height:auto}
-/* the header game. The tiles are solid blocks, shaped like a real American tile (about 30 tall, 22 wide, 15 deep):
-   an ivory face layer on a cream back with the bird on it, like the real tiles. Each tile has its own viewpoint,
-   just above its top edge, so it looks upright and none lean into a neighbor.
-   Tap a tile and it tips over backwards onto its back. Tap the bird and a gust stands them all up, and they turn around to new tiles */
+/* the title screen toy. The tiles are blocks shaped like a real American tile (about 30 tall, 22 wide, 15 deep): an ivory
+   face layer on a cream back with the bird on it. We see them from the front and a little above, so a standing tile shows a
+   thin top edge, and a tile lying on its back shows its thick bottom edge. src/toy.js gives them weight. Each tile (.tw) sits
+   where its physics box is, and the script stretches its pieces to show how far it has tipped (no 3D, so every browser draws it the same) */
 #top{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#bird{cursor:pointer;touch-action:manipulation}
-#rack{display:flex;justify-content:center;gap:6px;margin-top:16px;--w:min(56px,calc((100vw - 80px)/9));--h:calc(var(--w)*46/34);--d:calc(var(--w)*.68)}
-/* the right side is the left side turned around the middle of the tile. The top and bottom faces reach 4px under the front face so there is never a seam between them.
-   Each face is placed on its own around one shared point (the bottom front edge), so no browser needs to sort them in 3D.
-   --a tips the tile back, --k slides it so it rests where it stood, --r turns it halfway round to show the bird back, then back again with a new face (only 0 to 180 degrees: past that, browsers drew the sides wrong) */
-@property --a{syntax:'<angle>';inherits:true;initial-value:0deg}@property --r{syntax:'<angle>';inherits:true;initial-value:0deg}@property --k{syntax:'<number>';inherits:true;initial-value:0}
-#rack .tw{position:relative;flex:none;width:var(--w);height:var(--h);perspective:calc(var(--w)*7);perspective-origin:50% -70%;cursor:pointer;touch-action:manipulation;--a:0deg;--r:0deg;--k:0}
-#rack .tw>i{position:absolute;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--w)*.1);
- --T:translateZ(calc(var(--d)/-2)) rotateY(var(--r)) translateZ(calc(var(--d)/2)) rotateX(var(--a)) translateZ(calc(var(--d)*var(--k)))}
-#rack .fr,#rack .bk{left:0;top:0;width:var(--w);height:var(--h);transform-origin:50% 100%}
-#rack .fr{transform:var(--T);border-radius:calc(var(--w)*.13)}#rack .fr svg{display:block;width:100%;height:100%}
-#rack .bk{transform:var(--T) translateZ(calc(var(--d)*-1)) rotateY(180deg);background:#f7f3ec;border-radius:calc(var(--w)*.13)}#rack .bk svg{display:block;width:100%;height:100%}
-#rack .tw>.tp{left:0;top:calc(var(--d)*-1);width:var(--w);height:calc(var(--d) + 4px);border-radius:calc(var(--w)*.12) calc(var(--w)*.12) 0 0;transform-origin:50% calc(var(--h) + var(--d));transform:var(--T) translateY(calc(var(--h)*-1)) rotateX(90deg) translateY(var(--h));background:linear-gradient(to top,#fffaf0 0 56%,#b59a6c 56% 61%,#efe5d0 61%)}
-#rack .tw>.bt{left:0;top:calc(var(--h) - 4px);width:var(--w);height:calc(var(--d) + 4px);transform-origin:50% 4px;border-radius:0 0 calc(var(--w)*.12) calc(var(--w)*.12);transform:var(--T) rotateX(-90deg);background:linear-gradient(#e6dcc4 0 56%,#9c8258 56% 61%,#d9cdb2 61%)}
-#rack .sl{left:calc(var(--d)*-1);top:0;width:var(--d);height:var(--h);transform-origin:calc(var(--w)/2 + var(--d)) 100%;transform:var(--T) translateX(calc(var(--w)/-2)) rotateY(-90deg) translateX(calc(var(--w)/2));background:linear-gradient(270deg,#e2d6bb 0 56%,#a68b5e 56% 61%,#dccfb4 61%)}
-#rack .sr{left:calc(var(--d)*-1);top:0;width:var(--d);height:var(--h);transform-origin:calc(var(--w)/2 + var(--d)) 100%;transform:var(--T) translateZ(calc(var(--d)/-2)) rotateY(180deg) translateZ(calc(var(--d)/2)) translateX(calc(var(--w)/-2)) rotateY(-90deg) translateX(calc(var(--w)/2));background:linear-gradient(270deg,#cfc2a4 0 56%,#957b52 56% 61%,#cbbd9f 61%)}
-#rack .down{--a:90deg;--k:1;animation:fall .62s cubic-bezier(.55,0,1,.45) both}
-#rack .up{animation:rise .5s cubic-bezier(.2,.7,.35,1.25) both}#rack .spin{animation:spin .9s ease-in-out both}
-@keyframes fall{0%{--a:0deg;--k:0}72%{--a:90deg;--k:1}85%{--a:80deg;--k:1}100%{--a:90deg;--k:1}}
-@keyframes rise{0%{--a:90deg;--k:1}70%{--a:-8deg;--k:0}100%{--a:0deg;--k:0}}
-@keyframes spin{0%{--r:0deg}40%,60%{--r:180deg}100%{--r:0deg}}
-/* the turn passes the halfway point at 20% and 80%. Hide whichever face is turned away, for browsers that ignore backface-visibility */
-#rack .spin>.fr{animation:away .9s both}@keyframes away{0%,20%{opacity:1}20.01%,80%{opacity:0}80.01%,100%{opacity:1}}
+#rack{height:calc(var(--h) + 3px);margin-top:16px;--w:min(56px,calc((100vw - 80px)/9));--h:calc(var(--w)*46/34);--d:calc(var(--w)*.68)}
+#rack .tw{position:absolute;left:0;top:0;width:var(--w);height:var(--h);cursor:grab;touch-action:none;-webkit-touch-callout:none}#rack .held{cursor:grabbing}
+#rack .tw>i{position:absolute;left:0;top:0;display:block;transform-origin:0 0}
+#rack .fr,#rack .bk{width:var(--w);height:var(--h);border-radius:calc(var(--w)*.13)}#rack .fr svg,#rack .bk svg{display:block;width:100%;height:100%}#rack .bk{background:#f7f3ec}
+#rack .tp,#rack .bt{width:var(--w);height:var(--d)}
+#rack .tp{border-radius:calc(var(--w)*.12) calc(var(--w)*.12) 0 0;background:linear-gradient(to top,#fffaf0 0 56%,#b59a6c 56% 61%,#efe5d0 61%)}
+#rack .bt{border-radius:0 0 calc(var(--w)*.12) calc(var(--w)*.12);background:linear-gradient(#e6dcc4 0 56%,#9c8258 56% 61%,#d9cdb2 61%)}
+#rack .sd{width:var(--d);height:var(--h);border-radius:calc(var(--w)*.1);background:linear-gradient(90deg,#cbbd9f 0 39%,#957b52 39% 44%,#e2d6bb 44%)}
 #wing{transform-box:view-box;transform-origin:134px 53px}#birdy{transform-box:view-box;transform-origin:150px 96px}#alarm{opacity:0;transition:opacity .2s}
 #bird.panic #wing{animation:flap .14s ease-in-out infinite alternate}#bird.panic #birdy{animation:hop .28s ease-in-out infinite alternate}#bird.panic #alarm{opacity:1;animation:blink .5s steps(2) infinite}
 #bird.gusting #wing{animation:beat .55s ease-out}#bird.gusting #birdy{animation:puff .55s ease-out}
@@ -170,6 +156,7 @@ footer{max-width:680px;margin:0 auto;padding:8px 16px 24px}
 {
 /*TILES*/
 /*SOLVER*/
+/*TOY*/
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('defs').innerHTML=ALL.map(t=>`<symbol id="t-${t}" viewBox="0 0 34 46">${frame}${face(t)}</symbol>`).join('');
 const fc=k=>k=='F'?'F1':k;
@@ -596,19 +583,101 @@ addEventListener('storage',e=>{if(e.key!==KEY&&e.key!==null)return;let o=null;tr
 document.addEventListener('visibilitychange',()=>{if(S.wake&&'wakeLock' in navigator)wakeSet();if(document.visibilityState=='visible'&&S.party&&(!pc.ws||pc.ws.readyState>1)){pc.tries=0;pconnect()}});
 /* phones drop quiet connections, so say something every 20 seconds, and reconnect if the room has gone quiet */
 setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(pc.seen&&Date.now()-pc.seen>50000){pc.seen=0;pc.ws.close()}}},20000);
-$('rack').innerHTML=list('B1 D5x2 C8 r g F1 F3 J').map(k=>`<div class="tw"><i class="bk">${back(40)}</i><i class="sl"></i><i class="sr"></i><i class="bt"></i><i class="tp"></i><i class="fr">${T(k,40)}</i></div>`).join('');
-/* ---------- the header game. Nothing is saved, and it never gets in the way of the app ---------- */
-{const rk=$('rack'),bird=$('bird'),top=$('top'),POOL=[...KINDS,'F1','F2','F3','F4','J'].filter(k=>k!='F');let busy=0;
- const ts=()=>[...rk.querySelectorAll('.tw')],mood=()=>bird.classList.toggle('panic',ts().some(t=>t.classList.contains('down')));
- rk.addEventListener('click',e=>{const t=e.target.closest('.tw');if(!t||busy||t.classList.contains('down'))return;
-  t.classList.remove('up','spin');t.classList.add('down');mood()});
- bird.addEventListener('click',()=>{if(busy)return;busy=1;const l=ts(),n=l.length;
+/* ---------- the title screen toy. Tiles have weight: drag, toss and stack them, tap one to tip it over or flip it.
+   Tip the top of the phone toward you and they all stand up, away from you and they all lie down.
+   The bird's gust puts them back in a row with new faces. Nothing is saved, and it never gets in the way of the app ---------- */
+{const rk=$('rack'),box=rk.parentNode,bird=$('bird'),top=$('top'),POOL=[...KINDS,'F1','F2','F3','F4','J'].filter(k=>k!='F');
+ const RM=matchMedia('(prefers-reduced-motion: reduce)'),STEP=1/120,E=.12,GAP=6,R=Math.PI/180;
+ const io=p=>p<.5?2*p*p:1-2*(1-p)*(1-p),out=p=>1-(1-p)*(1-p),fall=p=>p<.75?(p/.75)**2:1-.1*Math.sin(Math.PI*(p-.75)/.25);
+ rk.innerHTML=list('B1 D5x2 C8 r g F1 F3 J').map(k=>`<div class="tw"><i class="tp"></i><i class="bt"></i><i class="sd"></i><i class="bk">${back(40)}</i><i class="fr">${T(k,40)}</i></div>`).join('');
+ /* a: how far a tile has tipped, 0 standing, 90 on its back, -90 on its face. r: the half turn that shows the bird back */
+ const tiles=[...rk.children].map(el=>({el,a:0,r:0,P:[...el.children]}));
+ let w=0,h,d,W=0,floor=0,world=null,now=0,acc=0,last=0,run=0,calm=0,busy=0,hold=null,gust=null;
+ const H=a=>h*Math.cos(a*R)+d*Math.abs(Math.sin(a*R)),slot=i=>{const n=tiles.length;return W/2-(n*w+(n-1)*GAP)/2+i*(w+GAP)+w/2};
+ /* change how far a tile has tipped: its box gets shorter or taller, keeping its lower edge where it is */
+ const setA=(t,a)=>{t.a=a;const b=t.b,nh=H(a)/2,dh=nh-b.hy;if(Math.abs(dh)<1e-9)return;
+  const s=Math.sin(b.t),c=Math.cos(b.t),k=Math.abs(c)>.3?Math.sign(c):0;b.x+=k*dh*s;b.y-=k*dh*c;Toy.size(b,b.hx,nh)};
+ const lay=()=>{const f=rk.querySelector('.fr');w=f.offsetWidth;h=f.offsetHeight;d=rk.querySelector('.tp').offsetHeight;W=box.clientWidth;floor=box.clientHeight;
+  world=Toy.world(h*55);world.vmax=h*80;
+  /* the table top, and walls at both sides that reach far above the header so a tossed tile always comes back */
+  world.bodies.push(Toy.body(W/2,floor+500,W+1000,500),Toy.body(-500,floor-3000,500,3000),Toy.body(W+500,floor-3000,500,3000));
+  tiles.forEach((t,i)=>{t.b=Toy.body(slot(i),floor-H(t.a)/2,w/2,H(t.a)/2,1);world.bodies.push(t.b);t.anim=t.fly=t.spin=null;t.r=0;t.key=''});
+  hold=null;gust=null;if(busy)end();tiles.forEach(draw)};
+ const piece=(el,x,y,sx,sy)=>{if(sx<.004||sy<.004){el.style.visibility='hidden';return}el.style.visibility='';el.style.transform=`translate(${x}px,${y}px) scale(${sx},${sy})`};
+ /* draw a tile. Its box (the part that bumps into things) is its front, plus its bottom or top edge when it has tipped.
+    The thin strip we see from above (its top, or its face or back when lying) sits above the box, behind whatever rests on it */
+ const draw=t=>{const b=t.b,BH=b.hy*2,el=t.el;el.style.height=BH+'px';el.style.transform=`translate(${b.x-w/2}px,${b.y-b.hy}px) rotate(${b.t}rad)`;
+  el.style.zIndex=hold&&hold.t==t?999:Math.max(1,Math.min(998,Math.round(500-b.y/3)));
+  const key=t.a.toFixed(2)+' '+t.r.toFixed(2)+' '+BH.toFixed(2);if(key==t.key)return;t.key=key;
+  const[tp,bt,sd,bk,fr]=t.P,a=t.a*R,c=Math.cos(a),s=Math.abs(Math.sin(a)),cr=Math.abs(Math.cos(t.r*R)),sr=Math.sin(t.r*R),vw=w*cr+d*sr,x0=(w-vw)/2,sx=vw/w,turned=t.r>90;
+  piece(sd,turned?x0+w*cr:x0,BH-h,sr,1);
+  if(t.a>=0){const hb=d*s,hf=h*(c+E*s),ht=d*E*c;piece(bt,x0,BH-hb-1,sx,(hb+1)/d);piece(turned?fr:bk,0,0,0,0);
+   piece(turned?bk:fr,turned?x0:x0+d*sr,BH-hb-hf,cr,hf/h);piece(tp,x0,BH-hb-hf-ht,sx,(ht+1)/d)}
+  else{const hf=h*c,ht=d*(s+E*c),hb=h*E*s;piece(bt,0,0,0,0);piece(fr,x0,BH-hf,sx,hf/h);piece(tp,x0,BH-hf-ht-1,sx,(ht+2)/d);piece(bk,x0,BH-hf-ht-hb,sx,hb/h)}};
+ const face=t=>{const k=POOL[Math.random()*POOL.length|0];t.el.querySelector('.fr use').setAttribute('href','#t-'+k);t.el.querySelector('.fr svg').setAttribute('aria-label',tname(k))};
+ const mood=()=>{let any=0;for(const t of tiles){const a=t.anim?t.anim.to:t.a,down=Math.abs(a)>45;t.el.classList.toggle('down',down);t.el.classList.toggle('flip',a<-45);any|=down}
+  bird.classList.toggle('panic',!busy&&!!any)};
+ const tip=(t,to,dur,fn,wait=0)=>{if(RM.matches){t.anim=null;setA(t,to)}else t.anim={from:t.a,to,t0:now+wait,dur,fn}};
+ const tick=dt=>{now+=dt;
+  for(const t of tiles){
+   if(t.anim){const A=t.anim,p=Math.min(1,Math.max(0,(now-A.t0)/A.dur));setA(t,A.from+(A.to-A.from)*A.fn(p));if(p>=1){t.anim=null;mood()}}
+   if(t.fly){const F=t.fly,b=t.b,p=Math.min(1,Math.max(0,(now-F.t0)/F.dur)),e=io(p);setA(t,F.a*(1-e));
+    b.x=F.x+(F.x1-F.x)*e;b.y=F.y+(floor-b.hy-F.y)*e-F.lift*Math.sin(Math.PI*p);b.t=F.t*(1-e)}
+   if(t.spin){const S=t.spin,p=Math.min(1,Math.max(0,(now-S.t0)/S.dur));t.r=p<.4?180*io(p/.4):p<.6?180:180*(1-io((p-.6)/.4));
+    if(p>=.5&&!S.done){S.done=1;face(t)}if(p>=1){t.spin=null;t.r=0}}}
+  if(gust)gust();world.step(dt)};
+ /* the loop runs only while something moves, and only while the header shows */
+ const live=()=>world&&!top.classList.contains('tiny')&&!document.hidden;
+ const frame=ts=>{if(!run)return;if(!live()){run=0;return}acc+=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;
+  for(let n=0;acc>=STEP&&n<8;n++){tick(STEP);acc-=STEP}tiles.forEach(draw);
+  calm=!hold&&!gust&&!tiles.some(t=>t.anim||t.fly||t.spin)&&world.still()?calm+1:0;
+  if(calm>20){run=0;tiles.forEach(t=>t.b.vx=t.b.vy=t.b.w=0)}else requestAnimationFrame(frame)};
+ const wake=()=>{calm=0;if(run||!live())return;run=1;last=performance.now();acc=0;requestAnimationFrame(frame)};
+ const end=()=>{bird.classList.remove('gusting');top.classList.remove('gusty');busy=0;mood()};
+ const drop=()=>{if(hold)hold.t.el.classList.remove('held');hold=null;if(world)world.joint=null};
+ /* tap a standing tile and it tips over backwards. Tap a lying tile and it hops and flips to its other side */
+ const tap=t=>{if(busy||t.anim||t.fly)return;
+  if(Math.abs(t.a)<45)tip(t,90,.42,fall);else{tip(t,-Math.sign(t.a)*90,.5,io);if(!RM.matches)t.b.vy-=Math.sqrt(2*world.g*h*.4)}mood();wake()};
+ /* the gust: every tile flies back to its place in the row, standing, then turns to show its bird back and comes round with a new face.
+    The wind comes from the bird on the right, so the right-hand tiles go first */
+ const blow=()=>{if(busy||!world)return;busy=1;drop();const n=tiles.length;
   bird.classList.remove('panic','gusting');top.classList.remove('gusty');void top.offsetWidth;bird.classList.add('gusting');top.classList.add('gusty');
-  /* the wind comes from the bird on the right, so the right-hand tiles stand up first */
-  l.forEach((t,i)=>setTimeout(()=>{if(t.classList.contains('down')){t.classList.remove('down');t.classList.add('up')}},200+(n-1-i)*55));
-  const shuffle=200+n*55+500;
-  l.forEach((t,i)=>setTimeout(()=>{t.classList.remove('up');t.classList.add('spin');setTimeout(()=>{const k=POOL[Math.random()*POOL.length|0];t.querySelector('.fr use').setAttribute('href','#t-'+k);t.querySelector('.fr svg').setAttribute('aria-label',tname(k))},450)},shuffle+i*45));
-  setTimeout(()=>{l.forEach(t=>t.classList.remove('spin'));bird.classList.remove('gusting');top.classList.remove('gusty');busy=0;mood()},shuffle+n*45+950)})}
+  if(RM.matches){tiles.forEach((t,i)=>{const b=t.b;t.anim=t.spin=t.fly=null;setA(t,0);b.x=slot(i);b.y=floor-h/2;b.t=b.vx=b.vy=b.w=0;t.r=0;face(t)});world.arb.clear();wake();setTimeout(end,600);return}
+  tiles.forEach((t,i)=>{const b=t.b;t.anim=null;b.off=1;b.vx=b.vy=b.w=0;let th=b.t%(2*Math.PI);th>Math.PI?th-=2*Math.PI:th<-Math.PI?th+=2*Math.PI:0;
+   t.fly={x:b.x,y:b.y,t:th,a:t.a,x1:slot(i),lift:h*.8,t0:now+.2+(n-1-i)*.055,dur:.5}});
+  const landed=now+.2+(n-1)*.055+.5;
+  gust=()=>{if(now<landed)return;tiles.forEach((t,i)=>{t.b.off=0;t.fly=null;t.spin={t0:now+i*.045,dur:.8}});world.arb.clear();gust=()=>{if(!tiles.some(t=>t.spin)){gust=null;end()}}};
+  wake()};
+ bird.addEventListener('click',blow);
+ /* drag: the point you grab is pulled toward your finger by a soft spring, so a tile swings and has weight. Let go while moving to toss it */
+ const at=(x,y)=>{const r=box.getBoundingClientRect();return[x-r.left,y-r.top]};
+ rk.addEventListener('pointerdown',e=>{const el=e.target.closest('.tw');if(!el||busy||hold||!world)return;e.preventDefault();
+  try{el.setPointerCapture(e.pointerId)}catch(_){}hold={t:tiles.find(t=>t.el==el),id:e.pointerId,x:e.clientX,y:e.clientY,on:0}});
+ rk.addEventListener('pointermove',e=>{if(!hold||e.pointerId!=hold.id)return;
+  if(!hold.on){if((e.clientX-hold.x)**2+(e.clientY-hold.y)**2<64)return;const t=hold.t,b=t.b;if(t.fly||busy){drop();return}
+   hold.on=1;const[qx,qy]=at(hold.x,hold.y),c=Math.cos(b.t),s=Math.sin(b.t),dx=qx-b.x,dy=qy-b.y;world.joint={b,lx:c*dx+s*dy,ly:-s*dx+c*dy,tx:qx,ty:qy};t.el.classList.add('held')}
+  const[x,y]=at(e.clientX,e.clientY),J=world.joint;if(J){J.tx=Math.max(4,Math.min(W-4,x));J.ty=Math.min(floor-2,y)}wake()});
+ const up=e=>{if(!hold||e.pointerId!=hold.id)return;const t=hold.t,moved=hold.on;drop();if(!moved&&e.type=='pointerup')tap(t);wake()};
+ rk.addEventListener('pointerup',up);rk.addEventListener('pointercancel',up);
+ /* tilt: a quick turn of more than 35 degrees in half a second, with the phone held upright. Toward you stands them up, away lays them down.
+    Every tile changes in place and the physics sorts out stacks: a stack of lying tiles grows into a tower, a tower settles into a flat stack */
+ const D=window.DeviceOrientationEvent,ASK=!!D&&typeof D.requestPermission=='function';let tiltOK=!!D,asked=0,on=0,hist=[],cool=0;
+ const all=(to,test,dur,fn)=>{if(busy||!world)return;tiles.forEach((t,i)=>{if(test(t.anim?t.anim.to:t.a)){t.anim=null;tip(t,to,dur,fn,i*.03)}});mood();wake()};
+ const tilt=e=>{const b=e.beta;if(typeof b!='number'||!world)return;if((screen.orientation?screen.orientation.angle:window.orientation||0)%360)return;
+  const tm=performance.now();hist.push([tm,b]);while(tm-hist[0][0]>500)hist.shift();if(tm<cool)return;
+  let lo=b,hi=b;for(const[,v]of hist){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  if(b-lo>35){cool=tm+1200;hist=[];all(0,a=>Math.abs(a)>1,.4,out)}else if(hi-b>35){cool=tm+1200;hist=[];all(90,a=>Math.abs(a)<45,.42,fall)}};
+ const listen=v=>{v=!!(v&&tiltOK);if(v==on)return;on=v;hist=[];window[v?'addEventListener':'removeEventListener']('deviceorientation',tilt)};
+ /* iPhones send no tilt until the person says yes, and the page may only ask after a tap, so ask the first time someone plays.
+    Other phones (and newer Chrome, which has the same question) just answer yes without showing anything */
+ const ask=e=>{if(!ASK||asked||!e.target.closest||!e.target.closest('.tw,#bird'))return;asked=1;
+  D.requestPermission().catch(()=>{asked=0})};
+ top.addEventListener('click',ask);top.addEventListener('touchend',ask);
+ const vis=()=>{if(top.classList.contains('tiny')||document.hidden){listen(0);return}
+  if(!world||box.clientWidth!=W||box.clientHeight!=floor||rk.querySelector('.fr').offsetWidth!=w)lay();listen(1);wake()};
+ new MutationObserver(vis).observe(top,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',vis);
+ if(window.ResizeObserver)new ResizeObserver(vis).observe(box);else addEventListener('resize',vis);
+ rk.toy={tiles,get world(){return world},get floor(){return floor},get running(){return run},slot,tilt,collide:Toy.collide};vis()}
 const boot=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=clean(o);if(!NET)S.party=null;joinLink();if(S.party)pconnect();show();announce(true);if(S.wake&&'wakeLock' in navigator)wakeSet()};
 boot();
 // Install to home screen and work offline. Only on a real web address: opening the file directly skips this.

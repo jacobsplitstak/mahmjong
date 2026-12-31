@@ -9,6 +9,12 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.7.0 (2026-12-30)
+- The title screen tiles now have weight. Drag them around, stack them standing or lying down, and toss them. They never go below the table top.
+- Tap a lying tile and it flips over to its other side.
+- Tip the top of your phone toward you and every tile stands up. Tip it away and they all lie down, stacks included. An iPhone asks once if MahmJong may use motion.
+- The bird's gust still puts every tile back in a row with new faces.
+
 ## 1.6.2 (2026-12-30)
 - The title screen tiles now stand up straight. You see them from the front, with only a thin top edge, so they no longer look tipped forward.
 - The backs of the tiles show the bird on a branch, like the real tiles.
