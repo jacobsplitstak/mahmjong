@@ -1,4 +1,4 @@
-"""End-to-end test of dist/index.html. About 1030 checks, takes a few minutes.
+"""End-to-end test of dist/index.html. About 1040 checks, takes a few minutes.
 Setup:  pip install playwright   then   python -m playwright install chromium webkit
 Run:    python tests/app_test.py            (Chromium, the engine in Chrome on Android)
         python tests/app_test.py webkit     (WebKit, the engine in Safari on iPhone)
@@ -260,6 +260,18 @@ with sync_playwright() as p:
     ok(g.evaluate("[...document.querySelectorAll('#rack use')].every(u=>document.getElementById(u.getAttribute('href').slice(1)))"),'new tiles all draw')
     ok(g.evaluate("[...document.querySelectorAll('#rack .fr svg')].every(s=>s.getAttribute('aria-label')&&!s.getAttribute('aria-label').includes('undefined'))"),'new tiles named')
     ok(g.evaluate("[...document.querySelectorAll('#rack .tw')].every(t=>t.querySelector('.bk svg[aria-hidden]')&&t.querySelectorAll('.fr svg').length==1)"),'every tile has the bird back')
+    # tilts and taps go by which way each tile really faces. A tile lying on its side lies down along its length when you tilt away
+    TH=g.evaluate("[document.querySelector('#rack .fr').offsetHeight,document.querySelector('#rack .tp').offsetHeight]")
+    g.evaluate(f"(()=>{{const T={TOY},b=T.tiles[8].b,h={TH[0]};b.t=Math.PI/2;b.x+=(h-2*b.hx)/2+1;b.y=T.floor-b.hx-.3;b.vx=b.vy=b.w=0;T.wake()}})()");settle()
+    scr=lambda i:g.evaluate(f"(()=>{{const b={TOY}.tiles[{i}].b,c=Math.abs(Math.cos(b.t)),s=Math.abs(Math.sin(b.t));return[2*(c*b.hx+s*b.hy),2*(s*b.hx+c*b.hy)]}})()")
+    sd=scr(8);ok(abs(sd[0]-TH[0])<2 and abs(sd[1]-g.evaluate("document.querySelector('#rack .fr').offsetWidth"))<2,'a tile can stand on its side '+str(sd))
+    tilt(60,50,40,20);settle();sd=scr(8);ok(downs()[8] and abs(sd[0]-TH[0])<2 and abs(sd[1]-TH[1])<2,'tilt away lays a tile on its side down along its length '+str(sd))
+    see=lambda i,c:g.evaluate(f"getComputedStyle(document.querySelectorAll('#rack .tw')[{i}].querySelector('{c}')).visibility")=='visible'
+    rk.nth(2).click();settle();ok(flips()[2],'tap flips it face down')
+    g.wait_for_timeout(1300);tilt(20,30,45,70);settle()
+    ok(not downs()[2] and see(2,'.bk') and not see(2,'.fr'),'a face down tile stands up showing its bird back')
+    ok(not downs()[3] and see(3,'.fr') and not see(3,'.bk'),'a face up tile stands up showing its face')
+    ok(apart()>-2 and all(x<FL+1.5 for x in bots()),'still on the table, no overlaps '+str(apart()))
     ok(st()==before,'the game saves nothing');rk.nth(0).click();ok(downs()[0],'can play again')
     # off the title screen the toy stops, and coming back it still works
     g.evaluate("location.hash='#tiles'");g.wait_for_timeout(200);ok(not g.evaluate(TOY+".running"),'toy stops when the header is hidden')

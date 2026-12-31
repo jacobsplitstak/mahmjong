@@ -9,6 +9,16 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.8.0 (2026-12-30)
+- Deal by fours now says everyone takes from the same spot in the wall, moving left, and stands their tiles facing themselves.
+- Take the last tiles now says the rest of the wall stays put, and play picks up where the deal stopped.
+- The Charleston steps now say tiles are passed face down, and that you look at what you get before the next pass.
+- The blind pass is explained step by step: pass on 1 to 3 of the tiles just handed to you, before you look, plus enough of your own to make 3.
+- One more trade now says plainly that you both trade the smaller number, so nobody gives more than they want.
+- The X or C step now says where to find the letter and what each one means.
+- New lesson, Winning and paying, and the lessons now cover thrown Jokers, Joker swaps, and X or C hands, so every quiz question is taught first.
+- Title screen tiles now tip the way they really face. A tile on its side lies down along its length, and a face down tile stands up showing its bird back.
+
 ## 1.7.0 (2026-12-30)
 - The title screen tiles now have weight. Drag them around, stack them standing or lying down, and toss them. They never go below the table top.
 - Tap a lying tile and it flips over to its other side.

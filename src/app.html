@@ -214,11 +214,12 @@ const L=[
 ['The goal','Be the first to build a winning hand of <b>14 tiles</b>. You pick a tile, then throw one away, until your tiles match a hand on your list. That list is the starter hands in this app, or the official card.',()=>tiles('B2x3 D5x3 C7x3 Ex3 D9x2',30),'This is a finished hand: four groups of 3 and a pair.'],
 ['Three suits','Dots, Bams, and Craks each go from 1 to 9. There are 4 of every tile. The red number in the corner tells you which one it is.',()=>lab('D1 D5 D9','Dots')+lab('B1 B5 B9','Bams')+lab('C1 C5 C9','Craks'),'The <b>1 Bam is the blue bird</b>. It’s easy to mistake for a Flower.'],
 ['Winds and dragons','There are 4 winds and 3 dragons, with 4 tiles of each. That makes 16 winds and 12 dragons.',()=>lab('N E W S','North, East, West, South',36)+lab('r g s','Red, Green, White',36),'The White Dragon is the blue frame. Everyone calls it <b>Soap</b>. Red goes with Craks, Green with Bams, and Soap with Dots.'],
-['Flowers and Jokers','Flowers have a plant and a season: SPR, SUM, AUT, or WIN. <b>Ignore the number and the season.</b> Every Flower is just a Flower, and they all match.',()=>lab('F1 F2 F3 F4','All the same: Flower',40)+lab('J','Joker',40),'Jokers are wild, but only in a group of 3 or more matching tiles. Never in a pair or as a single.'],
+['Flowers and Jokers','Flowers have a plant and a season: SPR, SUM, AUT, or WIN. <b>Ignore the number and the season.</b> Every Flower is just a Flower, and they all match.',()=>lab('F1 F2 F3 F4','All the same: Flower',40)+lab('J','Joker',40),'Jokers are wild, but only in a group of 3 or more matching tiles. Never in a pair or as a single. A Joker that gets thrown away is gone: nobody can call it.'],
 ['Know the groups','Most hands are built from groups of the same tile.',()=>lab('D5x2','Pair (2)',34)+lab('B6x3','Pung (3)',34)+lab('C3x4','Kong (4)',34),'The official card also has a Quint (5) and a Sextet (6). Those need Jokers unless they’re Flowers.'],
 ['Trade before you play','With 4 players, everyone passes tiles they don’t want, 3 at a time, before the first turn. This is called the Charleston.',()=>seat('R'),'First round: right, across, left. Never pass a Joker. The Play tab walks you through it.'],
-['A turn is simple','<b>Pick</b> a tile. <b>Swap</b> for a Joker if you can. <b>Discard</b> one tile and say its name. Then the player on your right goes.',()=>lab('C4','Pick',46)+lab('J','Swap?',46)+lab('W','Discard',46),'You hold 13 tiles while you wait and 14 before you discard.'],
-['Taking a discard','When someone throws a tile you need, you can call it, even if it isn’t your turn. It has to finish a group of 3 or more, or win you the game.',()=>tiles('B6x3',46),'Put the called tile on top of your rack with its group, face up. Then discard.']];
+['A turn is simple','<b>Pick</b> a tile. <b>Swap</b> for a Joker if you can. <b>Discard</b> one tile and say its name. Then the player on your right goes.',()=>lab('C4','Pick',46)+lab('J','Swap?',46)+lab('W','Discard',46),'<b>Swap</b> means: if any rack has a Joker in a face-up group, and you hold the real tile it stands for, you may trade for it. You hold 13 tiles while you wait and 14 before you discard.'],
+['Taking a discard','When someone throws a tile you need, you can call it, even if it isn’t your turn. It has to finish a group of 3 or more, or win you the game. Your hand must be marked <b>X</b> on the card. A <b>C</b> hand can only call the tile that wins.',()=>tiles('B6x3',46),'Put the called tile on top of your rack with its group, face up. Then discard.'],
+['Winning and paying','When your 14 tiles match a hand, say <b>“Mahjong!”</b> and show them. The others pay you the points for that hand.',()=>lab('D9','The winning tile',52),'Won with a tile someone threw? That player pays double. Picked it from the wall yourself? <b>Everyone</b> pays double. The Score tab does the math.']];
 const Q=[
 {q:'What do you call this tile?',t:'B1',o:['Flower','1 Bam','Red Dragon'],a:1,w:'The blue bird is the 1 Bam. It has a red 1 in the corner.'},
 {q:'Do these two tiles match each other?',t:'F2 F4',o:['Yes','No'],a:0,w:'Both are Flowers. The numbers and seasons don’t matter.'},
@@ -250,19 +251,19 @@ s1:['Set up','Mix the tiles','Turn all 152 tiles bird side up and mix them on th
 s2:['Set up','Build 4 walls',by('Each player lines up a wall along their rack, 19 stacks long and 2 tiles high, bird side up.','Build all 4 walls together, even at the empty seat. Each one is 19 stacks long and 2 tiles high, bird side up.','Build all 4 walls together, even at the empty seats. Each one is 19 stacks long and 2 tiles high, bird side up.'),n=>table(0,n),go('s3')],
 s3:['Set up','Pick who is East',by('Use 2 of the dice. Highest roll is East. South sits on East’s right, then West, then North.','Use 2 of the dice. Highest roll is East. South sits on East’s right, then West. The seat on East’s left stays empty.','Use 2 of the dice. Highest roll is East, and the other player is South. The other two seats stay empty.'),n=>table(0,n)+'<p>Set the round wooden marker in front of East.</p>',go('s4')],
 s4:['Set up','Break the wall','East rolls 2 dice again and counts that many stacks from the <b>right</b> end of East’s own wall. Those stacks stay put and get used last. This picture shows a roll of 7.',n=>table(1,n),go('s5')],
-s5:['Set up','Deal by fours',by('East takes the 2 stacks left of the break (gold in the picture). Then South, West, and North take 2 stacks each. Go around 3 times. Everyone has 12 tiles.','East takes the 2 stacks left of the break (gold in the picture). Then South and West take 2 stacks each. Go around 3 times. Everyone has 12 tiles.','East takes the 2 stacks left of the break (gold in the picture). Then South takes 2 stacks. Do that 3 times. You both have 12 tiles.'),n=>table(1,n)+'<p>If a wall runs out, keep going with the next one to its left.</p>',go('s6')],
-s6:['Set up','Take the last tiles',by('East takes the 1st and 3rd tiles from the top row. Then South, West, and North take 1 each. East has <b>14</b>. Everyone else has <b>13</b>.','East takes the 1st and 3rd tiles from the top row. Then South and West take 1 each. East has <b>14</b>. The others have <b>13</b>.','East takes the 1st and 3rd tiles from the top row. Then South takes 1. East has <b>14</b> and South has <b>13</b>.'),'',go('s7')],
+s5:['Set up','Deal by fours',by('East takes the 2 stacks just left of the break (gold in the picture). Then South takes the next 2, then West, then North. Everyone takes from that same spot, moving left along the wall. Go around 3 times, so everyone has 12 tiles.','East takes the 2 stacks just left of the break (gold in the picture). Then South takes the next 2, then West. Everyone takes from that same spot, moving left along the wall. Go around 3 times, so everyone has 12 tiles.','East takes the 2 stacks just left of the break (gold in the picture). Then South takes the next 2. You both take from that same spot, moving left along the wall. Do that 3 times, so you both have 12 tiles.'),n=>table(1,n)+'<p>Stand your tiles on your rack facing you, so only you can see them. If a wall runs out, keep going with the next one to its left.</p>',go('s6')],
+s6:['Set up','Take the last tiles',by('From the same spot, East takes 2 more: the 1st and 3rd tiles on the top row. Then South, West, and North take 1 each, in that order. Which tile doesn’t matter, since they’re all face down. East has <b>14</b>. Everyone else has <b>13</b>. Leave the rest of the wall where it is. Once the game starts, each turn picks the next tile from where the deal stopped.','From the same spot, East takes 2 more: the 1st and 3rd tiles on the top row. Then South and West take 1 each, in that order. Which tile doesn’t matter, since they’re all face down. East has <b>14</b>. The others have <b>13</b>. Leave the rest of the wall where it is. Once the game starts, each turn picks the next tile from where the deal stopped.','From the same spot, East takes 2 more: the 1st and 3rd tiles on the top row. Then South takes 1. Which tile doesn’t matter, since they’re all face down. East has <b>14</b> and South has <b>13</b>. Leave the rest of the wall where it is. Once the game starts, each turn picks the next tile from where the deal stopped.'),'',go('s7')],
 s7:['Set up','Look at your tiles','Sort them by suit on your rack. Not sure what to go for? Tap your tiles into the hand finder and it will show your closest hands.','',n=>[['Find my best hand','#hands'],[n==4?'I’m ready to trade':'Start the game',n==4?'c1':'e',1]]],
 c0:['The Charleston','How many are playing?','Only a 4 player game trades tiles.','',[['4 players','c1','np4'],['3 players','cs','np3'],['2 players','cs','np2']]],
 cs:['The Charleston','Skip it','You only trade tiles with 4 players. Go right to the first turn.','',go('e')],
-c1:['The Charleston, pass 1 of 3','Pass 3 tiles right','Choose 3 tiles you don’t want. Never pass a Joker.',()=>seat('R'),[['Passed them','c2',1],['Help me choose','#hands']]],
-c2:['The Charleston, pass 2 of 3','Pass 3 tiles across','Never pass a Joker.',()=>seat('A'),go('c3','Passed them')],
-c3:['The Charleston, pass 3 of 3','Pass 3 tiles left','Don’t have 3 to give up? You may do a <b>blind pass</b>: send along 1 to 3 of the tiles just handed to you without looking at them. Still pass 3 in all.',()=>seat('L'),go('c4','Passed them')],
+c1:['The Charleston, pass 1 of 3','Pass 3 tiles right','Choose 3 tiles you don’t want and pass them <b>face down</b> to the player on your right. Never pass a Joker. Then pick up the 3 you get and look at them.',()=>seat('R'),[['Passed them','c2',1],['Help me choose','#hands']]],
+c2:['The Charleston, pass 2 of 3','Pass 3 tiles across','Choose 3 tiles, from any on your rack, and pass them face down to the player across from you. Never pass a Joker. Then look at the 3 you get.',()=>seat('A'),go('c3','Passed them')],
+c3:['The Charleston, pass 3 of 3','Pass 3 tiles left','Pass 3 face down to the player on your left. Don’t want to give up 3 of yours? This pass can be a <b>blind pass</b>: before you look at the 3 just handed to you, send 1, 2, or all 3 of them along, plus enough of your own to make 3. Then look at what you have.',()=>seat('L'),go('c4','Passed them')],
 c4:['The Charleston','Go around again?','You only do a second round if all 4 players want to. Anyone can say no.','',[['Yes, everyone agrees','c5'],['No, stop here','c8']]],
-c5:['Second round, pass 1 of 3','Pass 3 tiles left','This round goes the other way. Never pass a Joker.',()=>seat('L'),go('c6','Passed them')],
-c6:['Second round, pass 2 of 3','Pass 3 tiles across','Never pass a Joker.',()=>seat('A'),go('c7','Passed them')],
-c7:['Second round, pass 3 of 3','Pass 3 tiles right','Last one. A blind pass is OK here too.',()=>seat('R'),go('c8','Passed them')],
-c8:['The Charleston','One more trade?','You and the player across from you may trade 0 to 3 tiles. If you want different numbers, use the lower one. Still no Jokers.',()=>seat('A'),go('e','Done trading')],
+c5:['Second round, pass 1 of 3','Pass 3 tiles left','This round goes the other way. Pass 3 face down, then look at the 3 you get. Never pass a Joker.',()=>seat('L'),go('c6','Passed them')],
+c6:['Second round, pass 2 of 3','Pass 3 tiles across','Pass 3 face down, then look at the 3 you get. Never pass a Joker.',()=>seat('A'),go('c7','Passed them')],
+c7:['Second round, pass 3 of 3','Pass 3 tiles right','Last pass. A blind pass is OK here too: send on 1 to 3 of the tiles just handed to you, without looking, plus enough of your own to make 3.',()=>seat('R'),go('c8','Passed them')],
+c8:['The Charleston','One more trade?','You and the player across from you may trade up to 3 more tiles, face down, from any on your rack. Each of you says how many. You both trade the smaller number, so nobody gives more than they want. If either says 0, skip it. Still no Jokers.',()=>seat('A'),go('e','Done trading')],
 e:['First turn','Are you East?','East goes first.','',[['Yes, I’m East','e1'],['No','t']]],
 e1:['First turn','Discard one tile','You already have 14, so don’t pick. If your hand already wins, say “Mahjong!” Otherwise put one tile face up in the middle and say its name.','',[['Done','t',1],['I already have a winning hand','w1']]],
 t:['Playing','What’s happening?','','',[['It’s my turn','m1',1],['Someone threw a tile I want','d1'],['Someone says my hand is dead','x1'],['Someone won','w2'],['The tiles ran out','o1']]],
@@ -271,7 +272,7 @@ m2:['Your turn, step 2 of 3','See a Joker you can swap for?','Look at the face-u
 m2b:['Your turn, step 2 of 3','Make the swap','Hand over the real tile and take the Joker. It goes in with your hidden tiles. Swap again if you can. Does that finish your hand?','',[['No, keep going','m3',1],['Yes, I win!','w1']]],
 m3:['Your turn, step 3 of 3','Discard one tile',by('Put it face up in the middle and say its name. You should have <b>13</b> tiles left, counting any that are face up. The player on your right goes next.','Put it face up in the middle and say its name. You should have <b>13</b> tiles left, counting any that are face up. The next player to the right goes.','Put it face up in the middle and say its name. You should have <b>13</b> tiles left, counting any that are face up. Then the other player goes.'),'',go('t','Done')],
 d1:['Taking a discard','What would that tile do?','Be quick. Speak up before the next player slides a new tile into their rack or discards.','',[['Finish my whole hand','w0'],['Finish a group of 3, 4, 5, or 6','d2'],['Make a pair, or it’s a single tile I need','dn1'],['It’s a Joker','dn2']]],
-d2:['Taking a discard','Is your hand marked X or C?','Look next to the hand on your list. X means you may call discards. C means you keep it hidden.','',[['X','dy'],['C','dn3']]],
+d2:['Taking a discard','Is your hand marked X or C?','Find your hand on the card, or in the Hands tab. Next to its points is an X or a C. <b>X</b>: you may take a thrown tile to finish a group, then put that group face up. <b>C</b>: you pick every tile yourself, and may only take a thrown tile if it wins.','',[['X','dy'],['C','dn3']]],
 dy:['Taking a discard','Yes, call it!','<ol><li>Say “Call.”</li><li>Put the tile on top of your rack.</li><li>Put your matching tiles face up beside it. Jokers can help fill the group.</li><li>Swap for a Joker if you can, then discard.</li></ol>',()=>tiles('B6x2 J',46),n=>[['Done','t',1],...(n>2?[['Two of us want it','d3']]:[])]],
 d3:['Taking a discard','Who gets it?','Someone who wins with it always gets it first. If you both want it for the same reason, it goes to whoever’s turn comes sooner. But if the other player already put it on top of their rack or showed their tiles, it’s theirs.','',[['I get it','dy'],['They get it','t']]],
 dn1:['Taking a discard','No, not this one','You can’t call a tile for a pair or a single unless it wins you the game.','',go('t','OK')],
@@ -589,42 +590,69 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
 {const rk=$('rack'),box=rk.parentNode,bird=$('bird'),top=$('top'),POOL=[...KINDS,'F1','F2','F3','F4','J'].filter(k=>k!='F');
  const RM=matchMedia('(prefers-reduced-motion: reduce)'),STEP=1/120,E=.12,GAP=6,R=Math.PI/180;
  const io=p=>p<.5?2*p*p:1-2*(1-p)*(1-p),out=p=>1-(1-p)*(1-p),fall=p=>p<.75?(p/.75)**2:1-.1*Math.sin(Math.PI*(p-.75)/.25);
- rk.innerHTML=list('B1 D5x2 C8 r g F1 F3 J').map(k=>`<div class="tw"><i class="tp"></i><i class="bt"></i><i class="sd"></i><i class="bk">${back(40)}</i><i class="fr">${T(k,40)}</i></div>`).join('');
- /* a: how far a tile has tipped, 0 standing, 90 on its back, -90 on its face. r: the half turn that shows the bird back */
- const tiles=[...rk.children].map(el=>({el,a:0,r:0,P:[...el.children]}));
+ rk.innerHTML=list('B1 D5x2 C8 r g F1 F3 J').map(k=>`<div class="tw"><i class="tp"></i><i class="bt"></i><i class="sd"></i><i class="sd"></i><i class="bk">${back(40)}</i><i class="fr">${T(k,40)}</i></div>`).join('');
+ /* Each tile knows which way it faces in 3D. O turns the tile's own directions (x across its face, y up its face, z out of its face)
+    into its box's directions (X right, Y up, Z toward you), as 9 numbers, row by row. Tips turn it around X, so tilts and taps always
+    tip a tile toward you or away from you, however it is lying. The box's turn on the screen (b.t) comes from the physics */
+ const tiles=[...rk.children].map(el=>({el,O:[1,0,0,0,1,0,0,0,1],P:[...el.children]}));
  let w=0,h,d,W=0,floor=0,world=null,now=0,acc=0,last=0,run=0,calm=0,busy=0,hold=null,gust=null;
- const H=a=>h*Math.cos(a*R)+d*Math.abs(Math.sin(a*R)),slot=i=>{const n=tiles.length;return W/2-(n*w+(n-1)*GAP)/2+i*(w+GAP)+w/2};
- /* change how far a tile has tipped: its box gets shorter or taller, keeping its lower edge where it is */
- const setA=(t,a)=>{t.a=a;const b=t.b,nh=H(a)/2,dh=nh-b.hy;if(Math.abs(dh)<1e-9)return;
-  const s=Math.sin(b.t),c=Math.cos(b.t),k=Math.abs(c)>.3?Math.sign(c):0;b.x+=k*dh*s;b.y-=k*dh*c;Toy.size(b,b.hx,nh)};
+ const I3=[1,0,0,0,1,0,0,0,1],slot=i=>{const n=tiles.length;return W/2-(n*w+(n-1)*GAP)/2+i*(w+GAP)+w/2},clamp=p=>Math.min(1,Math.max(0,p));
+ const mul=(A,B)=>{const C=[];for(let i=0;i<9;i+=3)for(let j=0;j<3;j++)C.push(A[i]*B[j]+A[i+1]*B[3+j]+A[i+2]*B[6+j]);return C},snap=A=>A.map(Math.round);
+ /* rx(90) tips a tile over backwards (its top goes away from you), rx(-90) tips it toward you. ry turns it like a door. rz(k) is k quarter turns on the screen */
+ const rx=f=>{const c=Math.cos(f*R),s=Math.sin(f*R);return[1,0,0,0,c,s,0,-s,c]},ry=f=>{const c=Math.cos(f*R),s=Math.sin(f*R);return[c,0,s,0,1,0,-s,0,c]};
+ const rz=k=>[I3,[0,1,0,-1,0,0,0,0,1],[-1,0,0,0,-1,0,0,0,1],[0,-1,0,1,0,0,0,0,1]][(k%4+4)%4];
+ const rot=(x,y,z,a)=>{const c=Math.cos(a),s=Math.sin(a),k=1-c;return[c+x*x*k,x*y*k-z*s,x*z*k+y*s,y*x*k+z*s,c+y*y*k,y*z*k-x*s,z*x*k-y*s,z*y*k+x*s,c+z*z*k]};
+ /* the axis and angle of a turn, so the gust can turn a tile smoothly from any position back to standing */
+ const axis=Q=>{const ang=Math.acos(clamp((Q[0]+Q[4]+Q[8]+1)/4)*2-1);let x=Q[7]-Q[5],y=Q[2]-Q[6],z=Q[3]-Q[1],l=Math.hypot(x,y,z);
+  if(l<1e-6){if(ang<1e-3)return[1,0,0,0];x=Math.sqrt(Math.max(0,(Q[0]+1)/2));y=Math.sqrt(Math.max(0,(Q[4]+1)/2));z=Math.sqrt(Math.max(0,(Q[8]+1)/2));
+   if(x>=y&&x>=z){y=Q[1]/(2*x);z=Q[2]/(2*x)}else if(y>=z){x=Q[1]/(2*y);z=Q[5]/(2*y)}else{x=Q[2]/(2*z);y=Q[5]/(2*z)}l=Math.hypot(x,y,z)}
+  return[x/l,y/l,z/l,ang]};
+ /* how wide, tall and deep a tile is in the box's directions */
+ const ext=O=>[0,3,6].map(i=>Math.abs(O[i])*w+Math.abs(O[i+1])*h+Math.abs(O[i+2])*d);
+ /* set how a tile faces right now: its box gets the new size, keeping its lower edge where it is */
+ const setM=(t,M,keepX)=>{t.M=M;const b=t.b,[ex,ey]=ext(M),ny=ey/2,dh=ny-b.hy;
+  if(Math.abs(dh)>1e-9){const s=Math.sin(b.t),c=Math.cos(b.t),k=Math.abs(c)>.3?Math.sign(c):0;b.x+=k*dh*s;b.y-=k*dh*c}Toy.size(b,keepX?b.hx:ex/2,ny)};
+ /* a tile turned a quarter on the screen is the same box with its width and height swapped, so count it that way:
+    then the box's X is always about level, and a tip around it goes toward or away from you */
+ const norm=t=>{const b=t.b,k=Math.round(b.t/(Math.PI/2));if(!k)return;b.t-=k*Math.PI/2;t.O=snap(mul(rz(k),t.O));setM(t,t.O)};
  const lay=()=>{const f=rk.querySelector('.fr');w=f.offsetWidth;h=f.offsetHeight;d=rk.querySelector('.tp').offsetHeight;W=box.clientWidth;floor=box.clientHeight;
   world=Toy.world(h*55);world.vmax=h*80;
   /* the table top, and walls at both sides that reach far above the header so a tossed tile always comes back */
   world.bodies.push(Toy.body(W/2,floor+500,W+1000,500),Toy.body(-500,floor-3000,500,3000),Toy.body(W+500,floor-3000,500,3000));
-  tiles.forEach((t,i)=>{t.b=Toy.body(slot(i),floor-H(t.a)/2,w/2,H(t.a)/2,1);world.bodies.push(t.b);t.anim=t.fly=t.spin=null;t.r=0;t.key=''});
+  tiles.forEach((t,i)=>{if(t.anim)t.O=t.anim.to;if(t.fly||t.spin)t.O=I3;t.anim=t.fly=t.spin=null;t.M=t.O;const[ex,ey]=ext(t.O);
+   t.b=Toy.body(slot(i),floor-ey/2,ex/2,ey/2,1);world.bodies.push(t.b);t.key=''});
   hold=null;gust=null;if(busy)end();tiles.forEach(draw)};
- const piece=(el,x,y,sx,sy)=>{if(sx<.004||sy<.004){el.style.visibility='hidden';return}el.style.visibility='';el.style.transform=`translate(${x}px,${y}px) scale(${sx},${sy})`};
- /* draw a tile. Its box (the part that bumps into things) is its front, plus its bottom or top edge when it has tipped.
-    The thin strip we see from above (its top, or its face or back when lying) sits above the box, behind whatever rests on it */
- const draw=t=>{const b=t.b,BH=b.hy*2,el=t.el;el.style.height=BH+'px';el.style.transform=`translate(${b.x-w/2}px,${b.y-b.hy}px) rotate(${b.t}rad)`;
+ /* the six sides: which piece draws it, which way it points, and its corners (top-left, along its width, along its height) */
+ const SIDES=[[0,[0,1,0],[-1,1,-1],[1,1,-1],[-1,1,1],1],[1,[0,-1,0],[-1,-1,1],[1,-1,1],[-1,-1,-1],1],[2,[-1,0,0],[-1,1,-1],[-1,1,1],[-1,-1,-1],1],
+  [3,[1,0,0],[1,1,-1],[1,1,1],[1,-1,-1],1],[4,[0,0,-1],[1,1,-1],[-1,1,-1],[1,-1,-1],0],[5,[0,0,1],[-1,1,1],[1,1,1],[-1,-1,1],0]];
+ /* draw a tile from the front and a little above: a point farther away shows a little higher (E). The box (the part that bumps into
+    things) is what we see from straight in front. The thin strip seen from above sits on top of the box, behind whatever rests on it */
+ const draw=t=>{const b=t.b,M=t.M||t.O,el=t.el;
+  el.style.width=2*b.hx+'px';el.style.height=2*b.hy+'px';el.style.transform=`translate(${b.x-b.hx}px,${b.y-b.hy}px) rotate(${b.t}rad)`;
   el.style.zIndex=hold&&hold.t==t?999:Math.max(1,Math.min(998,Math.round(500-b.y/3)));
-  const key=t.a.toFixed(2)+' '+t.r.toFixed(2)+' '+BH.toFixed(2);if(key==t.key)return;t.key=key;
-  const[tp,bt,sd,bk,fr]=t.P,a=t.a*R,c=Math.cos(a),s=Math.abs(Math.sin(a)),cr=Math.abs(Math.cos(t.r*R)),sr=Math.sin(t.r*R),vw=w*cr+d*sr,x0=(w-vw)/2,sx=vw/w,turned=t.r>90;
-  piece(sd,turned?x0+w*cr:x0,BH-h,sr,1);
-  if(t.a>=0){const hb=d*s,hf=h*(c+E*s),ht=d*E*c;piece(bt,x0,BH-hb-1,sx,(hb+1)/d);piece(turned?fr:bk,0,0,0,0);
-   piece(turned?bk:fr,turned?x0:x0+d*sr,BH-hb-hf,cr,hf/h);piece(tp,x0,BH-hb-hf-ht,sx,(ht+1)/d)}
-  else{const hf=h*c,ht=d*(s+E*c),hb=h*E*s;piece(bt,0,0,0,0);piece(fr,x0,BH-hf,sx,hf/h);piece(tp,x0,BH-hf-ht-1,sx,(ht+2)/d);piece(bk,x0,BH-hf-ht-hb,sx,hb/h)}};
+  const key=M.map(v=>v.toFixed(3)).join()+b.hx.toFixed(2)+b.hy.toFixed(2);if(key==t.key)return;t.key=key;
+  const sz=[w/2,h/2,d/2],pt=c=>{const x=c[0]*sz[0],y=c[1]*sz[1],z=c[2]*sz[2];return[M[0]*x+M[1]*y+M[2]*z,-(M[3]*x+M[4]*y+M[5]*z)+E*(M[6]*x+M[7]*y+M[8]*z)]};
+  let low=-1e9;for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])low=Math.max(low,pt([x,y,z])[1]);
+  const ox=b.hx,oy=2*b.hy-low;
+  for(const[i,n,c0,c1,c2,band]of SIDES){const el2=t.P[i],ny=M[3]*n[0]+M[4]*n[1]+M[5]*n[2],nz=M[6]*n[0]+M[7]*n[1]+M[8]*n[2];
+   if(nz+E*ny<.02){el2.style.visibility='hidden';continue}
+   let[s0,s1,s2]=[c0,c1,c2].map(pt);const ew=[0,1,2].reduce((a,k)=>a+Math.abs(c1[k]-c0[k])*sz[k],0),eh=[0,1,2].reduce((a,k)=>a+Math.abs(c2[k]-c0[k])*sz[k],0);
+   if(band){/* edges reach a little under their neighbors so no gap shows between them */const u=s1.map((v,k)=>v-s0[k]),v=s2.map((q,k)=>q-s0[k]),lu=Math.hypot(...u)||1,lv=Math.hypot(...v)||1,g=.6;
+    s0=[s0[0]-g*(u[0]/lu+v[0]/lv),s0[1]-g*(u[1]/lu+v[1]/lv)];s1=[s1[0]+g*(u[0]/lu-v[0]/lv),s1[1]+g*(u[1]/lu-v[1]/lv)];s2=[s2[0]+g*(v[0]/lv-u[0]/lu),s2[1]+g*(v[1]/lv-u[1]/lu)]}
+   el2.style.visibility='';el2.style.transform=`matrix(${(s1[0]-s0[0])/ew},${(s1[1]-s0[1])/ew},${(s2[0]-s0[0])/eh},${(s2[1]-s0[1])/eh},${s0[0]+ox},${s0[1]+oy})`}};
  const face=t=>{const k=POOL[Math.random()*POOL.length|0];t.el.querySelector('.fr use').setAttribute('href','#t-'+k);t.el.querySelector('.fr svg').setAttribute('aria-label',tname(k))};
- const mood=()=>{let any=0;for(const t of tiles){const a=t.anim?t.anim.to:t.a,down=Math.abs(a)>45;t.el.classList.toggle('down',down);t.el.classList.toggle('flip',a<-45);any|=down}
+ /* a tile is down when it is lower than it is deep. flip: down with its back up */
+ const lies=t=>{const O=t.anim?t.anim.to:t.O,N=mul(rz(Math.round(t.b.t/(Math.PI/2))),O),[,ey,ez]=ext(N);return[ey<ez,ey<ez&&N[5]<-.7]};
+ const mood=()=>{let any=0;for(const t of tiles){const[down,flip]=lies(t);t.el.classList.toggle('down',down);t.el.classList.toggle('flip',flip);any|=down}
   bird.classList.toggle('panic',!busy&&!!any)};
- const tip=(t,to,dur,fn,wait=0)=>{if(RM.matches){t.anim=null;setA(t,to)}else t.anim={from:t.a,to,t0:now+wait,dur,fn}};
+ const tip=(t,f,dur,fn,wait=0)=>{norm(t);const O0=t.O,to=snap(mul(rx(f),O0));if(RM.matches){t.O=to;setM(t,to);return}t.anim={M:p=>mul(rx(f*fn(p)),O0),to,t0:now+wait,dur}};
  const tick=dt=>{now+=dt;
   for(const t of tiles){
-   if(t.anim){const A=t.anim,p=Math.min(1,Math.max(0,(now-A.t0)/A.dur));setA(t,A.from+(A.to-A.from)*A.fn(p));if(p>=1){t.anim=null;mood()}}
-   if(t.fly){const F=t.fly,b=t.b,p=Math.min(1,Math.max(0,(now-F.t0)/F.dur)),e=io(p);setA(t,F.a*(1-e));
+   if(t.anim){const A=t.anim,p=clamp((now-A.t0)/A.dur);setM(t,p>=1?A.to:A.M(p));if(p>=1){t.O=A.to;t.anim=null;mood()}}
+   if(t.fly){const F=t.fly,b=t.b,p=clamp((now-F.t0)/F.dur),e=io(p);setM(t,p>=1?I3:mul(rot(F.a[0],F.a[1],F.a[2],F.a[3]*e),F.O));
     b.x=F.x+(F.x1-F.x)*e;b.y=F.y+(floor-b.hy-F.y)*e-F.lift*Math.sin(Math.PI*p);b.t=F.t*(1-e)}
-   if(t.spin){const S=t.spin,p=Math.min(1,Math.max(0,(now-S.t0)/S.dur));t.r=p<.4?180*io(p/.4):p<.6?180:180*(1-io((p-.6)/.4));
-    if(p>=.5&&!S.done){S.done=1;face(t)}if(p>=1){t.spin=null;t.r=0}}}
+   if(t.spin){const S=t.spin,p=clamp((now-S.t0)/S.dur),r=p<.4?180*io(p/.4):p<.6?180:180*(1-io((p-.6)/.4));setM(t,p>=1?I3:ry(r),1);
+    if(p>=.5&&!S.done){S.done=1;face(t)}if(p>=1)t.spin=null}}
   if(gust)gust();world.step(dt)};
  /* the loop runs only while something moves, and only while the header shows */
  const live=()=>world&&!top.classList.contains('tiny')&&!document.hidden;
@@ -635,18 +663,19 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
  const wake=()=>{calm=0;if(run||!live())return;run=1;last=performance.now();acc=0;requestAnimationFrame(frame)};
  const end=()=>{bird.classList.remove('gusting');top.classList.remove('gusty');busy=0;mood()};
  const drop=()=>{if(hold)hold.t.el.classList.remove('held');hold=null;if(world)world.joint=null};
- /* tap a standing tile and it tips over backwards. Tap a lying tile and it hops and flips to its other side */
- const tap=t=>{if(busy||t.anim||t.fly)return;
-  if(Math.abs(t.a)<45)tip(t,90,.42,fall);else{tip(t,-Math.sign(t.a)*90,.5,io);if(!RM.matches)t.b.vy-=Math.sqrt(2*world.g*h*.4)}mood();wake()};
+ /* tap a tile that stands taller than it is deep and it tips over backwards. Tap a lying tile and it hops and flips to its other side,
+    turning toward you through standing if its face is up, so you see the face go by */
+ const tap=t=>{if(busy||t.anim||t.fly)return;norm(t);const[,ey,ez]=ext(t.O);
+  if(ey>ez)tip(t,90,.42,fall);else{tip(t,t.O[5]>0?-180:180,.5,io);if(!RM.matches)t.b.vy-=Math.sqrt(2*world.g*h*.4)}mood();wake()};
  /* the gust: every tile flies back to its place in the row, standing, then turns to show its bird back and comes round with a new face.
     The wind comes from the bird on the right, so the right-hand tiles go first */
  const blow=()=>{if(busy||!world)return;busy=1;drop();const n=tiles.length;
   bird.classList.remove('panic','gusting');top.classList.remove('gusty');void top.offsetWidth;bird.classList.add('gusting');top.classList.add('gusty');
-  if(RM.matches){tiles.forEach((t,i)=>{const b=t.b;t.anim=t.spin=t.fly=null;setA(t,0);b.x=slot(i);b.y=floor-h/2;b.t=b.vx=b.vy=b.w=0;t.r=0;face(t)});world.arb.clear();wake();setTimeout(end,600);return}
-  tiles.forEach((t,i)=>{const b=t.b;t.anim=null;b.off=1;b.vx=b.vy=b.w=0;let th=b.t%(2*Math.PI);th>Math.PI?th-=2*Math.PI:th<-Math.PI?th+=2*Math.PI:0;
-   t.fly={x:b.x,y:b.y,t:th,a:t.a,x1:slot(i),lift:h*.8,t0:now+.2+(n-1-i)*.055,dur:.5}});
+  tiles.forEach(t=>{if(t.anim){t.O=t.anim.to;t.anim=null;setM(t,t.O)}norm(t)});
+  if(RM.matches){tiles.forEach((t,i)=>{const b=t.b;t.spin=t.fly=null;t.O=I3;setM(t,I3);b.x=slot(i);b.y=floor-h/2;b.t=b.vx=b.vy=b.w=0;face(t)});world.arb.clear();wake();setTimeout(end,600);return}
+  tiles.forEach((t,i)=>{const b=t.b;b.off=1;b.vx=b.vy=b.w=0;t.fly={x:b.x,y:b.y,t:b.t,O:t.O,a:axis([t.O[0],t.O[3],t.O[6],t.O[1],t.O[4],t.O[7],t.O[2],t.O[5],t.O[8]]),x1:slot(i),lift:h*.8,t0:now+.2+(n-1-i)*.055,dur:.5}});
   const landed=now+.2+(n-1)*.055+.5;
-  gust=()=>{if(now<landed)return;tiles.forEach((t,i)=>{t.b.off=0;t.fly=null;t.spin={t0:now+i*.045,dur:.8}});world.arb.clear();gust=()=>{if(!tiles.some(t=>t.spin)){gust=null;end()}}};
+  gust=()=>{if(now<landed)return;tiles.forEach((t,i)=>{t.b.off=0;t.fly=null;t.O=I3;setM(t,I3);t.spin={t0:now+i*.045,dur:.8}});world.arb.clear();gust=()=>{if(!tiles.some(t=>t.spin)){gust=null;end()}}};
   wake()};
  bird.addEventListener('click',blow);
  /* drag: the point you grab is pulled toward your finger by a soft spring, so a tile swings and has weight. Let go while moving to toss it */
@@ -662,11 +691,13 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
  /* tilt: a quick turn of more than 35 degrees in half a second, with the phone held upright. Toward you stands them up, away lays them down.
     Every tile changes in place and the physics sorts out stacks: a stack of lying tiles grows into a tower, a tower settles into a flat stack */
  const D=window.DeviceOrientationEvent,ASK=!!D&&typeof D.requestPermission=='function';let tiltOK=!!D,asked=0,on=0,hist=[],cool=0;
- const all=(to,test,dur,fn)=>{if(busy||!world)return;tiles.forEach((t,i)=>{if(test(t.anim?t.anim.to:t.a)){t.anim=null;tip(t,to,dur,fn,i*.03)}});mood();wake()};
+ /* away: every tile taller than it is deep tips over backwards. Toward: every lying tile rolls up toward you, so a tile lying face down comes up showing its bird back */
+ const all=away=>{if(busy||!world)return;tiles.forEach((t,i)=>{if(t.anim||t.fly)return;norm(t);const[,ey,ez]=ext(t.O);
+  if(away&&ey>ez)tip(t,90,.42,fall,i*.03);else if(!away&&ey<ez)tip(t,-90,.4,out,i*.03)});mood();wake()};
  const tilt=e=>{const b=e.beta;if(typeof b!='number'||!world)return;if((screen.orientation?screen.orientation.angle:window.orientation||0)%360)return;
   const tm=performance.now();hist.push([tm,b]);while(tm-hist[0][0]>500)hist.shift();if(tm<cool)return;
   let lo=b,hi=b;for(const[,v]of hist){lo=Math.min(lo,v);hi=Math.max(hi,v)}
-  if(b-lo>35){cool=tm+1200;hist=[];all(0,a=>Math.abs(a)>1,.4,out)}else if(hi-b>35){cool=tm+1200;hist=[];all(90,a=>Math.abs(a)<45,.42,fall)}};
+  if(b-lo>35){cool=tm+1200;hist=[];all(0)}else if(hi-b>35){cool=tm+1200;hist=[];all(1)}};
  const listen=v=>{v=!!(v&&tiltOK);if(v==on)return;on=v;hist=[];window[v?'addEventListener':'removeEventListener']('deviceorientation',tilt)};
  /* iPhones send no tilt until the person says yes, and the page may only ask after a tap, so ask the first time someone plays.
     Other phones (and newer Chrome, which has the same question) just answer yes without showing anything */
@@ -677,7 +708,7 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
   if(!world||box.clientWidth!=W||box.clientHeight!=floor||rk.querySelector('.fr').offsetWidth!=w)lay();listen(1);wake()};
  new MutationObserver(vis).observe(top,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',vis);
  if(window.ResizeObserver)new ResizeObserver(vis).observe(box);else addEventListener('resize',vis);
- rk.toy={tiles,get world(){return world},get floor(){return floor},get running(){return run},slot,tilt,collide:Toy.collide};vis()}
+ rk.toy={tiles,get world(){return world},get floor(){return floor},get running(){return run},slot,tilt,wake,collide:Toy.collide};vis()}
 const boot=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=clean(o);if(!NET)S.party=null;joinLink();if(S.party)pconnect();show();announce(true);if(S.wake&&'wakeLock' in navigator)wakeSet()};
 boot();
 // Install to home screen and work offline. Only on a real web address: opening the file directly skips this.
