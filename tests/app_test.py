@@ -1,4 +1,4 @@
-"""End-to-end test of dist/index.html. About 1150 checks, takes a few minutes.
+"""End-to-end test of dist/index.html. About 1170 checks, takes a few minutes.
 Setup:  pip install playwright   then   python -m playwright install chromium webkit
 Run:    python tests/app_test.py            (Chromium, the engine in Chrome on Android)
         python tests/app_test.py webkit     (WebKit, the engine in Safari on iPhone)
@@ -38,7 +38,7 @@ with sync_playwright() as p:
             if np<4: ok('North' not in t or n in('s3',),f'{n} mentions North with {np}')
             if np==2: ok('West' not in t,f'{n} mentions West with 2')
             for x in g.eval_on_selector_all('#play .opts button','e=>e.map(x=>[x.dataset.n,x.dataset.np])'):
-                if x[0][0]=='#': ok(x[0][1:] in('hands','score','play'),x)
+                if x[0][0]=='#': ok(x[0][1:] in('hands','score','play','up'),x)
                 elif x[1] and int(x[1])!=np: pass
                 else: q.append(x[0])
         print(np,'players reach',len(seen),'prompts')
@@ -248,18 +248,38 @@ with sync_playwright() as p:
     cover=g.evaluate("""[...document.querySelectorAll('.pick:not([hidden]) u')].map(u=>{const a=u.getBoundingClientRect(),b=u.parentNode.querySelector('svg').getBoundingClientRect();
       return Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))})""");ok(cover and max(cover)<=110,'count bubbles stay off the tile labels '+str([round(x) for x in cover]))
     ok(wide()<=0,'picker fits 320')
-    ok('Mark face-up tiles' in g.inner_text('#hands'),'mark button')
-    g.click('[data-upm]');ok(g.locator('[data-add]:visible').count()==0 and 'Tap each tile you put face up' in g.inner_text('#hands'),'marking mode')
+    ok('I put a group face up' in g.inner_text('#hands'),'mark button')
+    g.click('[data-upm]');ok(g.locator('[data-add]:visible').count()==9 and 'Tap the tiles you laid on top of your rack' in g.inner_text('#hands'),'marking mode says why, and you can still add tiles')
     for k in ['B5','B5','B5']: g.locator(f'#mine [data-up]:not([aria-pressed=true])').filter(has=g.locator(f'use[href="#t-{k}"]')).first.click()
     ok(st()['up'][2:5]==[1,1,1] and sum(st()['up'])==3,'three tiles marked face up '+str(st()['up']))
-    ok('Seven Pairs' not in g.inner_text('#hands') and 'leaves out C hands' in g.inner_text('#hands'),'C hands left out once a group is face up')
+    ok('Seven Pairs' not in g.inner_text('#hands') and 'C hands are left out' in g.inner_text('#hands'),'C hands left out once a group is face up')
     ok('Face up' in g.inner_text('#mine') and 'On your rack' in g.inner_text('#mine'),'face-up tiles shown apart')
     g.click('[data-upm]');ok(g.locator('[data-add]:visible').count()==9,'done marking')
     g.locator('#mine [data-rm]').first.click();S3=st();ok(len(S3['rack'])==12 and len(S3['up'])==12 and sum(S3['up'])==2 and S3['rack'].count('B5')==2,'removing a face-up tile keeps the marks lined up '+str(S3['up']))
     pr=['D1','D1','B3','B3','C4','C4','D8','D8','F','F','g','g','g'];setst({'tab':'mine','rack':pr},'#hands');ok('Seven Pairs' in g.inner_text('#hands'),'C hand listed before anything is face up')
     setst({'tab':'mine','rack':pr,'up':[0]*10+[1,1,1]},'#hands');ok('Seven Pairs' not in g.inner_text('#hands'),'and left out after')
     setst({'tab':'mine','rack':['N','N','E','E','W','W','S','S','r','r','g','g','s','s'],'up':[1,0,1,0,1,0,1,0,1,0,1,0,1,0]},'#hands')
-    ok('None of the hands fit the tiles you marked face up' in g.inner_text('#hands') and 'Mahjong' not in g.inner_text('#hands'),'nothing fits those face-up tiles, and a C hand is no win')
+    ok('A face-up group has 3 or more' in g.inner_text('#hands') and 'Mahjong' not in g.inner_text('#hands'),'single face-up tiles are not groups, and a C hand is no win')
+    setst({'tab':'mine','rack':['D5','D5','D5','D5','J','B8','B8','B8','B8','C1','C1','C1','r','r'],'up':[1,1,1,1,1]},'#hands');ok('None of the hands fit the tiles you marked face up' in g.inner_text('#hands'),'a face-up group of 5 fits no starter hand')
+    # a face-up group can't change: 3 face up plus a 4th on the rack is not a group of 4
+    X=lambda s:[t for q in s.split() for t in ([q.split('x')[0]]*int(q.split('x')[1]) if 'x' in q else [q])]
+    fu=lambda rack,n:setst({'tab':'mine','rack':X(rack),'up':[1]*n},'#hands')
+    fu('D5x4 B8x4 C1x4 rx2',3);T=g.inner_text('#hands');ok('That’s Mahjong' not in T and 'Three Kongs' not in T and 'Big Family' in T,'a face-up 3 can’t become a 4, so no false Mahjong')
+    fu('D5x4 B8x4 C1x4 rx2',4);ok('That’s Mahjong' in g.inner_text('#hands') and 'Three Kongs' in g.inner_text('#hands'),'a face-up 4 still wins Three Kongs')
+    fu('Fx3 B4x4 C6x3 D9x3',3);ok('Flower Garden' not in g.inner_text('#hands') and 'Big Family' in g.inner_text('#hands'),'3 Flowers face up can’t be the 4 Flowers')
+    fu('D5x3 B1x3 B2x3 B3x2 B4x2',3);T=g.inner_text('#hands');ok('One Suit' not in T.split('Your closest hands')[1].split('You marked')[0] or '11 to go' in T,'face-up Dots are never thrown away for a Bam hand')
+    ok(g.evaluate("[...document.querySelectorAll('#hands article')].every(a=>{const i=a.innerHTML.indexOf('need these');return i<0||!a.innerHTML.slice(i).includes('#t-D5')})"),'face-up tiles are never listed as not needed')
+    setst({'tab':'mine','rack':X('D5x2 J Nx3 Ex3 Wx3 Sx2'),'up':[1,1,1]},'#hands');T=g.inner_text('#hands');ok('That’s Mahjong' in T and 'Big Family' in T.split('That’s Mahjong')[1][:80],'a face-up group with a Joker stays a group: Big Family, not Four Winds '+T.split('That’s Mahjong')[1][:60])
+    fu('D5x2 B8x4 C1x4 rx2',2);ok('A face-up group has 3 or more' in g.inner_text('#hands'),'two tiles are not a face-up group')
+    g.click('[data-upm]');ok('A face-up group has 3 or more' in g.inner_text('#hands p[data-say]'),'and marking mode says so')
+    setst({'tab':'mine','rack':X('D5x3 D2 D3 J Nx2 Ex2 r g'),'up':[1,1,1,0,0,1]},'#hands');ok('None of the hands fit' not in g.inner_text('#hands') and 'A face-up group has' not in g.inner_text('#hands'),'a Joker in a face-up group is fine')
+    # the goal on the Play tab knows about face-up groups, and the call step offers to mark them
+    setst({'node':'m1','np':4,'goal':'kongs','rack':X('D5x4 B8x4 C1x4 r'),'up':[1,1,1]},'#play');ok('don’t fit this hand any more' in g.inner_text('#play'),'goal warns when face-up tiles don’t fit it')
+    setst({'node':'m1','np':4,'goal':'family','rack':X('D5x4 B8x4 C1x4 r'),'up':[1,1,1]},'#play');ok('don’t fit this hand' not in g.inner_text('#play') and 'Aiming for' in g.inner_text('#play'),'goal that still fits shows as before')
+    setst({'node':'m1','np':4,'goal':'pairs','rack':X('D5x4 B8x4 C1x4 r'),'up':[1,1,1]},'#play');ok('don’t fit this hand any more' in g.inner_text('#play'),'a C goal is out once a group is face up')
+    setst({'node':'dy','np':4,'rack':X('D5x3 B8x4'),'tab':'all'},'#play');ok('can’t grow or shrink' in g.inner_text('#play'),'call step says the group is fixed');tap('Show the app my face-up group')
+    g.wait_for_timeout(200);ok(g.evaluate("location.hash")=='#hands' and 'Tap the tiles you laid on top of your rack' in g.inner_text('#hands') and g.locator('#mine [data-up]').count()==7,'it opens the finder ready to mark')
+    setst({'node':'dy','np':4,'rack':[]},'#play');tap('Show the app my face-up group');g.wait_for_timeout(200);ok('Your tiles show up here' in g.inner_text('#hands'),'with no tiles entered it opens the finder to add them')
     setst({'tab':'mine','rack':['B5','B6','zz'],'up':[1,'x',1,1]},'#hands');ok(g.locator('#mine button[aria-label*="face up"]').count()==1,'bad face-up marks cleaned')
     g.set_viewport_size({'width':390,'height':800})
     # the title screen toy: tap a tile and it tips over backwards, tap it again and it flips, the bird panics while any lie down
@@ -334,6 +354,12 @@ with sync_playwright() as p:
     g.wait_for_timeout(1300);gam(-40,-30,-45,-35);g.wait_for_timeout(300);ok(all(backs()),'small side wobbles are not a flip')
     g.wait_for_timeout(1300);gam(85,-85);g.wait_for_timeout(300);ok(all(backs()),'passing straight up is not a flip')
     g.wait_for_timeout(1300);gam(-40,-20,0);settle();ok(all(faces()) and not flips()[4],'and back to faces')
+    # tipping front or back swings the side reading too. That must stand lying tiles up, never flip them straight over
+    both=lambda *v:[g.evaluate("([b,c])=>{const e=new Event('deviceorientation');e.beta=b;e.gamma=c;dispatchEvent(e)}",list(x)) or g.wait_for_timeout(60) for x in v]
+    g.wait_for_timeout(1300);tilt(60,50,40,20);settle();ok(all(downs()) and not any(flips()),'all lying face up')
+    g.wait_for_timeout(1300);both((20,0),(30,25),(45,-30),(70,50));settle();ok(not any(downs()) and all(faces()),'tip toward with a wild side reading stands them up, faces showing '+str(downs()))
+    g.wait_for_timeout(1300);both((85,0),(86,30),(84,60),(85,10));g.wait_for_timeout(300);ok(all(faces()),'held straight up, a swinging side reading is not a flip')
+    g.wait_for_timeout(1300);both((50,0),(60,15),(70,30),(78,45));g.wait_for_timeout(300);ok(all(faces()) and not any(downs()),'a side reading that moves while the phone tips forward is not a flip')
     ok(st()==before,'turning saves nothing')
     g.locator('#bird').click();g.wait_for_timeout(2600);settle();ok(downs().count(True)==0,'the gust stands them back up')
     # tilts and taps go by which way each tile really faces. A tile lying on its side lies down along its length when you tilt away

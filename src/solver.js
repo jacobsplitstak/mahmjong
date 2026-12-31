@@ -14,13 +14,22 @@ const HANDS=[
 {id:'pairs',name:'Seven Pairs',lv:'Hard',v:50,x:'C',d:'Any seven different pairs. No Jokers at all.',ex:'D1x2 B3x2 C4x2 D8x2 F1 F3 gx2 Wx2',pairs:7,noJ:1},
 {id:'straight',name:'Long Straight',lv:'Hard',v:50,x:'C',d:'1 through 9 in one suit, plus any group of 3 and any pair from outside that suit. Jokers only in the group of 3.',ex:'D1 D2 D3 D4 D5 D6 D7 D8 D9 C5x3 rx2',run:1,free:[3],pair:1}];
 function tally(rack){const c={J:0};KINDS.forEach(k=>c[k]=0);rack.forEach(t=>{const k=t[0]=='F'?'F':t;if(k in c)c[k]++});return c}
-/* returns {got, need, groups:[{k,size,have,j,pair}], extra:[kinds]} for the best way to build hand h */
-function plan(h,rack){const c=tally(rack),J=h.noJ?0:c.J;let best=null;
- const finish=gs=>{let j=J;const joinable=gs.filter(g=>g.size>2).sort((a,b)=>(b.have-a.have));
-  gs.forEach(g=>g.j=0);for(const g of joinable){const u=Math.min(j,g.size-g.have);g.j=u;j-=u}
-  const nat=gs.reduce((a,g)=>a+g.have,0),got=nat+(J-j);if(!best||got>best.got||(got==best.got&&nat>best.nat))best={got,nat,groups:gs,left:c.J-(J-j)}};
+/* returns {got, need, groups:[{k,size,have,j,pair}], extra:[kinds]} for the best way to build hand h.
+   lk: groups already face up on the table, [{k,size,j}] (j of the size are Jokers). Then rack is only the hidden tiles.
+   A face-up group can't change, so it must fill a group of the same tile and the same size in the hand, never the pair.
+   If it can't, the answer is {no:1}: this hand can't be made any more */
+function plan(h,rack,lk){lk=lk||[];const c=tally(rack),J=h.noJ?0:c.J,LJ=lk.reduce((a,g)=>a+g.j,0);let best=null;
+ const none=()=>({h,no:1,got:0,need:14,groups:[],extra:[],spareJ:0});
+ const fixed=(h.fixed||[]).slice(),free=(h.free||[]).slice(),LB=[];
+ if(lk.length&&h.pairs)return none();
+ for(const g of lk){if(LB.some(b=>b.k==g.k))return none();const i=fixed.findIndex(f=>f[0]==g.k);
+  if(i>=0){if(fixed[i][1]!=g.size)return none();fixed.splice(i,1)}else{const q=free.indexOf(g.size);if(q<0)return none();free.splice(q,1)}
+  LB.push({k:g.k,size:g.size,have:g.size-g.j,j:g.j,lk:1,fx:i>=0})}
+ const finish=gs=>{let j=J;const joinable=gs.filter(g=>g.size>2&&!g.lk).sort((a,b)=>(b.have-a.have));
+  gs.forEach(g=>{if(!g.lk)g.j=0});for(const g of joinable){const u=Math.min(j,g.size-g.have);g.j=u;j-=u}
+  const nat=gs.reduce((a,g)=>a+g.have,0),got=nat+(J-j)+LJ;if(!best||got>best.got||(got==best.got&&nat>best.nat))best={got,nat,groups:gs,left:c.J-(J-j)}};
  const G=(k,size)=>({k,size,have:Math.min(c[k],size)});
- const rest=(ok,base,free,pair)=>{const used=new Set(base.map(g=>g.k)),pool=KINDS.filter(k=>ok(k)&&!used.has(k));
+ const rest=(ok,base,free,pair)=>{if(!LB.every(b=>b.fx||ok(b.k)))return;base=[...LB,...base];const used=new Set(base.map(g=>g.k)),pool=KINDS.filter(k=>ok(k)&&!used.has(k));
   /* groups of one size: the best choice is always the kinds you hold most of */
   const pick=(ex,size,n)=>pool.filter(k=>!ex.includes(k)).sort((a,b)=>Math.min(c[b],size)-Math.min(c[a],size)).slice(0,n);
   const big=free.filter(s=>s==free[0]).length,sm=free.length-big;
@@ -29,10 +38,11 @@ function plan(h,rack){const c=tally(rack),J=h.noJ?0:c.J;let best=null;
    for(const k of pool)if(!ex.includes(k))finish([...base,G(k,free[0]),...pick([...ex,k],free[1],sm).map(q=>G(q,free[1])),...extra].map(g=>({...g})))};
   if(pair)for(const p of pool)fill([p],[G(p,2)]);else fill([],[])};
  if(h.pairs)finish(KINDS.slice().sort((a,b)=>Math.min(c[b],2)-Math.min(c[a],2)).slice(0,7).map(k=>G(k,2)));
- else if(h.run)for(const s of 'DBC')rest(k=>k[0]!=s||!k[1],[1,2,3,4,5,6,7,8,9].map(n=>G(s+n,1)),h.free,1);
- else if(h.suit)for(const s of 'DBC')rest(k=>k[0]==s&&!!k[1],[],h.free,1);
- else rest(h.ok||(()=>true),(h.fixed||[]).map(([k,n])=>G(k,n)),h.free,h.pair);
- const left={...c};delete left.J;best.groups.forEach(g=>left[g.k]-=g.have);
+ else if(h.run)for(const s of 'DBC')rest(k=>k[0]!=s||!k[1],[1,2,3,4,5,6,7,8,9].map(n=>G(s+n,1)),free,1);
+ else if(h.suit)for(const s of 'DBC')rest(k=>k[0]==s&&!!k[1],[],free,1);
+ else rest(h.ok||(()=>true),fixed.map(([k,n])=>G(k,n)),free,h.pair);
+ if(!best)return none();
+ const left={...c};delete left.J;best.groups.forEach(g=>{if(!g.lk)left[g.k]-=g.have});
  return{h,got:best.got,need:14-best.got,groups:best.groups,extra:KINDS.flatMap(k=>Array(left[k]).fill(k)),spareJ:best.left}}
 const rank=rack=>HANDS.map(h=>plan(h,rack)).sort((a,b)=>a.need-b.need||a.h.v-b.h.v);
 const isWin=(h,rack)=>rack.length==14&&plan(h,rack).need==0;

@@ -9,6 +9,15 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.12.0 (2026-12-30)
+- Find my hand now knows a face-up group can't change. Three tiles face up can't turn into four later, so it no longer says "That's Mahjong" when it isn't.
+- With tiles marked face up, the list only shows hands that use each face-up group just as it is. It never tells you to throw a face-up tile away.
+- The goal hand on the Play tab warns you when your face-up tiles no longer fit it.
+- The "Yes, call it!" step has a new button, "Show the app my face-up group," and says to make the group the right size before you throw.
+- Marking is easier: the button now reads "I put a group face up," it says why, and you can still add tiles while you mark.
+- New answers in the lessons and the Hands tab: you can switch hands any time without telling anyone, groups you finish by picking stay hidden, and a face-up group rules out C hands.
+- Tipping the phone forward or back no longer flips lying title screen tiles straight over. They stand up first, like before.
+
 ## 1.11.1 (2026-12-30)
 - Tipping your phone to one side now spins the title screen tiles around in place to show their bird backs. Tip it again and they turn back to their faces. They turn the same way the phone turned.
 
