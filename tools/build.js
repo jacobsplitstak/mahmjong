@@ -15,7 +15,9 @@ function news(){
   const v=JSON.parse(read('package.json')).version;
   if(!list.length||list[0].v!==v)throw new Error(`CHANGELOG.md must start with "## ${v} (date)" to match the version in package.json`);
   const e=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  return `<details id="news"><summary>What’s new (version ${v})</summary>${list.slice(0,5).map(c=>`<h3>${c.v}, ${c.d}</h3><ul>${c.items.map(i=>`<li>${e(i)}</li>`).join('')}</ul>`).join('')}</details>`;
+  // the changelog is typed with straight quotes. The app uses curly ones everywhere else, so the list is shown the same way
+  const curl=s=>s.replace(/"([^"]*)"/g,'“$1”').replace(/'/g,'’');
+  return `<details id="news"><summary>What’s new (version ${v})</summary>${list.slice(0,5).map(c=>`<h3>${c.v}, ${c.d}</h3><ul>${c.items.map(i=>`<li>${e(curl(i))}</li>`).join('')}</ul>`).join('')}</details>`;
 }
 function build(){
   const fonts=[400,700].map(w=>`@font-face{font-family:Rubik;font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${read(`src/fonts/rubik-latin-${w}-normal.woff2`).toString('base64')})}\n`).join('');

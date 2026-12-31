@@ -56,6 +56,8 @@ try:
         tap(g,f'[data-pa=sit][data-v="{i}"]');wait(g,lambda:h2(g)=='You’re in!','seated '+names[i]);P.append(g)
     ok(wide(P[3])<=0,'lobby fits 320')
     wait(E,lambda:'4 of 4 seats taken' in E.inner_text('#play'),'host sees everyone')
+    # a 5th phone in a full lobby is told it is full, not to tap a seat
+    f5=phone();f5.goto(U+'#join='+code);f5.wait_for_selector('#pcode');f5.fill('#pnm','Eve');tap(f5,'[data-pa=find]');wait(f5,lambda:h2(f5)=='This party is full' and 'Tap your seat' not in f5.inner_text('#play'),'a full lobby says it is full');f5.context.close()
     bad=phone();bad.evaluate("()=>location.hash='#join=QQQQ'");bad.wait_for_timeout(200);tap(bad,'[data-pa=find]')
     wait(bad,lambda:'No party has that code' in bad.inner_text('#play'),'wrong code explained');bad.context.close()
     tap(E,'[data-pa=start]')
@@ -93,32 +95,58 @@ try:
     # North calls South's tile while West is picking: the turn jumps past North
     tap(P[3],'[data-pd=d1]');tap(P[3],'[data-pd=d2]');tap(P[3],'[data-pd=dy]');ok(h2(P[3])=='Yes, call it!','call steps');tap(P[3],'[data-pa=call]')
     wait(P[3],lambda:h2(P[3])=='See a Joker you can swap for?' and 'You called the tile' in P[3].inner_text('#play'),'the caller goes on to swap and discard');wait(P[2],lambda:h2(P[2])=='Bea’s turn','West stops picking')
-    ok('Bea called Al’s tile' in P[1].inner_text('#play') and 'throws one away' in E.inner_text('#play'),'everyone hears about the call')
+    ok('Bea called your tile' in P[1].inner_text('#play') and 'Bea called Al’s tile' in E.inner_text('#play') and 'throws one away' in E.inner_text('#play'),'everyone hears about the call')
     ok(P[3].locator('.chip.me').inner_text().find('Your turn')>=0,'your own seat says your turn')
     tap(P[3],'[data-pd=m3]');tap(P[3],'[data-pa=pass]')
     wait(E,lambda:h2(E)=='Pick a tile','after North, East goes, and West missed a turn')
     ok('I want the tile just thrown' in E.inner_text('#play .opts'),'the next player can still call the tile just thrown')
+    # two players think about the same thrown tile: both are named, and one backing out does not hide the other (round 2)
+    tap(P[1],'[data-pd=d1]');tap(P[2],'[data-pd=d1]');wait(E,lambda:'Al and Cy may want' in E.inner_text('#play'),'two players deciding on a call are both named')
+    tap(P[1],'[data-pd=dn1]');tap(P[1],'[data-pd=""]');wait(E,lambda:'Cy may want' in E.inner_text('#play') and 'Al' not in E.inner_text('#play .status'),'one backs out, the other is still named')
+    tap(P[2],'[data-pd=dn1]');tap(P[2],'[data-pd=""]');wait(E,lambda:'wait a moment' not in E.inner_text('#play'),'both backed out')
+    # round 3: the same seat open twice (two tabs) must not make the copies argue about who is deciding on a call
+    tap(P[1],'[data-pd=d1]');wait(E,lambda:'Al may want' in E.inner_text('#play'),'Al is deciding again')
+    dup=P[1].context.new_page();dup.goto(U+'#play');dup.wait_for_timeout(2000)
+    seen=[];[(seen.append('Al may want' in E.inner_text('#play')),E.wait_for_timeout(150)) for _ in range(8)];ok(all(seen),'a second copy of the app on the same seat does not undo it, or flicker '+str(seen))
+    dup.close();tap(P[1],'[data-pd=dn1]');tap(P[1],'[data-pd=""]');wait(E,lambda:'wait a moment' not in E.inner_text('#play'),'and Al can still back out')
     # a dead hand is skipped
     tap(P[2],'[data-pd=x1]');tap(P[2],'[data-pd=x2]');tap(P[2],'[data-pa=dead]')
     wait(P[2],lambda:'You’re out until the next game' in P[2].inner_text('#play'),'dead hand screen')
     tap(E,'[data-pd=m2]');tap(E,'[data-pd=m3]');tap(E,'[data-pa=pass]');wait(P[1],lambda:h2(P[1])=='Pick a tile','South next')
     tap(P[1],'[data-pd=m2]');tap(P[1],'[data-pd=m3]');tap(P[1],'[data-pa=pass]');wait(P[3],lambda:h2(P[3])=='Pick a tile','dead West skipped')
-    # North wins on East's... no: Cy is out, so Bea wins on a discard from Al
-    tap(P[3],'[data-pa=pass]') if False else None
-    tap(E,'[data-pd=d1]');tap(E,'[data-pd=w0]');tap(E,'[data-pd=w1]');tap(E,'[data-pa=win]')
+    # a wrong “Mahjong” on a picked tile, tiles shown: that hand is dead, and the next player has no thrown tile to call (round 2)
+    tap(P[3],'[data-pd=w1]');tap(P[3],'[data-pa=win]');wait(P[1],lambda:h2(P[1])=='Mahjong! Bea won','Bea claims a win on a picked tile')
+    tap(P[1],'[data-pa=nowin]');ok('Did Bea show any tiles?' in P[1].inner_text('#play'),'the table is asked if the tiles were shown');tap(P[1],'[data-pa=nowin][data-v=s]')
+    wait(E,lambda:h2(E)=='Pick a tile' and 'Nobody threw a tile just now' in E.inner_text('#play') and 'I want the tile just thrown' not in E.inner_text('#play .opts'),'after a dead hand that had picked, the next player has nothing to call')
+    wait(P[3],lambda:'stand them back up' in P[3].inner_text('#play'),'the dead hand is told to stand shown tiles back up')
+    P[1].click('.fix summary');tap(P[1],'[data-pa=back]');wait(P[1],lambda:h2(P[1])=='Mahjong! Bea won','one step back is the Mahjong screen')
+    P[1].wait_for_timeout(400);P[1].evaluate("document.querySelector('#play .fix').open=true");tap(P[1],'[data-pa=back]');wait(P[3],lambda:'already picked' in P[3].inner_text('#play') and 'out until' not in P[3].inner_text('#play'),'two steps back: Bea has her turn, with the tile already picked')
+    wait(P[1],lambda:'Bea already picked, and throws one away next' in P[1].inner_text('#play'),'the waiting phones say she already picked')
+    # round 3: once the next player has picked, the tile thrown before can't be called any more
+    ok(E.locator('#play [data-pd=d1]').count()==0,'after the next player picked, nobody is offered the earlier tile')
+    # Bea throws, and Mom (East, next: Cy is out) wins on that tile
+    tap(P[3],'[data-pa=pass]');wait(E,lambda:h2(E)=='Pick a tile','Bea threw, East is next')
+    tap(E,'[data-pd=d1]');tap(E,'[data-pd=w0]');ok('check it really is the tile that was named' in E.inner_text('#play'),'the win-on-a-thrown-tile step says to check the tile');tap(E,'[data-pd=w1]');tap(E,'[data-pa=win]')
     wait(E,lambda:h2(E)=='Who threw the winning tile?','winner says who threw it')
-    ok(E.locator('#play .opts .go').inner_text().startswith('Al'),'last discarder suggested first');tap(E,'[data-pa=win][data-v="1"]')
+    ok(E.locator('#play .opts .go').inner_text().startswith('Bea'),'last discarder suggested first');tap(E,'[data-pa=win][data-v="3"]')
     for g in P: wait(g,lambda:h2(g).startswith('Mahjong!'),'everyone sees the win')
-    ok(h2(E)=='Mahjong! You won' and h2(P[1])=='Mahjong! Mom won','win heading');ok('Al threw the winning tile' in P[2].inner_text('#play'),'who threw')
+    ok(h2(E)=='Mahjong! You won' and h2(P[1])=='Mahjong! Mom won','win heading');ok('Bea threw the winning tile' in P[2].inner_text('#play'),'who threw')
+    # round 3: “It doesn’t win after all” can also mean the thrown tile was named wrong. One step back makes it a plain win again
+    tap(P[1],'[data-pa=nowin]');tap(P[1],'[data-pa=nowin][data-v=m]');ok(h2(P[1])=='Who said the wrong tile name?','the table is asked who named it wrong');tap(P[1],'[data-pa=nowin][data-f="3"]')
+    wait(E,lambda:h2(E)=='The tile was named wrong' and 'Bea said the wrong tile name' in E.inner_text('#play') and 'Bea pays you 4 times' in E.inner_text('#play'),'a win can be turned into “tile named wrong” for everyone')
+    P[1].wait_for_timeout(400);P[1].evaluate("document.querySelector('#play .fix').open=true");tap(P[1],'[data-pa=back]');wait(E,lambda:h2(E)=='Mahjong! You won','and one step back makes it a plain win again')
+    P[2].wait_for_timeout(400)
     # an undo for everyone, then win again
-    P[2].click('.fix summary');tap(P[2],'[data-pa=back]');wait(E,lambda:h2(E)=='Bea’s turn','back undoes the win')
-    tap(E,'[data-pd=d1]');tap(E,'[data-pd=w0]');tap(E,'[data-pd=w1]');tap(E,'[data-pa=win]');tap(E,'[data-pa=win][data-v="1"]')
+    P[2].click('.fix summary');tap(P[2],'[data-pa=back]');wait(E,lambda:h2(E)=='Pick a tile','back undoes the win')
+    P[2].evaluate("location.hash='#score'");P[2].wait_for_timeout(300)
+    tap(E,'[data-pd=d1]');tap(E,'[data-pd=w0]');tap(E,'[data-pd=w1]');tap(E,'[data-pa=win]');tap(E,'[data-pa=win][data-v="3"]')
     wait(P[1],lambda:h2(P[1])=='Mahjong! Mom won','won again')
+    wait(P[2],lambda:st(P[2])['won']==0 and st(P[2])['threw']==3 and st(P[2])['pf'].startswith(code),'a Score tab that was already open fills in the moment the win arrives');P[2].evaluate("location.hash='#play'");P[2].wait_for_timeout(300)
     tap(P[1],'[data-pa=pay]');P[1].wait_for_timeout(300)
-    s=st(P[1]);ok(P[1].url.endswith('#score') and s['won']==0 and s['threw']==1 and s['how']=='d' and s['names'][:4]==names and s['np']==4,'Score tab filled in '+json.dumps({k:s.get(k) for k in('won','threw','how','names','np')}))
+    s=st(P[1]);ok(P[1].url.endswith('#score') and s['won']==0 and s['threw']==3 and s['how']=='d' and s['names'][:4]==names and s['np']==4,'Score tab filled in '+json.dumps({k:s.get(k) for k in('won','threw','how','names','np')}))
     P[1].goto(U+'#play');P[1].wait_for_timeout(300)
     # the next game: East moves to the right
-    tap(P[3],'[data-pa=next]')
+    tap(P[3],'[data-pa=next]');ok('Tap again to start the next game' in P[3].inner_text('#play'),'starting the next game asks for a second tap, so one slip can not wipe the win');tap(P[3],'[data-pa=next]')
     for g in P: wait(g,lambda:h2(g)=='East moves','next game')
     ok('You are East' in P[1].inner_text('.pty'),'South is the new East '+P[1].inner_text('.pty')+' | '+E.inner_text('.pty'));ok('Game 2' in E.inner_text('.pty'),'game count')
     # a phone that reloads comes back to its seat
@@ -129,11 +157,140 @@ try:
     n=phone();n.goto(U+'#join='+code);n.wait_for_selector('#pcode');n.fill('#pnm','Newphone');tap(n,'[data-pa=find]')
     wait(n,lambda:h2(n)=='This party already started','late phone told');ok(n.locator('[data-pa=sit]').count()==0,'no seat while everyone is here')
     P[3].context.close();n.wait_for_timeout(1500);n.reload();wait(n,lambda:n.locator('[data-pa=sit]').count()==1,'away seat offered',15000)
+    wait(E,lambda:E.locator('#play .fix [data-pa=away]').count()==1 and 'can’t go on' in E.inner_html('#play .fix'),'a player whose phone is away can be marked as gone home by the others',8000);ok(E.locator('#play .fix #pnm').count()==1,'and your own name can be fixed during the game');
     tap(n,'[data-pa=sit]');wait(n,lambda:h2(n)=='Break the wall' and 'You are' in n.inner_text('.pty'),'took the seat back');P[3]=n
+    # a player goes home for good: their seat says so, and nobody is left waiting for them (round 2)
+    P[2].click('.fix summary');tap(P[2],'[data-pa=leave]');ok('Tap again to leave the party' in P[2].inner_text('#play'),'leaving asks twice');tap(P[2],'[data-pa=leave]')
+    wait(E,lambda:'Left the party' in E.inner_text('#play'),'the others see that Cy left');wait(P[2],lambda:st(P[2]).get('party') is None,'and Cy plays on alone')
     # the host ends it, and everyone carries on alone at the same step
     E.click('.fix summary');tap(E,'[data-pa=end]');ok('Tap again' in E.inner_text('#play'),'end asks twice');tap(E,'[data-pa=end]')
     for g in P: wait(g,lambda:'party' in g.inner_text('#play .note').lower() and h2(g)=='Break the wall','ended, kept playing alone')
     ok(all(st(g).get('party') is None and st(g)['node']=='s4' for g in P),'saved as playing alone')
+    # ---- a second party with 2 phones: the party bugs found by the 13 agent sweep (1.13.0)
+    A=phone();tap(A,'[data-pa=host]');A.fill('#pnm','Ann ')
+    A.evaluate("()=>{window.sent=0;const s=WebSocket.prototype.send;WebSocket.prototype.send=function(d){if(d!='ping')window.sent++;return s.call(this,d)}}")
+    tap(A,'[data-pa=make]');wait(A,lambda:A.locator('.code b').count(),'second party made');code2=A.inner_text('.code b').strip()
+    Bp=phone()
+    Bp.evaluate("()=>{window.socks=[];const d=Object.getOwnPropertyDescriptor(WebSocket.prototype,'onmessage');Object.defineProperty(WebSocket.prototype,'onmessage',{configurable:true,get(){return d.get.call(this)},set(h){window.socks.push(this);const w=this;d.set.call(this,e=>{if(!w.mute)h(e)})}})}")
+    tap(Bp,'[data-pa=join]');Bp.fill('#pcode',' '+code2[:2].lower()+'-'+code2[2:].lower()+' ');ok(Bp.input_value('#pcode')==code2,'a pasted code with a dash and spaces still works '+Bp.input_value('#pcode'))
+    Bp.fill('#pnm','Ben');tap(Bp,'[data-pa=find]');wait(Bp,lambda:h2(Bp)=='Where are you sitting?','seat picker, second party');tap(Bp,'[data-pa=sit][data-v="1"]');wait(Bp,lambda:h2(Bp)=='You’re in!','Ben seated')
+    A.wait_for_timeout(1500);n1=A.evaluate('window.sent');A.wait_for_timeout(1500);ok(A.evaluate('window.sent')==n1 and n1<6,'a name ending in a space does not make the phone message the room nonstop '+str(n1))
+    ok(A.locator('.ring [role=listitem]').count()==0 and A.get_attribute('.ring','role')=='group','seat map is a group, and seats you can tap are real buttons')
+    # a connection that dies without saying so (the phone hears nothing more from the room): the phone notices by itself, says so, and comes back
+    Bp.evaluate("()=>{window.socks.forEach(w=>w.mute=1)}");wait(Bp,lambda:'Reconnecting' in Bp.inner_text('.pty'),'a silently dead connection is noticed in about half a minute',45000);wait(Bp,lambda:'Reconnecting' not in Bp.inner_text('.pty') and h2(Bp)=='You’re in!','and the phone reconnects by itself',10000)
+    # round 3: a link to another party, opened while this phone is still in one, is not ignored
+    Bp.evaluate("()=>location.hash='#join=ZZZZ'");wait(Bp,lambda:'You opened a link to party ZZZZ' in Bp.inner_text('#play') and Bp.locator('[data-pa=swap]').count()==1,'a link to another party offers to switch');tap(Bp,'[data-pa=stay]');ok('ZZZZ' not in Bp.inner_text('#play') and h2(Bp)=='You’re in!','and staying is one tap')
+    tap(A,'[data-pa=start]');wait(Bp,lambda:h2(Bp)=='First time? Put 14 tiles away','second party starts')
+    for _ in range(14):
+        A.wait_for_timeout(250)
+        if h2(A)=='Discard one tile': break
+        if A.locator('#play > .opts [data-pa=go]').count(): tap(A,'> .opts [data-pa=go]')
+        else:
+            t0=h2(A);tap(A,'[data-pa=ready]');tap(Bp,'[data-pa=ready]');wait(A,lambda:h2(A)!=t0,'step moves on from '+t0)
+    ok(h2(A)=='Discard one tile' and h2(Bp)=='East goes first','2 players reach the first turn '+h2(A)+' | '+h2(Bp))
+    tap(A,'.opts [data-pa=pass]');wait(Bp,lambda:h2(Bp)=='Pick a tile','Ben picks')
+    # right after your own discard the call button steps back, and the status line uses names, not winds
+    wait(A,lambda:h2(A)=='Ben’s turn','Ann waits for Ben')
+    ok(A.locator('#play .opts .go').count()==0 and A.locator('#play [data-pd=d1]').count()==0 and 'You just discarded' in A.inner_text('#play') and 'Ben picks next' in A.inner_text('#play'),'2 players, after your own discard: you can’t call your own tile, and names not winds '+A.inner_text('#play')[:300].replace('\n',' | '))
+    ok('Someone says my hand is dead' in Bp.inner_text('#play .opts'),'the dead hand button is there on your own turn')
+    # the Score tab opened from the tab bar in a party is set for that table: 2 players and their names (round 2: it opened at 4)
+    A.evaluate("location.hash='#score'");A.wait_for_timeout(450);s=st(A);ok(s['np']==2 and s['names'][:2]==['Ann','Ben'] and A.locator('#players input').count()==2 and 'the other player gives' in A.inner_text('#scIntro'),'the Score tab takes the party’s count and names '+json.dumps([s['np'],s['names']]))
+    A.fill('#nm1','Benny');A.evaluate("location.hash='#play'");A.wait_for_timeout(450);A.evaluate("location.hash='#score'");A.wait_for_timeout(450);ok(st(A)['names'][1]=='Benny','a name fixed by hand on the Score tab is kept');A.fill('#nm1','Ben');A.evaluate("location.hash='#play'");A.wait_for_timeout(450)
+    # the hand finder finds a win in the middle of a party game: it goes back to the game, so the table hears about it
+    Bp.evaluate("k=>{const s=JSON.parse(localStorage[k]);s.rack=['D5','D5','D5','B8','B8','B8','C1','C1','C1','r','r','r','E','E'];s.up=[];s.tab='mine';localStorage[k]=JSON.stringify(s)}",K);Bp.reload();wait(Bp,lambda:h2(Bp)=='Pick a tile','Ben is still on his turn after a reload')
+    Bp.evaluate("location.hash='#hands'");Bp.wait_for_timeout(450);ok('Back to the game to say' in Bp.inner_text('#hands'),'in a party a finder win goes back to the game');Bp.click('[data-win]');Bp.wait_for_timeout(450)
+    ok(h2(Bp)=='How did you get the last tile?' and h2(A)=='Ben’s turn','on your own turn the finder’s win asks how the last tile came');tap(Bp,'[data-pd=w1]');ok(h2(Bp)=='Check before you say it','the win goes to the check step');tap(Bp,'[data-pdb]');tap(Bp,'[data-pdb]');ok(h2(Bp)=='Pick a tile','and back')
+    # Ann thinks about calling the tile: Ben's phone says to wait
+    # a reload in the middle of your turn keeps your step
+    tap(Bp,'[data-pd=m2]');tap(Bp,'[data-pd=m3]');ok(h2(Bp)=='Discard one tile','Ben at discard');Bp.reload();wait(Bp,lambda:h2(Bp)=='Discard one tile','a reload in the middle of a turn does not go back to Pick a tile')
+    # a side trip from the discard step comes back to the discard step
+    tap(Bp,'[data-pd=x1]');tap(Bp,'[data-pd=""]');ok(h2(Bp)=='Discard one tile','"No, I’m fine" goes back to the step you were on, not to Pick a tile '+h2(Bp))
+    # a discard tapped too early, then "Go back one step for everyone": Ben has his turn back and is not told to pick again
+    tap(Bp,'[data-pa=pass]');wait(A,lambda:h2(A)=='Pick a tile','Ann picks');A.click('.fix summary');tap(A,'[data-pa=back]')
+    wait(Bp,lambda:h2(Bp)=='Discard one tile' and 'already picked' in Bp.inner_text('#play'),'going back lands on the discard step, not on Pick a tile')
+    wait(A,lambda:h2(A)=='Ben’s turn','Ann waits again')
+    tap(Bp,'[data-pa=pass]');wait(A,lambda:h2(A)=='Pick a tile','Ann picks again')
+    # a wrong tile name and "Mahjong": every phone hears it, and the Score tab is set for it
+    tap(A,'[data-pd=m2]');tap(A,'[data-pd=m3]');tap(A,'[data-pa=pass]');wait(Bp,lambda:h2(Bp)=='Pick a tile','Ben picks again')
+    tap(Bp,'[data-pd=d1]');tap(Bp,'[data-pd=w0]');tap(Bp,'[data-pd=w1]');tap(Bp,'[data-pd=w3]');ok('named wrong' in Bp.inner_text('#play .opts'),'wrong name choice in a party');tap(Bp,'[data-pd=wn]');tap(Bp,'[data-pa=win]')
+    for q in (A,Bp): wait(q,lambda:h2(q)=='The tile was named wrong','both phones hear about the wrong name')
+    wait(Bp,lambda:'See who pays' in Bp.inner_text('#play'),'Ben sees the game over screen')
+    ok('You pay Ben 4 times' in A.inner_text('#play') and 'Ann pays you 4 times' in Bp.inner_text('#play'),'who pays is spelled out '+A.inner_text('#play')[:400].replace('\n',' | ')+' ## '+Bp.inner_text('#play')[:400].replace('\n',' | '))
+    tap(A,'[data-pa=pay]');A.wait_for_timeout(500);s=st(A);ok(s['how']=='m' and s['won']==1 and s['threw']==0 and s['val']==25,'Score tab set for a wrong name '+json.dumps({k:s.get(k) for k in('how','won','threw','val')}))
+    ok('Filled in from Ben’s phone' in A.inner_text('#note'),'the points came from the winner’s phone')
+    A.click('#addWin');A.wait_for_timeout(450);A.click('#addWin');A.wait_for_timeout(200);ok(len(st(A)['log'])==1 and 'already on the scoreboard' in A.inner_text('#note'),'the same party game cannot be added twice '+A.inner_text('#note'))
+    A.evaluate("location.hash='#play'");A.wait_for_timeout(450)
+    # it doesn't win after all, with 2 players: that hand is dead, only one is left, so the game ends and says why
+    tap(A,'[data-pa=nowin]');ok('Did Ben show any tiles?' in A.inner_text('#play') and A.locator('[data-pa=nowin]').count()==3,'a wrong win asks if the tiles were shown');tap(A,'[data-pa=nowin][data-v=x]');ok(h2(A)=='The tile was named wrong' and 'Did Ben show' not in A.inner_text('#play'),'never mind keeps the win')
+    # the tiles stayed hidden: nothing happens, and play goes on from where it was
+    tap(A,'[data-pa=nowin]');tap(A,'[data-pa=nowin][data-v=h]');wait(Bp,lambda:h2(Bp)=='Pick a tile' and 'out until' not in Bp.inner_text('#play'),'tiles stayed hidden: Ben has his turn back and nobody is out');wait(A,lambda:h2(A)=='Ben’s turn','and Ann waits again')
+    tap(Bp,'[data-pd=d1]');tap(Bp,'[data-pd=w0]');tap(Bp,'[data-pd=w1]');tap(Bp,'[data-pa=win]');wait(A,lambda:'Ben won' in h2(A),'Ben says it again')
+    tap(A,'[data-pa=nowin]');tap(A,'[data-pa=nowin][data-v=s]')
+    for q in (A,Bp): wait(q,lambda:h2(q)=='Nobody wins this one' and 'Only one hand was still in the game' in q.inner_text('#play'),'2 players: a dead hand ends the game and says why')
+    # the next game clears the tiles and marks in the hand finder, on whatever tab the phone is showing
+    Bp.evaluate("k=>{const s=JSON.parse(localStorage[k]);s.rack=['D1','D1','D1'];s.up=[1,1,1];localStorage[k]=JSON.stringify(s)}",K);Bp.reload();wait(Bp,lambda:h2(Bp)=='Nobody wins this one','Ben is back');Bp.evaluate("location.hash='#hands'");Bp.wait_for_timeout(450)
+    ok(Bp.locator('#mine button').count()==3,'Ben has tiles in the finder')
+    tap(A,'[data-pa=next]');tap(A,'[data-pa=next]');wait(Bp,lambda:st(Bp)['rack']==[] and st(Bp)['up']==[] and Bp.locator('#mine button').count()==0,'the next game clears tiles and marks, and redraws the Hands tab');Bp.evaluate("location.hash='#play'")
+    wait(Bp,lambda:h2(Bp)=='East moves','game 2 of the second party')
+    # the host's phone dies: the seat can be taken back, and the party's end names the host
+    A.context.close();Bp.wait_for_timeout(1500);n2=phone();n2.goto(U+'#join='+code2);n2.wait_for_selector('#pcode');n2.fill('#pnm','Ann2');tap(n2,'[data-pa=find]')
+    wait(n2,lambda:n2.locator('[data-pa=sit][data-v="0"]').count()==1,'the host’s seat is offered when the host’s phone is away, even if it never said goodbye',100000)
+    tap(n2,'[data-pa=sit][data-v="0"]');wait(n2,lambda:'You are' in n2.inner_text('.pty'),'and it can be taken back')
+    n2.click('.fix summary');ok(n2.locator('[data-pa=end]').count()==1,'the new phone can end the party');tap(n2,'[data-pa=end]');tap(n2,'[data-pa=end]')
+    wait(Bp,lambda:'The host ended the party' in Bp.inner_text('#play .note'),'the host is named, not East')
+    # someone who opens an invite link has a table waiting: no “install this app” popup over the join screen (round 2)
+    # ---- round 4 of the sweep: a party of 3 (Ann is East, then Ben, then Cy)
+    A3=phone();tap(A3,'[data-pa=host]');A3.fill('#pnm','Ann');tap(A3,'[data-pa=make]');wait(A3,lambda:A3.locator('.code b').count(),'third party made');code3=A3.inner_text('.code b').strip();Q=[A3]
+    for i,nm in ((1,'Ben'),(2,'Cy')):
+        g=phone();g.goto(U+'#join='+code3);g.wait_for_selector('#pcode');g.fill('#pnm',nm);tap(g,'[data-pa=find]');wait(g,lambda:h2(g)=='Where are you sitting?','seat picker, third party');tap(g,f'[data-pa=sit][data-v="{i}"]');wait(g,lambda:h2(g)=='You’re in!',nm+' seated');Q.append(g)
+    B3,C3=Q[1],Q[2]
+    # round 5: tiles tried out in the waiting room are gone when the game starts
+    B3.evaluate("([k])=>{const s=JSON.parse(localStorage[k]);s.rack=['F','F','N'];s.up=[];localStorage[k]=JSON.stringify(s)}",[K]);B3.reload();wait(B3,lambda:h2(B3)=='You’re in!' and st(B3).get('rack')==['F','F','N'],'Ben tries tiles in the waiting room',8000)
+    tap(A3,'[data-pa=start]')
+    for _ in range(16):
+        A3.wait_for_timeout(250)
+        if h2(A3)=='Discard one tile': break
+        if A3.locator('#play > .opts [data-pa=go]').count(): tap(A3,'> .opts [data-pa=go]')
+        else:
+            t0=h2(A3)
+            for q in Q: tap(q,'[data-pa=ready]')
+            wait(A3,lambda:h2(A3)!=t0,'step moves on from '+t0)
+    ok(h2(A3)=='Discard one tile','3 players reach the first turn '+h2(A3));ok(st(B3).get('rack')==[],'the waiting room tiles do not come into the game '+str(st(B3).get('rack')))
+    ok(A3.locator('#play [data-pd=x1]').count()==1,'East can say their hand is dead before the first throw')
+    # round 6: the table hears about a dead hand at “Yes, it’s dead”, not at the OK after it
+    tap(A3,'[data-pd=x1]');tap(A3,'[data-pd=x2]');wait(B3,lambda:h2(B3)=='Pick a tile','East’s hand is dead as soon as East says so: Ben starts '+h2(B3));ok('out until the next game' in A3.inner_text('#play'),'and East still reads what to do')
+    B3.wait_for_timeout(400);B3.evaluate("document.querySelector('#play .fix').open=true");tap(B3,'[data-pa=back]');wait(A3,lambda:h2(A3)=='Discard one tile','one step back for everyone: East is in again '+h2(A3))
+    tap(A3,'.opts [data-pa=pass]');wait(B3,lambda:h2(B3)=='Pick a tile','Ben picks');wait(C3,lambda:C3.locator('#play [data-pd=d1]').count()==1,'Cy may call Ann’s tile')
+    # round 6: Ben threw at the table without tapping. Ann, who threw the tile before, can still say Mahjong on Ben’s tile
+    tap(A3,'[data-pd=d1]');ok('only for a tile that a player after you threw' in A3.inner_text('#play'),'the screen says what this is for');tap(A3,'[data-pd=w0]');tap(A3,'[data-pd=w1]');tap(A3,'[data-pa=win]');tap(A3,'[data-pa=win][data-v="1"]')
+    wait(B3,lambda:'Mahjong' in h2(B3) and 'Ann' in B3.inner_text('#play'),'Ann’s Mahjong on the tile of a player after her reaches the table '+h2(B3));B3.wait_for_timeout(400);B3.evaluate("document.querySelector('#play .fix').open=true");tap(B3,'[data-pa=back]');wait(B3,lambda:h2(B3)=='Pick a tile','and one step back undoes it');wait(C3,lambda:C3.locator('#play [data-pd=d1]').count()==1,'Cy may call again')
+    WIN3=['D5']*3+['B8']*3+['C1']*3+['r']*3+['E']*2
+    # round 5: the finder can't send Ann back to say Mahjong on the tile she threw herself
+    A3.evaluate("([k,r])=>{const s=JSON.parse(localStorage[k]);s.rack=r;s.up=[];s.tab='mine';localStorage[k]=JSON.stringify(s)}",[K,WIN3]);A3.reload();wait(A3,lambda:h2(A3)=='Ben’s turn','Ann is back after a reload',8000)
+    A3.evaluate("()=>location.hash='#hands'");A3.wait_for_timeout(450);A3.locator('#hands [data-win]').first.click();wait(A3,lambda:'The last tile thrown was your own' in A3.inner_text('#play') and h2(A3)=='Ben’s turn','no Mahjong on your own thrown tile')
+    # Ben picks: nobody can call the tile before. Ben steps back (a slip): they can again
+    tap(B3,'[data-pd=m2]');wait(C3,lambda:C3.locator('#play [data-pd=d1]').count()==0,'after Ben picked, Cy is not offered the old tile')
+    tap(B3,'[data-pdb]');wait(C3,lambda:C3.locator('#play [data-pd=d1]').count()==1,'Ben steps back to “Pick a tile”: the table hears the tile is not picked after all');wait(B3,lambda:h2(B3)=='Pick a tile' and 'You already picked' not in B3.inner_text('#play'),'and Ben is asked to pick, once: '+B3.inner_text('#play')[:200].replace('\n',' | '))
+    tap(B3,'[data-pd=m2]');wait(C3,lambda:C3.locator('#play [data-pd=d1]').count()==0,'Ben picks again')
+    # a late "Mahjong!" from the hand finder: Ben already picked, so Cy can't take the tile before, and hears it at once
+    C3.evaluate("([k,r])=>{const s=JSON.parse(localStorage[k]);s.rack=r;s.up=[];s.tab='mine';localStorage[k]=JSON.stringify(s)}",[K,WIN3]);C3.reload();wait(C3,lambda:h2(C3)=='Ben’s turn','Cy is back after a reload',8000)
+    C3.evaluate("()=>location.hash='#hands'");C3.wait_for_timeout(450);ok(C3.locator('#hands [data-win]').count()>=1,'the finder offers Mahjong for 14 winning tiles');C3.locator('#hands [data-win]').first.click()
+    wait(C3,lambda:'already picked a tile, so it is too late' in C3.inner_text('#play') and h2(C3)=='Ben’s turn','a late Mahjong from the finder is stopped before the check, with the reason')
+    # a pick that is checked in the finder is told to the table too
+    tap(B3,'[data-pd=m3]');tap(B3,'[data-pa=pass]');wait(C3,lambda:h2(C3)=='Pick a tile','Cy’s turn');wait(A3,lambda:A3.locator('#play [data-pd=d1]').count()==1,'Ann may call Ben’s tile')
+    C3.evaluate("()=>location.hash='#hands'");C3.wait_for_timeout(450);C3.locator('#hands [data-win]').first.click();wait(C3,lambda:h2(C3)=='How did you get the last tile?','on your own turn the finder asks how the tile came')
+    tap(C3,'[data-pd=w1]');wait(A3,lambda:A3.locator('#play [data-pd=d1]').count()==0,'“I picked it” after a finder check tells the table the tile is picked')
+    # round 5: a finder left open on another phone can't start a Mahjong check after the game is won
+    A3.evaluate("()=>location.hash='#hands'");A3.wait_for_timeout(450);ok(A3.locator('#hands [data-win]').count()==1,'Ann’s finder is open with a win button')
+    tap(C3,'[data-pa=win]');wait(B3,lambda:'Mahjong' in h2(B3),'Cy wins');A3.locator('#hands [data-win]').first.click();wait(A3,lambda:'already said “Mahjong”' in A3.inner_text('#play') and 'Mahjong' in h2(A3),'a win button left open after the game was won says so');A3.wait_for_timeout(400);A3.evaluate("()=>location.hash='#score'");wait(A3,lambda:st(A3).get('won')==2 and st(A3).get('pf'),'Ann’s Score tab is filled in with the win')
+    # the next game starts while Ann's Score tab is open: nothing was "taken back"
+    C3.wait_for_timeout(450);tap(B3,'[data-pa=next]');tap(B3,'[data-pa=next]');wait(B3,lambda:h2(B3)=='East moves','the next game starts')
+    wait(A3,lambda:st(A3).get('pf')=='','the win is forgotten quietly');s3=st(A3);ok('taken back' not in A3.inner_text('#score') and s3['won']==-1 and s3['val']==0 and s3.get('pw') and s3['pw']['k'].endswith(':1') and s3['pw']['w']=='Cy' and 'Last game’s win was not saved' in A3.inner_text('#park'),'a new game does not say “That Mahjong was taken back”. The unsaved win waits in its own box, and nothing is chosen for the new game '+str(s3.get('pw')))
+    A3.reload();A3.wait_for_timeout(1500);ok('taken back' not in A3.inner_text('#score') and 'Last game’s win was not saved' in A3.inner_text('#park'),'also after a reload')
+    A3.locator('[data-s=pwadd]').click();A3.wait_for_timeout(300);s3=st(A3);ok(len(s3['log'])==1 and s3['log'][0].get('k','').endswith(':1') and not s3.get('pw') and s3['won']==-1 and A3.locator('[data-s=pwadd]').count()==0,'“Add it” saves that win as the game before, and the box goes '+str(s3['log'])+A3.inner_text('#note'))
+    for q in Q: q.context.close()
+    cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block');j=cx.new_page();j.goto(U+'#join=ABCD');j.wait_for_timeout(1500)
+    ok(j.inner_text('#play h2').strip()=='Join a party' and j.input_value('#pcode')=='ABCD' and (j.locator('#inst').count()==0 or j.locator('#inst').is_hidden()) and 'already filled in' in j.inner_text('#play'),'an invite link opens the join screen with no popup over it')
     ok(not err,'no errors '+str(err[:3]))
     b.close()
 finally:

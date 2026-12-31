@@ -32,12 +32,15 @@ function upgrade(q,sock,head,onMsg,onClose){const k=q.headers['sec-websocket-key
 import(url.pathToFileURL(path.join(__dirname,'../worker/room.mjs')).href).then(({hello,act,view,CODE})=>{
   const rooms=new Map(),keys=new Map();// code -> {r, socks}, socket -> that phone's key
   const seen=new Map(),online=t=>[...t.socks].filter(w=>Date.now()-(seen.get(w)||0)<60e3).map(w=>keys.get(w)).filter(Boolean);// here = spoke in the last minute
-  const push=t=>{const v=view(t.r,online(t));for(const w of t.socks){const k=keys.get(w);if(k)w.send(JSON.stringify({t:'s',r:v,me:t.r.seats.findIndex(s=>s&&s.key==k)}))}};
+  const push=t=>{t.on=online(t).sort().join();const v=view(t.r,online(t));for(const w of t.socks){const k=keys.get(w);if(k)w.send(JSON.stringify({t:'s',r:v,me:t.r.seats.findIndex(s=>s&&s.key==k)}))}};
   const save=t=>{t.r.v++;t.r.at=Date.now();if(t.r.step=='over'){push(t);t.r=null}};
   const handle=(t,w,raw)=>{seen.set(w,Date.now());if(raw=='ping')return w.send('pong');if(raw.length>2000)return;let o;try{o=JSON.parse(raw)}catch(e){return}
-    if(o&&o.t=='hello'){const h=hello(t.r,o);if(h.err)return w.send(JSON.stringify({t:'err',e:h.err}));t.r=h.room;keys.set(w,o.key);save(t);return push(t)}
+    if(o&&o.t==='hello'){const h=hello(t.r,o);if(h.err)return w.send(JSON.stringify({t:'err',e:h.err}));t.r=h.room;keys.set(w,o.key);save(t);return push(t)}
     const k=keys.get(w);if(!k||!t.r){if(!t.r)w.send(JSON.stringify({t:'err',e:'none'}));return}
-    if(act(t.r,k,o,online(t))){save(t);if(t.r)push(t)}};
+    if(o&&o.t==='look'){if(online(t).sort().join()!==t.on)push(t);return}// a phone asks: is everyone still here?
+    /* a message the rules can't read must never stop the server */
+    let ch=0;try{ch=act(t.r,k,o,online(t))}catch(e){ch=0}
+    if(ch){save(t);if(t.r)push(t)}};
   server.on('upgrade',(q,sock,head)=>{const m=q.url.match(/^\/party\/([A-Z]{4})$/);if(!m||!CODE.test(m[1]))return sock.destroy();
     const t=rooms.get(m[1])||{r:null,socks:new Set()};rooms.set(m[1],t);
     upgrade(q,sock,head,(w,raw)=>{t.socks.add(w);handle(t,w,raw)},w=>{t.socks.delete(w);keys.delete(w);if(t.r)push(t)})});

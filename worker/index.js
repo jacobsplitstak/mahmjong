@@ -38,7 +38,8 @@ export class Table extends DurableObject {
   send(w, o) { try { w.send(JSON.stringify(o)) } catch (e) {} }
   push() {
     const r = this.r; if (!r) return;
-    const v = view(r, this.online());
+    const on = this.online(); this.on = [...on].sort().join();
+    const v = view(r, on);
     for (const w of this.ctx.getWebSockets()) { const k = this.keyOf(w); if (k) this.send(w, { t: 's', r: v, me: r.seats.findIndex(s => s && s.key == k) }) }
   }
   async save() {
@@ -51,7 +52,7 @@ export class Table extends DurableObject {
     if (typeof raw != 'string' || raw.length > 2000) return;
     let m; try { m = JSON.parse(raw) } catch (e) { return }
     const r = await this.load();
-    if (m && m.t == 'hello') {
+    if (m && m.t === 'hello') {
       const h = hello(r, m);
       if (h.err) { this.send(w, { t: 'err', e: h.err }); return }
       this.r = h.room; w.serializeAttachment({ key: m.key, t: Date.now() });
@@ -60,7 +61,12 @@ export class Table extends DurableObject {
     const k = this.keyOf(w);
     if (k) try { w.serializeAttachment({ key: k, t: Date.now() }) } catch (e) {}
     if (!k || !r) { if (!r) this.send(w, { t: 'err', e: 'none' }); return }
-    if (act(r, k, m, this.online())) { await this.save(); this.push() }
+    // a phone that has heard nothing for a while asks who is still here. Only tell the table if that changed:
+    // a phone whose battery died never says goodbye, so nothing else would notice
+    if (m && m.t === 'look') { if (this.online().sort().join() !== this.on) this.push(); return }
+    // a message the rules can't read must never break the room
+    let ch = 0; try { ch = act(r, k, m, this.online()) } catch (e) { ch = 0 }
+    if (ch) { await this.save(); this.push() }
   }
   async webSocketClose(w) {
     try { w.serializeAttachment({ key: '' }) } catch (e) {}

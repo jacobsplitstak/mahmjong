@@ -12,7 +12,7 @@ const HANDS=[
 {id:'dragons',name:'Three Dragons',lv:'Hard',v:40,x:'X',d:'3 Red, 3 Green, and 3 Soap, plus any group of 3 and any pair.',ex:'rx3 gx3 sx3 D5x3 B1x2',fixed:[['r',3],['g',3],['s',3]],free:[3],pair:1},
 {id:'winds',name:'Four Winds',lv:'Hard',v:40,x:'X',d:'3 of each wind, plus any pair.',ex:'Nx3 Ex3 Wx3 Sx3 C2x2',fixed:[['N',3],['E',3],['W',3],['S',3]],free:[],pair:1},
 {id:'pairs',name:'Seven Pairs',lv:'Hard',v:50,x:'C',d:'Any seven different pairs. No Jokers at all.',ex:'D1x2 B3x2 C4x2 D8x2 F1 F3 gx2 Wx2',pairs:7,noJ:1},
-{id:'straight',name:'Long Straight',lv:'Hard',v:50,x:'C',d:'1 through 9 in one suit, plus any group of 3 and any pair from outside that suit. Jokers only in the group of 3.',ex:'D1 D2 D3 D4 D5 D6 D7 D8 D9 C5x3 rx2',run:1,free:[3],pair:1}];
+{id:'straight',name:'Long Straight',lv:'Hard',v:50,x:'C',d:'1 through 9 in one suit. Then a group of 3 and a pair, both made of tiles from outside that suit. Jokers only in the group of 3.',ex:'D1 D2 D3 D4 D5 D6 D7 D8 D9 C5x3 rx2',run:1,free:[3],pair:1}];
 function tally(rack){const c={J:0};KINDS.forEach(k=>c[k]=0);rack.forEach(t=>{const k=t[0]=='F'?'F':t;if(k in c)c[k]++});return c}
 /* returns {got, need, groups:[{k,size,have,j,pair}], extra:[kinds]} for the best way to build hand h.
    lk: groups already face up on the table, [{k,size,j}] (j of the size are Jokers). Then rack is only the hidden tiles.

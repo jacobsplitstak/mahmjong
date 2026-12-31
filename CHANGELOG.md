@@ -9,6 +9,18 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.0 (2026-12-31)
+- A big round of testing. Teams of 13 testers played the whole app 7 times over: every step, every tab, 2, 3 and 4 players, alone and in a party. This version fixes what they found. The app does the same jobs as before.
+- Score tab: "Were there Jokers in the hand?" now starts with no answer and must be answered, so a win is never paid at the wrong rate by mistake. The app asks for the points of the hand that won. It no longer keeps last game's points or fills in your own.
+- Score tab: one game can't be saved twice by a slip. If you save again from the same spot, the app asks you to tap again. "Undo last game" takes the game off and offers "Put it back as it was."
+- Play together, the game: turns, calls and picks stay in step on every phone, also when someone throws without tapping, taps twice, reloads, or loses the connection. A late call or a late "Mahjong!" is stopped with the reason.
+- Play together, people: a player can leave for good, or be marked as gone if their phone dies. Their turns are skipped and the next game is dealt without them. The host's seat can be taken back. Two players with the same name get a number.
+- Play together, scores: the Score tab follows the table. It shows the right winner, points, names and "East now" on every phone. A win you did not save waits in its own box in the next game, with "Add it" and "Drop it."
+- Mahjong by mistake, dead hands and wrong tile names: new steps for all three, alone and in a party. The app asks if tiles were shown and whose hand it was. It no longer tells the wrong person they are out. With 2 or 3 players the game ends when only one hand is left.
+- Find my hand: it lists every tile that would finish your hand, sees Joker swaps in your own face-up group, and shows how a winning hand groups. Undo steps back one tap at a time. A dead hand is not offered Mahjong.
+- Sharing one phone: the goal hand can be hidden, a dead hand is remembered until the next game, and handing the phone over no longer marks the next player as out.
+- Clearer words in many steps, a second tap before "Start over" and "Start the next game", easier to read warnings in dark mode, and steadier tilting for the title screen tiles.
+
 ## 1.12.0 (2026-12-30)
 - Find my hand now knows a face-up group can't change. Three tiles face up can't turn into four later, so it no longer says "That's Mahjong" when it isn't.
 - With tiles marked face up, the list only shows hands that use each face-up group just as it is. It never tells you to throw a face-up tile away.
