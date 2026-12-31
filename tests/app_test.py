@@ -1,4 +1,4 @@
-"""End-to-end test of dist/index.html. About 1040 checks, takes a few minutes.
+"""End-to-end test of dist/index.html. About 1060 checks, takes a few minutes.
 Setup:  pip install playwright   then   python -m playwright install chromium webkit
 Run:    python tests/app_test.py            (Chromium, the engine in Chrome on Android)
         python tests/app_test.py webkit     (WebKit, the engine in Safari on iPhone)
@@ -207,6 +207,22 @@ with sync_playwright() as p:
     setst({'tab':'card'},'#hands');slow();ok(g.locator('.cg').count()==1 and not g.evaluate("document.querySelector('.cg').open"),'guide on My card, closed')
     click('[data-c=new]');ok('Every line on the card is a winning hand' in g.text_content('.cg'),'guide in the editor');g.click('.cg summary');g.fill('#qline','3333 8888');click('[data-qc="1"]')
     ok(g.evaluate("document.querySelector('.cg').open"),'guide stays open');g.set_viewport_size({'width':320,'height':640});ok(wide()<=0,'guide fits 320');g.set_viewport_size({'width':390,'height':844})
+    # step pictures and answers where the questions come up: who deals from where, the last tiles, face down passes, a blind pass,
+    # X or C on a card, what face up means, any tile can swap for a Joker, naming a discard right, and what paying means
+    for np,want in [(4,'ESWN'),(3,'ESW'),(2,'ES')]:
+        setst({'node':'s5','np':np},'#play');ok(g.evaluate("[...document.querySelectorAll('#play svg text')].filter(t=>t.getAttribute('font-size')=='8').map(t=>t.textContent).join('')")==want,f'deal picture marks {want}')
+    setst({'node':'s6','np':4},'#play');ok(g.locator('#play svg[aria-label*="1st and 3rd"]').count()==1,'last tiles picture')
+    for n in ['c1','c2','c5','c6','c8']: setst({'node':n,'np':4},'#play');ok(g.locator('#play .lab svg[aria-hidden]').count()==3,'face down tiles pictured on '+n)
+    for n in ['c3','c7']: setst({'node':n,'np':4},'#play');ok(g.locator('#play .lab').count()==2 and 'never looked at' in g.inner_text('#play .felt'),'blind pass pictured on '+n)
+    setst({'node':'d2','np':4},'#play');ok(g.eval_on_selector_all('#play .xc','e=>e.map(x=>x.textContent)')==['X','C'],'X or C shown on card lines')
+    setst({'node':'dy','np':4},'#play');ok('Everyone can see these' in g.inner_text('#play .felt'),'face up pictured when calling')
+    setst({'node':'x1','np':4},'#play');ok('Face up means' in g.inner_text('#play'),'face up explained on dead hand')
+    setst({'node':'m2','np':4},'#play');ok('not just the one you picked' in g.inner_text('#play'),'any tile can swap')
+    setst({'node':'m2b','np':4},'#play');ok('as many Jokers' in g.inner_text('#play'),'more than one swap')
+    for n in ['m3','e1']: setst({'node':n,'np':4},'#play');ok('Say it right' in g.inner_text('#play'),'name the discard right on '+n)
+    setst({'node':'w2','np':4},'#play');ok('Everyone pays double' in g.inner_text('#play'),'who pays shown at game over')
+    setst({'how':'m','val':50},'#score');ok('pays for everyone' in g.inner_text('#howNote') and 'Paying is how you keep score' in g.inner_text('#score'),'wrong name explained')
+    setst({'how':'d','val':50},'#score');ok(g.inner_text('#howNote').strip()=='','note only for a wrong name')
     # the title screen toy: tap a tile and it tips over backwards, tap it again and it flips, the bird panics while any lie down
     setst({},'#learn');before=st();rk=g.locator('#rack .tw');TOY="document.querySelector('#rack').toy"
     def settle(ms=6000):

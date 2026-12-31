@@ -12,7 +12,7 @@ American Mahjong as played under National Mah Jongg League rules, 2026. Last che
 
 **Calling.** Only the latest discard, before the next player racks a new tile or discards. It must finish a group of 3 or more, or win the game. A called tile goes on top of the rack (new in the League's 2026 bulletin). Winning beats a group. For the same reason, whoever's turn comes sooner gets it, unless the other player already placed it on top of their rack or showed tiles. A concealed (C) hand can call only the winning tile. You must say you're calling ("call," "take," or similar). A tile can't be called until it's named right. Until you discard, you may still change the tiles you put face up.
 
-**Jokers.** Only in groups of 3 or more of the same tile, including sextets. Never in a single, a pair, NEWS, or a year such as 2026. A discarded Joker can't be called. Swap a real tile for a face-up Joker on any rack, on your turn, after picking or calling. That includes the face-up groups of a dead hand, if they were put down before it died. A Joker you discard is named "Joker," "same," or the name of the tile thrown just before it.
+**Jokers.** Only in groups of 3 or more of the same tile, including sextets. Never in a single, a pair, NEWS, or a year such as 2026. A discarded Joker can't be called. Swap a real tile for a face-up Joker on any rack, on your turn, after picking or calling. The real tile can be any matching tile on your rack, and you may swap as many Jokers as you can in one turn, from any racks (Rules FAQ, Jokers section). That includes the face-up groups of a dead hand, if they were put down before it died. A Joker you discard is named "Joker," "same," or the name of the tile thrown just before it.
 
 **Payment.** V is the hand's value.
 

@@ -9,6 +9,14 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.9.0 (2026-12-30)
+- New pictures in the steps: who takes which stacks in the deal, East's last 2 tiles, tiles passed face down, how a blind pass works, and where X or C sits on a card line.
+- Calling a tile now shows what face up means: the group sits on top of your rack for everyone to see, and your other tiles stay hidden.
+- The Joker swap steps now say any matching tile on your rack can swap, not just the one you picked, and you may swap more than one.
+- Discard steps now say to name the tile right, and what happens if you don't.
+- Game over now says who pays and when they pay double.
+- The Score tab now explains what paying means, and what happens when someone wins because of a wrong tile name.
+
 ## 1.8.0 (2026-12-30)
 - Deal by fours now says everyone takes from the same spot in the wall, moving left, and stands their tiles facing themselves.
 - Take the last tiles now says the rest of the wall stays put, and play picks up where the deal stopped.
