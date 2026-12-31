@@ -9,6 +9,12 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.11.0 (2026-12-30)
+- Tip your phone to one side and the title screen tiles all roll over onto their sides that way.
+- Find my hand can now mark the tiles you put face up. Then it leaves out C hands and any hand those tiles don't fit.
+- Find my hand shows one suit at a time, so the tiles are bigger and easier to tap.
+- The little numbers that count your tiles no longer cover the tile's label.
+
 ## 1.10.0 (2026-12-30)
 - We had 10 pretend beginners play full games, alone and together. These fixes come from what confused them.
 - After you call a tile, the app now walks you through your turn: no pick, swap for a Joker if you can, then throw one away. It says play goes on to your right, so anyone in between misses a turn.

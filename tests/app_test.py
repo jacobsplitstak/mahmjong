@@ -1,4 +1,4 @@
-"""End-to-end test of dist/index.html. About 1120 checks, takes a few minutes.
+"""End-to-end test of dist/index.html. About 1150 checks, takes a few minutes.
 Setup:  pip install playwright   then   python -m playwright install chromium webkit
 Run:    python tests/app_test.py            (Chromium, the engine in Chrome on Android)
         python tests/app_test.py webkit     (WebKit, the engine in Safari on iPhone)
@@ -240,6 +240,28 @@ with sync_playwright() as p:
     setst({'node':'s7','np':3},'#play');ok('no trading' in g.inner_text('#play'),'3 players told there is no trading')
     setst({'node':'n1','np':3},'#play');ok(g.locator('#play svg').count()==0 and 'Nobody changes chairs' in g.inner_text('#play'),'3 player next game')
     setst({'np':3,'val':25,'how':'p'},'#score');ok('Both other players each pay' in g.inner_text('#res'),'3 player pay wording')
+    # the hand finder shows one suit at a time with big tiles, keeps count bubbles off the tile labels, and can mark face-up tiles
+    g.set_viewport_size({'width':320,'height':800});setst({'tab':'mine','rack':['J','J','B5','B5','B5','F','D2','D3','C9','C9','N','E','r']},'#hands')
+    bw=g.evaluate("[...document.querySelectorAll('.pick:not([hidden]) button')].map(b=>b.getBoundingClientRect().width)");ok(len(bw)==9 and min(bw)>=44,'picker tiles are big enough to tap '+str([round(x) for x in bw]))
+    ok(g.locator('.pick:not([hidden])').count()==1 and g.locator('[data-add=D1]').is_visible() and not g.locator('[data-add=B1]').is_visible(),'one suit at a time')
+    g.click('[data-pk=O]');ok(g.locator('[data-add=J]').is_visible() and not g.locator('[data-add=D1]').is_visible(),'switch to the other tiles')
+    cover=g.evaluate("""[...document.querySelectorAll('.pick:not([hidden]) u')].map(u=>{const a=u.getBoundingClientRect(),b=u.parentNode.querySelector('svg').getBoundingClientRect();
+      return Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))})""");ok(cover and max(cover)<=110,'count bubbles stay off the tile labels '+str([round(x) for x in cover]))
+    ok(wide()<=0,'picker fits 320')
+    ok('Mark face-up tiles' in g.inner_text('#hands'),'mark button')
+    g.click('[data-upm]');ok(g.locator('[data-add]:visible').count()==0 and 'Tap each tile you put face up' in g.inner_text('#hands'),'marking mode')
+    for k in ['B5','B5','B5']: g.locator(f'#mine [data-up]:not([aria-pressed=true])').filter(has=g.locator(f'use[href="#t-{k}"]')).first.click()
+    ok(st()['up'][2:5]==[1,1,1] and sum(st()['up'])==3,'three tiles marked face up '+str(st()['up']))
+    ok('Seven Pairs' not in g.inner_text('#hands') and 'leaves out C hands' in g.inner_text('#hands'),'C hands left out once a group is face up')
+    ok('Face up' in g.inner_text('#mine') and 'On your rack' in g.inner_text('#mine'),'face-up tiles shown apart')
+    g.click('[data-upm]');ok(g.locator('[data-add]:visible').count()==9,'done marking')
+    g.locator('#mine [data-rm]').first.click();S3=st();ok(len(S3['rack'])==12 and len(S3['up'])==12 and sum(S3['up'])==2 and S3['rack'].count('B5')==2,'removing a face-up tile keeps the marks lined up '+str(S3['up']))
+    pr=['D1','D1','B3','B3','C4','C4','D8','D8','F','F','g','g','g'];setst({'tab':'mine','rack':pr},'#hands');ok('Seven Pairs' in g.inner_text('#hands'),'C hand listed before anything is face up')
+    setst({'tab':'mine','rack':pr,'up':[0]*10+[1,1,1]},'#hands');ok('Seven Pairs' not in g.inner_text('#hands'),'and left out after')
+    setst({'tab':'mine','rack':['N','N','E','E','W','W','S','S','r','r','g','g','s','s'],'up':[1,0,1,0,1,0,1,0,1,0,1,0,1,0]},'#hands')
+    ok('None of the hands fit the tiles you marked face up' in g.inner_text('#hands') and 'Mahjong' not in g.inner_text('#hands'),'nothing fits those face-up tiles, and a C hand is no win')
+    setst({'tab':'mine','rack':['B5','B6','zz'],'up':[1,'x',1,1]},'#hands');ok(g.locator('#mine button[aria-label*="face up"]').count()==1,'bad face-up marks cleaned')
+    g.set_viewport_size({'width':390,'height':800})
     # the title screen toy: tap a tile and it tips over backwards, tap it again and it flips, the bird panics while any lie down
     setst({},'#learn');before=st();rk=g.locator('#rack .tw');TOY="document.querySelector('#rack').toy"
     def settle(ms=6000):
@@ -293,6 +315,21 @@ with sync_playwright() as p:
     ok(g.evaluate("[...document.querySelectorAll('#rack use')].every(u=>document.getElementById(u.getAttribute('href').slice(1)))"),'new tiles all draw')
     ok(g.evaluate("[...document.querySelectorAll('#rack .fr svg')].every(s=>s.getAttribute('aria-label')&&!s.getAttribute('aria-label').includes('undefined'))"),'new tiles named')
     ok(g.evaluate("[...document.querySelectorAll('#rack .tw')].every(t=>t.querySelector('.bk svg[aria-hidden]')&&t.querySelectorAll('.fr svg').length==1)"),'every tile has the bird back')
+    # side to side: every tile rolls onto its side toward the side that went down, packed against that wall. The other way stands them back up
+    gam=lambda *v:[g.evaluate("v=>{const e=new Event('deviceorientation');e.beta=60;e.gamma=v;dispatchEvent(e)}",x) or g.wait_for_timeout(60) for x in v]
+    sides=lambda:g.evaluate(f"{TOY}.tiles.map(t=>{{const b=t.b,c=Math.abs(Math.cos(b.t)),s=Math.abs(Math.sin(b.t));return 2*(c*b.hx+s*b.hy)>2*(s*b.hx+c*b.hy)+4}})")
+    inside=lambda:g.evaluate(f"{TOY}.tiles.every(t=>t.b.x-t.b.hx>-1&&t.b.x+t.b.hx<{TOY}.W+1)")
+    g.wait_for_timeout(1300);gam(0,0);gam(10,25,45);settle(6000)
+    ok(all(sides()),'tip right: every tile rolls onto its side '+str(sides()));ok(apart()>-2 and inside() and all(x<FL+1.5 for x in bots()),'rolled tiles stay inside, no overlaps '+str(apart()))
+    ok(g.evaluate(f"{TOY}.tiles.some(t=>Math.abs(t.b.x+t.b.hx-{TOY}.W)<4)"),'they slide against the right side')
+    ok(g.evaluate(f"{TOY}.tiles.every(t=>t.O[3]>.9||t.O[3]<-.9)") and g.evaluate(f"{TOY}.tiles.filter(t=>t.O[3]<-.9).length")==9,'each one turned to the right '+str(g.evaluate(f"{TOY}.tiles.map(t=>t.O[3])")))
+    g.wait_for_timeout(1300);gam(45,30,10,0);settle(6000);ok(not any(sides()) and not any(downs()),'tip left: they roll back up '+str(sides()));ok(apart()>-2 and inside(),'still inside, no overlaps')
+    g.wait_for_timeout(1300);gam(0,-20,-40);settle(6000);ok(all(sides()) and g.evaluate(f"{TOY}.tiles.filter(t=>t.O[3]>.9).length")==9,'tip left again: they roll onto their sides to the left')
+    ok(g.evaluate(f"{TOY}.tiles.some(t=>Math.abs(t.b.x-t.b.hx)<4)"),'they slide against the left side')
+    g.wait_for_timeout(1300);gam(-40,-30,-45,-35);g.wait_for_timeout(300);ok(all(sides()),'small side wobbles are not a flip')
+    g.wait_for_timeout(1300);gam(85,-85);g.wait_for_timeout(300);ok(all(sides()),'passing straight up is not a flip')
+    ok(st()==before,'rolling saves nothing')
+    g.locator('#bird').click();g.wait_for_timeout(2600);settle();ok(downs().count(True)==0 and not any(sides()),'the gust stands rolled tiles back up')
     # tilts and taps go by which way each tile really faces. A tile lying on its side lies down along its length when you tilt away
     TH=g.evaluate("[document.querySelector('#rack .fr').offsetHeight,document.querySelector('#rack .tp').offsetHeight]")
     g.evaluate(f"(()=>{{const T={TOY},b=T.tiles[8].b,h={TH[0]};b.t=Math.PI/2;b.x+=(h-2*b.hx)/2+1;b.y=T.floor-b.hx-.3;b.vx=b.vy=b.w=0;T.wake()}})()");settle()

@@ -88,8 +88,8 @@ button.chip{border-style:dashed;border-color:var(--link);color:var(--link)}butto
 .ed{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.cg summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link);font-weight:700}.cg>div{display:grid;gap:10px;padding:4px 0 8px}.cg ol{gap:8px}
 .quick{display:grid;gap:8px;background:var(--soft);border-radius:14px;padding:14px}.quick .q{font-weight:700}#qline{font-size:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
 .qwords{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qwords button{color:#fff;font-weight:700;font-size:18px;letter-spacing:.5px;min-width:52px;text-align:center;padding:8px 10px}.qwords span{font-weight:700;font-size:18px;padding:0 4px}.ed p.q{font-weight:700;margin-bottom:6px}textarea{width:100%;min-height:96px;font:16px/1.4 Rubik,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
-.pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}.pick button,#mine button,.guide button{padding:0;border:0;background:none;min-height:0;border-radius:6px;position:relative}.pick svg,.guide svg{width:100%;height:auto}.pick button:disabled{opacity:.28}
-.pick u{position:absolute;right:-2px;top:-5px;background:var(--red);color:#fff;border-radius:9px;min-width:18px;height:18px;font:700 13px/18px Rubik,sans-serif;text-align:center;text-decoration:none}
+.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 14px;width:100%;max-width:320px;margin:2px auto 0}.pick[hidden]{display:none}.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}#mine .fl{flex-basis:100%;margin:0;font-size:15px;text-align:center}#mine button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}.pick button,#mine button,.guide button{padding:0;border:0;background:none;min-height:0;border-radius:6px;position:relative}.pick svg,.guide svg{width:100%;height:auto}.pick button:disabled{opacity:.28}
+.pick u{position:absolute;right:-12px;top:-11px;background:var(--red);color:#fff;border-radius:11px;min-width:22px;height:22px;border:2px solid var(--bg);font:700 13px/18px Rubik,sans-serif;text-align:center;text-decoration:none}
 #mine{min-height:88px;align-content:center;gap:4px;padding:12px 8px}
 </style>
 <section id="hands" class="wrap" aria-label="Hands" hidden></section>
@@ -181,7 +181,7 @@ const DC=['#f2b632','#f19bb0','#9cc9ef','#c9b2f0'],table=(cut,np)=>{let s='';con
  return `<svg role="img" aria-label="Table seen from above. East at the bottom, South to East’s right, West across, North to East’s left. Turns go to the right." width="270" height="266" viewBox="0 0 244 240">${s}${t(122,26,q(3,'WEST'))}${t(122,234,'EAST')}${t(16,126,q(4,'NORTH'),'transform="rotate(-90 16 126)"')}${t(228,126,'SOUTH','transform="rotate(90 228 126)"')}<path d="M88 178A62 62 0 0 0 183 124M174 131L183 119 191 132" stroke="#f2b632" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${t(122,122,'Turns go')}${t(122,138,'to the right')}</svg>`};
 
 /* ---------- state, always checked before use so bad saved data can't break the app ---------- */
-const KEY='mahj-buddy-2',fresh=()=>({les:0,q:-1,ans:null,right:0,node:'start',hist:[],np:4,goal:'',tab:'mine',rack:[],tile:'B1',val:25,how:'d',jok:'y',names:['','','',''],log:[],won:-1,threw:-1,sn:4,mine:[],use:'starter',ed:null,tip:0,wake:0,party:null,pkey:'',pname:''});
+const KEY='mahj-buddy-2',fresh=()=>({les:0,q:-1,ans:null,right:0,node:'start',hist:[],np:4,goal:'',tab:'mine',rack:[],up:[],tile:'B1',val:25,how:'d',jok:'y',names:['','','',''],log:[],won:-1,threw:-1,sn:4,mine:[],use:'starter',ed:null,tip:0,wake:0,party:null,pkey:'',pname:''});
 let S=fresh();
 const int=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 function clean(o){const f=fresh();if(!o||typeof o!='object')return f;
@@ -189,7 +189,7 @@ function clean(o){const f=fresh();if(!o||typeof o!='object')return f;
  f.np=int(o.np,2,4,4);f.node=typeof o.node=='string'&&own(P,o.node)?o.node:'start';f.hist=Array.isArray(o.hist)?o.hist.filter(n=>typeof n=='string'&&own(P,n)).slice(-60):[];
  if(Array.isArray(o.mine))o.mine.forEach(m=>{const h=cleanHand(m);if(h&&total(h)==14&&f.mine.length<MAXH&&!f.mine.some(x=>x.id==h.id))f.mine.push(h)});f.ed=cleanHand(o.ed);f.use=o.use==='card'&&f.mine.length?'card':'starter';
  f.goal=typeof o.goal=='string'&&(HANDS.some(h=>h.id==o.goal)||f.mine.some(h=>h.id==o.goal))?o.goal:'';f.tab=['all','card'].includes(o.tab)?o.tab:'mine';f.tile=ALL.includes(o.tile)?o.tile:'B1';
- if(Array.isArray(o.rack))o.rack.forEach(k=>{if((KINDS.includes(k)||k=='J')&&f.rack.length<14&&f.rack.filter(x=>x==k).length<cap(k))f.rack.push(k)});
+ if(Array.isArray(o.rack))o.rack.forEach((k,i)=>{if((KINDS.includes(k)||k=='J')&&f.rack.length<14&&f.rack.filter(x=>x==k).length<cap(k)){f.rack.push(k);f.up.push(Array.isArray(o.up)&&o.up[i]===1?1:0)}});
  f.val=int(o.val,1,500,25);f.how=['p','m'].includes(o.how)?o.how:'d';f.jok=['y','n','x'].includes(o.jok)?o.jok:'y';
  if(Array.isArray(o.names))f.names=[0,1,2,3].map(i=>typeof o.names[i]=='string'?plain(o.names[i]).slice(0,16):'');
  if(Array.isArray(o.log))f.log=o.log.filter(g=>g&&Array.isArray(g.d)&&g.d.length==4&&g.d.every(n=>Number.isInteger(n)&&Math.abs(n)<=20000)).map(g=>({d:g.d.slice()}));
@@ -446,15 +446,19 @@ const hp=p=>{const run=p.h.run?p.groups.filter(g=>g.size==1):[],gs=run.length?[r
  return `<div class="felt">${gs.map(q=>`<span class="g" ${q.length>1?'style="flex-wrap:wrap"':''}>${q.map(g=>{const free=!p.h.mine&&!g.have&&g.size>1&&!(p.h.fixed||[]).some(f=>f[0]==g.k);return T(g.k,27).repeat(g.have)+T('J',27).repeat(g.j)+(free?'<span class="any" role="img" aria-label="Any tile" style="width:27px;height:36.500px">any</span>':T(g.k,27,'ghost')).repeat(g.size-g.have-g.j)}).join('')}</span>`).join('')}</div>`};
 const order=k=>k=='J'?99:KINDS.indexOf(k);
 const goalBtn=h=>`<button data-g="${h.id}" aria-pressed="${S.goal==h.id}" class="${S.goal==h.id?'on':''}">${S.goal==h.id?'This is my hand. Tap to clear':'Aim for this hand'}</button>${S.goal==h.id?'<p class="small">It shows at the bottom of the Play tab while you play.</p>':''}`;
-function hands(){const c=tally(S.rack),n=S.rack.length;
+let pk='D',upMode=0;
+function hands(){const c=tally(S.rack),n=S.rack.length;S.up=S.rack.map((_,i)=>S.up&&S.up[i]?1:0);if(!n)upMode=0;const U=S.rack.filter((k,i)=>S.up[i]);
  let h=`<div class="seg">${[['mine','Find my hand'],['all','Starter hands'],['card','My card']].map(([k,l])=>`<button data-tab="${k}" class="${S.tab==k?'on':''}" aria-pressed="${S.tab==k}">${l}</button>`).join('')}</div>${S.node!='start'||S.party?'<button class="quiet" data-n="#play" style="justify-self:start">Back to the game</button>':''}`;
  if(S.tab=='card')h+=cardView();
  else if(S.tab=='all')h+=`<h2 tabindex="-1">Ten starter hands</h2><p>Play with these and nobody needs the League’s card. They are house hands made for learning, so everyone at the table should agree to use this list.</p><p class="small">The pictures are examples. Each group must be a different tile. Jokers can fill in any group of 3 or more. <b>X</b> means you may call discards. <b>C</b> means keep it hidden and call only the winning tile.</p>`+['Easy','Medium','Hard'].map(d=>`<h3>${d}</h3>`+HANDS.filter(q=>q.lv==d).map(q=>`<article class="hand"><div class="hh"><h3>${q.name}</h3><b>${q.x}, ${q.v} points</b></div><p>${q.d}</p>${hv(q)}${goalBtn(q)}</article>`).join('')).join('')+`<p><b>Have the official card?</b> Use the hands printed on it instead. You can type them into the My card tab.</p>`;
- else{const r=n>4?rankAny(S.rack):[],w0=n==14?r.filter(p=>p.need==0).sort((a,b)=>b.h.v-a.h.v)[0]:null,win=!!w0;
-  const kb=(ks,cols=9)=>`<div class="pick">${ks.map(k=>`<button data-add="${k}" ${n>=14||c[k]>=cap(k)?'disabled':''} aria-label="Add ${tname(fc(k))}, you have ${c[k]}">${T(k,34)}${c[k]?`<u>${c[k]}</u>`:''}</button>`).join('')}</div>`;
-  h+=`<h2 tabindex="-1">Find my hand</h2><p>Tap the tiles you have, face-up ones too. You’ll see which hands are closest.</p>${S.mine.length?`<div><p class="small" style="margin-bottom:6px">Which hands is your table using?</p><div class="names">${[['starter','Starter hands'],['card','My card']].map(([k,l])=>`<button data-use="${k}" aria-pressed="${S.use==k}" class="${S.use==k?'on':''}">${l}</button>`).join('')}</div></div>`:''}<div class="felt" id="mine">${n?S.rack.map((k,i)=>[k,i]).sort((a,b)=>order(a[0])-order(b[0])).map(([k,i])=>`<button data-rm="${i}" aria-label="Remove ${tname(fc(k))}">${T(k,34)}</button>`).join(''):'<p>Your tiles show up here. Tap one to take it back.</p>'}</div><div class="hh"><b data-say>${n} of 14 tiles</b><span><button class="quiet" data-rk="undo" ${n?'':'disabled'}>Undo</button><button class="quiet" data-rk="clear" ${n?'':'disabled'}>Clear all</button></span></div>${['D','B','C'].map(s=>kb([1,2,3,4,5,6,7,8,9].map(i=>s+i))).join('')}${kb([...'NEWSrgsFJ'])}`;
+ else{const r=n>4?rankAny(S.rack).filter(p=>!U.length||(p.h.x!='C'&&planAny(p.h,U).got==U.length)):[],w0=n==14?r.filter(p=>p.need==0).sort((a,b)=>b.h.v-a.h.v)[0]:null,win=!!w0;
+  const kb=(ks,id)=>`<div class="pick" id="pk-${id}"${pk==id?'':' hidden'}>${ks.map(k=>`<button data-add="${k}" ${n>=14||c[k]>=cap(k)?'disabled':''} aria-label="Add ${tname(fc(k))}, you have ${c[k]}">${T(k,34)}${c[k]?`<u>${c[k]}</u>`:''}</button>`).join('')}</div>`;
+  h+=`<h2 tabindex="-1">Find my hand</h2><p>Tap the tiles you have, face-up ones too. You’ll see which hands are closest.</p>${S.mine.length?`<div><p class="small" style="margin-bottom:6px">Which hands is your table using?</p><div class="names">${[['starter','Starter hands'],['card','My card']].map(([k,l])=>`<button data-use="${k}" aria-pressed="${S.use==k}" class="${S.use==k?'on':''}">${l}</button>`).join('')}</div></div>`:''}<div class="felt" id="mine">${n?(()=>{const L=S.rack.map((k,i)=>[k,i]).sort((a,b)=>order(a[0])-order(b[0])),
+   one=([k,i])=>upMode?`<button data-up="${i}" aria-pressed="${!!S.up[i]}" aria-label="${tname(fc(k))}, ${S.up[i]?'face up':'on your rack'}">${T(k,34)}</button>`:`<button data-rm="${i}" aria-label="Remove ${tname(fc(k))}${S.up[i]?', face up':''}">${T(k,34)}</button>`;
+   return U.length?`<p class="fl">Face up</p>${L.filter(([,i])=>S.up[i]).map(one).join('')}<p class="fl">On your rack</p>${L.filter(([,i])=>!S.up[i]).map(one).join('')||'<p class="fl">None</p>'}`:L.map(one).join('')})():'<p>Your tiles show up here. Tap one to take it back.</p>'}</div>${upMode?'<p class="small" data-say>Tap each tile you put face up. Tap it again if you got it wrong.</p>':''}<div class="hh"><b data-say>${n} of 14 tiles</b><span><button class="quiet" data-rk="undo" ${n&&!upMode?'':'disabled'}>Undo</button><button class="quiet" data-rk="clear" ${n&&!upMode?'':'disabled'}>Clear all</button></span></div><button class="quiet" data-upm style="justify-self:start" ${n?'':'disabled'} aria-pressed="${!!upMode}">${upMode?'Done marking':'Mark face-up tiles'}</button>${upMode?'':`<div class="seg seg4">${[['D','Dots'],['B','Bams'],['C','Craks'],['O','Other']].map(([k,l])=>`<button data-pk="${k}" class="${pk==k?'on':''}" aria-pressed="${pk==k}">${l}</button>`).join('')}</div>`}${upMode?'':['D','B','C'].map(s=>kb([1,2,3,4,5,6,7,8,9].map(i=>s+i),s)).join('')+kb([...'NEWSrgsFJ'],'O')}`;
   if(win)h+=`<div class="felt" style="background:#0b6b45"><h2>That’s Mahjong!</h2><p>It matches ${esc(w0.h.name)}, worth ${w0.h.v} points.${w0.h.x=='C'?' It’s a C hand, so it only counts if you never put a group face up.':''}</p></div><button class="go" data-pay="${w0.h.id}">See who pays</button>`;
-  else if(n>4){h+=`<h2>Your closest hands</h2><p class="small">Bright tiles are ones you have. Faint tiles are ones you still need.</p>`+r.slice(0,3).map(p=>`<article class="hand"><div class="hh"><h3>${esc(p.h.name)}</h3><b>${p.need} to go</b></div>${hp(p)}<p class="small">${esc(p.h.d)} ${p.h.mine&&p.h.ways.length>1?'This is your closest way to make it.':''} ${p.h.x=='C'?'Keep it hidden (C).':''}</p>${p.extra.length||p.spareJ?`<div><p class="small" style="margin-bottom:4px">You don’t need these for it:</p><div class="tiles" style="justify-content:flex-start">${[...p.extra,...Array(p.spareJ||0).fill('J')].map(k=>T(k,27)).join('')}</div></div>`:''}${goalBtn(p.h)}</article>`).join('')+'<p class="small">Already put a group face up? Skip hands marked C. They have to stay hidden.</p>'+(n==14?`<p class="small">${/^(s7|c\d)$/.test(S.party&&pc.R?pc.R.step:S.node)?'You have 14 tiles. While you’re trading, East keeps 14 and passes 3 like everyone else.':'You have 14 tiles, the most a hand holds, so it’s time to discard one you don’t need.'}</p>`:'')}
+  else if(n>4&&!r.length)h+=`<p>None of the hands fit the tiles you marked face up. Check the marks.</p>`;
+  else if(n>4){h+=`<h2>Your closest hands</h2><p class="small">Bright tiles are ones you have. Faint tiles are ones you still need.</p>`+r.slice(0,3).map(p=>`<article class="hand"><div class="hh"><h3>${esc(p.h.name)}</h3><b>${p.need} to go</b></div>${hp(p)}<p class="small">${esc(p.h.d)} ${p.h.mine&&p.h.ways.length>1?'This is your closest way to make it.':''} ${p.h.x=='C'?'Keep it hidden (C).':''}</p>${p.extra.length||p.spareJ?`<div><p class="small" style="margin-bottom:4px">You don’t need these for it:</p><div class="tiles" style="justify-content:flex-start">${[...p.extra,...Array(p.spareJ||0).fill('J')].map(k=>T(k,27)).join('')}</div></div>`:''}${goalBtn(p.h)}</article>`).join('')+(U.length?'<p class="small">You marked tiles face up, so this list leaves out C hands and hands those tiles don’t fit.</p>':'<p class="small">Put a group face up? Tap “Mark face-up tiles” and tap those tiles. Then this list leaves out hands they don’t fit, and C hands, which have to stay hidden.</p>')+(n==14?`<p class="small">${/^(s7|c\d)$/.test(S.party&&pc.R?pc.R.step:S.node)?'You have 14 tiles. While you’re trading, East keeps 14 and passes 3 like everyone else.':'You have 14 tiles, the most a hand holds, so it’s time to discard one you don’t need.'}</p>`:'')}
   else h+=`<p class="small">Add at least 5 tiles to see your closest hands. A full hand works best: 13 tiles, or 14 on your turn.</p>`}
  $('hands').innerHTML=h}
 
@@ -564,7 +568,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.back){S.node=S.hist.pop()||'start';top=true}
  else if(d.tab){S.tab=d.tab;top=true}
  else if(d.add){if(S.rack.length<14&&S.rack.filter(k=>k==d.add).length<cap(d.add))S.rack.push(d.add);keep=`[data-add="${d.add}"]`}
- else if(d.rm){S.rack.splice(+d.rm,1)}
+ else if(d.rm){S.rack.splice(+d.rm,1);S.up.splice(+d.rm,1)}
+ else if(d.up!==undefined){S.up[+d.up]=S.up[+d.up]?0:1;keep=`[data-up="${d.up}"]`}
+ else if(d.upm!==undefined){upMode=!upMode;keep='[data-upm]'}
+ else if(d.pk){pk=d.pk;keep=`[data-pk="${d.pk}"]`}
  else if(d.wake){S.wake=S.wake?0:1;wakeMsg='';wakeSet(true);keep='#wake'}
  else if(d.rk){if(d.rk=='undo')S.rack.pop();else S.rack=[];keep=`[data-rk="${d.rk}"]`}
  else if(d.pay||d.g){const h=findHand(d.pay||d.g);if(!h)return;if(d.g){S.goal=S.goal==h.id?'':h.id;keep=`[data-g="${h.id}"]`}if(S.goal==h.id||d.pay){S.val=h.v;S.jok=h.noJ?'x':d.pay?(S.rack.includes('J')?'y':'n'):'y'}if(d.pay){save();location.hash='#score';return}}
@@ -605,6 +612,7 @@ document.addEventListener('visibilitychange',()=>{if(S.wake&&'wakeLock' in navig
 setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(pc.seen&&Date.now()-pc.seen>50000){pc.seen=0;pc.ws.close()}}},20000);
 /* ---------- the title screen toy. Tiles have weight: drag, toss and stack them, tap one to tip it over or flip it.
    Tip the top of the phone toward you and they all stand up, away from you and they all lie down.
+   Tip it to one side and they all roll over onto their sides that way.
    The bird's gust puts them back in a row with new faces. Nothing is saved, and it never gets in the way of the app ---------- */
 {const rk=$('rack'),box=rk.parentNode,bird=$('bird'),top=$('top'),POOL=[...KINDS,'F1','F2','F3','F4','J'].filter(k=>k!='F');
  const RM=matchMedia('(prefers-reduced-motion: reduce)'),STEP=1/120,E=.12,GAP=6,R=Math.PI/180;
@@ -633,12 +641,12 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
   if(Math.abs(dh)>1e-9){const s=Math.sin(b.t),c=Math.cos(b.t),k=Math.abs(c)>.3?Math.sign(c):0;b.x+=k*dh*s;b.y-=k*dh*c}Toy.size(b,keepX?b.hx:ex/2,ny)};
  /* a tile turned a quarter on the screen is the same box with its width and height swapped, so count it that way:
     then the box's X is always about level, and a tip around it goes toward or away from you */
- const norm=t=>{const b=t.b,k=Math.round(b.t/(Math.PI/2));if(!k)return;b.t-=k*Math.PI/2;t.O=snap(mul(rz(k),t.O));setM(t,t.O)};
+ const norm=t=>{const b=t.b,k=Math.round(b.t/(Math.PI/2));if(!k)return;b.t-=k*Math.PI/2;t.O=snap(mul(rz(k),t.O));t.M=t.O;const[ex,ey]=ext(t.O);Toy.size(b,ex/2,ey/2)};
  const lay=()=>{const f=rk.querySelector('.fr');w=f.offsetWidth;h=f.offsetHeight;d=rk.querySelector('.tp').offsetHeight;W=box.clientWidth;floor=box.clientHeight;
   world=Toy.world(h*55);world.vmax=h*80;
   /* the table top, and walls at both sides that reach far above the header so a tossed tile always comes back */
   world.bodies.push(Toy.body(W/2,floor+500,W+1000,500),Toy.body(-500,floor-3000,500,3000),Toy.body(W+500,floor-3000,500,3000));
-  tiles.forEach((t,i)=>{if(t.anim)t.O=t.anim.to;if(t.fly||t.spin)t.O=I3;t.anim=t.fly=t.spin=null;t.M=t.O;const[ex,ey]=ext(t.O);
+  tiles.forEach((t,i)=>{if(t.anim)t.O=t.anim.to;if(t.roll)t.O=t.roll.to;if(t.fly||t.spin)t.O=I3;t.anim=t.fly=t.spin=t.roll=null;t.M=t.O;const[ex,ey]=ext(t.O);
    t.b=Toy.body(slot(i),floor-ey/2,ex/2,ey/2,1);world.bodies.push(t.b);t.key=''});
   hold=null;gust=null;if(busy)end();tiles.forEach(draw)};
  /* the six sides: which piece draws it, which way it points, and its corners (top-left, along its width, along its height) */
@@ -671,20 +679,22 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
    if(t.fly){const F=t.fly,b=t.b,p=clamp((now-F.t0)/F.dur),e=io(p);setM(t,p>=1?I3:mul(rot(F.a[0],F.a[1],F.a[2],F.a[3]*e),F.O));
     b.x=F.x+(F.x1-F.x)*e;b.y=F.y+(floor-b.hy-F.y)*e-F.lift*Math.sin(Math.PI*p);b.t=F.t*(1-e)}
    if(t.spin){const S=t.spin,p=clamp((now-S.t0)/S.dur),r=p<.4?180*io(p/.4):p<.6?180:180*(1-io((p-.6)/.4));setM(t,p>=1?I3:ry(r),1);
-    if(p>=.5&&!S.done){S.done=1;face(t)}if(p>=1)t.spin=null}}
+    if(p>=.5&&!S.done){S.done=1;face(t)}if(p>=1)t.spin=null}
+   if(t.roll){const Q=t.roll,b=t.b,p=clamp((now-Q.t0)/Q.dur),e=io(p);b.x=Q.x+(Q.x1-Q.x)*e;b.y=Q.y+(Q.y1-Q.y)*e-Q.lift*Math.sin(Math.PI*p);b.t=Q.t+(Q.dir*Math.PI/2-Q.t)*e;
+    if(p>=1){done(t);mood()}}}
   if(gust)gust();world.step(dt)};
  /* the loop runs only while something moves, and only while the header shows */
  const live=()=>world&&!top.classList.contains('tiny')&&!document.hidden;
  const frame=ts=>{if(!run)return;if(!live()){run=0;return}acc+=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;
   for(let n=0;acc>=STEP&&n<8;n++){tick(STEP);acc-=STEP}tiles.forEach(draw);
-  calm=!hold&&!gust&&!tiles.some(t=>t.anim||t.fly||t.spin)&&world.still()?calm+1:0;
+  calm=!hold&&!gust&&!tiles.some(t=>t.anim||t.fly||t.spin||t.roll)&&world.still()?calm+1:0;
   if(calm>20){run=0;tiles.forEach(t=>t.b.vx=t.b.vy=t.b.w=0)}else requestAnimationFrame(frame)};
  const wake=()=>{calm=0;if(run||!live())return;run=1;last=performance.now();acc=0;requestAnimationFrame(frame)};
  const end=()=>{bird.classList.remove('gusting');top.classList.remove('gusty');busy=0;mood()};
  const drop=()=>{if(hold)hold.t.el.classList.remove('held');hold=null;if(world)world.joint=null};
  /* tap a tile that stands taller than it is deep and it tips over backwards. Tap a lying tile and it hops and flips to its other side,
     turning toward you through standing if its face is up, so you see the face go by */
- const tap=t=>{if(busy||t.anim||t.fly)return;norm(t);const[,ey,ez]=ext(t.O);
+ const tap=t=>{if(busy||t.anim||t.fly||t.roll)return;norm(t);const[,ey,ez]=ext(t.O);
   if(ey>ez)tip(t,90,.42,fall);else{tip(t,t.O[5]>0?-180:180,.5,io);if(!RM.matches)t.b.vy-=Math.sqrt(2*world.g*h*.4)}mood();wake()};
  /* the gust: every tile flies back to its place in the row, standing, then turns to show its bird back and comes round with a new face.
     The wind comes from the bird on the right, so the right-hand tiles go first */
@@ -713,11 +723,30 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
  /* away: every tile taller than it is deep tips over backwards. Toward: every lying tile rolls up toward you, so a tile lying face down comes up showing its bird back */
  const all=away=>{if(busy||!world)return;tiles.forEach((t,i)=>{if(t.anim||t.fly)return;norm(t);const[,ey,ez]=ext(t.O);
   if(away&&ey>ez)tip(t,90,.42,fall,i*.03);else if(!away&&ey<ez)tip(t,-90,.4,out,i*.03)});mood();wake()};
- const tilt=e=>{const b=e.beta;if(typeof b!='number'||!world)return;if((screen.orientation?screen.orientation.angle:window.orientation||0)%360)return;
-  const tm=performance.now();hist.push([tm,b]);while(tm-hist[0][0]>500)hist.shift();if(tm<cool)return;
-  let lo=b,hi=b;for(const[,v]of hist){lo=Math.min(lo,v);hi=Math.max(hi,v)}
-  if(b-lo>35){cool=tm+1200;hist=[];all(0)}else if(hi-b>35){cool=tm+1200;hist=[];all(1)}};
- const listen=v=>{v=!!(v&&tiltOK);if(v==on)return;on=v;hist=[];window[v?'addEventListener':'removeEventListener']('deviceorientation',tilt)};
+ /* side to side: every tile rolls a quarter turn onto its side, toward the side of the phone that went down, and slides that way.
+    There isn't room for every tile on its side in one row, so they pack against that wall and the rest land on top.
+    Each one glides to its place while it turns (its box doesn't bump anything on the way), then the physics takes over again */
+ const done=t=>{const Q=t.roll,b=t.b;t.roll=null;t.O=Q.to;t.M=Q.to;const[ex,ey]=ext(Q.to);Toy.size(b,ex/2,ey/2);b.x=Q.x1;b.y=Q.y1;b.t=b.vx=b.vy=b.w=0;b.off=0;
+  if(!tiles.some(u=>u.roll)){world.arb.clear();busy=0;mood()}};
+ const side=dir=>{if(busy||!world)return;busy=1;drop();
+  tiles.forEach(t=>{if(t.anim){t.O=t.anim.to;t.anim=null;setM(t,t.O)}norm(t)});
+  const L=[...tiles].sort((a,b)=>dir*(b.b.x-a.b.x)),G=2;let cx=dir>0?W:0,base=floor,row=0;
+  L.forEach((t,i)=>{const b=t.b,to=snap(mul(rz(dir),t.O)),[ex,ey]=ext(to);
+   if(dir>0?cx-G-ex<0:cx+G+ex>W){cx=dir>0?W:0;base-=row+1;row=0}
+   const x1=dir>0?cx-G-ex/2:cx+G+ex/2;cx+=dir>0?-G-ex:G+ex;row=Math.max(row,ey);
+   t.roll={x:b.x,y:b.y,t:b.t,x1,y1:base-ey/2,dir,to,lift:h*.5,t0:now+i*.04,dur:.55};b.off=1;b.vx=b.vy=b.w=0});
+  if(RM.matches)tiles.forEach(done);mood();wake()};
+ let gh=[];
+ const tilt=e=>{const b=e.beta,gm=e.gamma;if(!world)return;if((screen.orientation?screen.orientation.angle:window.orientation||0)%360)return;
+  const tm=performance.now();if(typeof b=='number'){hist.push([tm,b]);while(tm-hist[0][0]>500)hist.shift()}
+  if(typeof gm=='number'){gh.push([tm,gm]);while(tm-gh[0][0]>500)gh.shift()}if(tm<cool)return;
+  const span=(H,v)=>{let lo=v,hi=v;for(const[,x]of H){lo=Math.min(lo,x);hi=Math.max(hi,x)}return[v-lo,hi-v]};
+  const[up,dn]=typeof b=='number'?span(hist,b):[0,0],[rt,lt]=typeof gm=='number'?span(gh,gm):[0,0];
+  /* gamma jumps from 90 to -90 when the phone tips past straight up, so a huge jump is not a flip */
+  if(Math.max(rt,lt)>120){gh=[];return}
+  const big=Math.max(up,dn,rt,lt);if(big<=35)return;cool=tm+1200;hist=[];gh=[];
+  if(big==up)all(0);else if(big==dn)all(1);else side(big==rt?1:-1)};
+ const listen=v=>{v=!!(v&&tiltOK);if(v==on)return;on=v;hist=[];gh=[];window[v?'addEventListener':'removeEventListener']('deviceorientation',tilt)};
  /* iPhones send no tilt until the person says yes, and the page may only ask after a tap, so ask the first time someone plays.
     Other phones (and newer Chrome, which has the same question) just answer yes without showing anything */
  const ask=e=>{if(!ASK||asked||!e.target.closest||!e.target.closest('.tw,#bird'))return;asked=1;
@@ -727,7 +756,7 @@ setInterval(()=>{if(!pc.ws)return;if(pc.ws.readyState==1){pc.ws.send('ping');if(
   if(!world||box.clientWidth!=W||box.clientHeight!=floor||rk.querySelector('.fr').offsetWidth!=w)lay();listen(1);wake()};
  new MutationObserver(vis).observe(top,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',vis);
  if(window.ResizeObserver)new ResizeObserver(vis).observe(box);else addEventListener('resize',vis);
- rk.toy={tiles,get world(){return world},get floor(){return floor},get running(){return run},slot,tilt,wake,collide:Toy.collide};vis()}
+ rk.toy={tiles,get world(){return world},get floor(){return floor},get W(){return W},get running(){return run},slot,tilt,wake,collide:Toy.collide};vis()}
 const boot=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=clean(o);if(!NET)S.party=null;joinLink();if(S.party){pconnect();if(!location.hash)history.replaceState(null,'','#play')}show();announce(true);if(S.wake&&'wakeLock' in navigator)wakeSet()};
 boot();
 // Install to home screen and work offline. Only on a real web address: opening the file directly skips this.
