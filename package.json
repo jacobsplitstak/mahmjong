@@ -5,6 +5,7 @@
   "description": "Phone-first helper for learning and playing American Mahjong with a real tile set.",
   "scripts": {
     "build": "node tools/build.js",
+    "packet": "node tools/packet.js",
     "serve": "node tools/serve.js",
     "publish:site": "node tools/publish.js",
     "test:logic": "node tests/starter-hands.test.js && node tests/my-card.test.js && node tests/party-room.test.js && node tests/party-fuzz.test.js && node tests/toy.test.js",

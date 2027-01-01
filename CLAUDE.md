@@ -41,7 +41,7 @@ The untouched original is git tag `v1.0.0`. The byte-for-byte `verify` check was
 | `docs/ROADMAP.md` | Ways to make it official, with questions to ask the owner first |
 | `docs/screenshots/` | How each screen should look (390 px wide phone) |
 | `assets/` | App icons. `icon-maskable.svg` has extra room for Android's round crop. PNGs were rendered from the SVGs with headless Edge |
-| `extras/` | The matching printable packet |
+| `extras/` | The matching printable packet (5 pages). `npm run packet` rebuilds it with `tools/packet.js` from the app's own tiles and starter hands, so rerun it when a rule, a tile or a starter hand changes |
 
 Never edit `dist/index.html` by hand. Edit `src/` and run `npm run build`.
 
