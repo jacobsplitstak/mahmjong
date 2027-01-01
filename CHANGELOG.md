@@ -9,6 +9,14 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.2 (2026-12-31)
+- Points for your own win: when your tiles fit more than one hand, “See who pays” now fills in the hand worth the most. Before, it could fill in Big Family at 25 for a hand worth 30 to 40.
+- Score tab answers really start empty now: no points are chosen on a brand new phone or after a reset, and “How did they win?” no longer stays lit from a win that was looked at and never added.
+- Party wins that were not saved: the waiting box is now built from how the game really ended at the table. A win that still needs its points gets a “Fill it in” button, and a win typed in by hand is never counted as a different waiting win.
+- Fewer ways to count a game twice: the app asks again if you change a choice after its “Is this another game?” question, it asks whenever a result is the same as the last one, and it tells you to use “Undo last game” to fix a game. A score added late is filed under the right game.
+- A wrong “Mahjong”: “The thrown tile was named wrong” is now the first choice, with a line saying it is not a dead hand.
+- Hand finder: a Joker marked face up by mistake and taken off no longer marks a later Joker.
+
 ## 1.13.1 (2026-12-31)
 - An eighth round of testing by 13 testers, and fixes for what they found. Nothing broke a game. Most of it was in the Score tab.
 - Score tab: "How did they win?" and the points now start with no answer, the same as the Jokers question. After each saved game all three are empty again, so "Picked it" can never carry over to the next win.

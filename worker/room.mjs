@@ -93,7 +93,7 @@ export function act(r, key, m, online = []) {
     if (!s || p >= n || online.includes(s.key) || me >= 0) return 0;
     // someone else sits down in the winner's (or the thrower's) seat while the Mahjong screen is up: the win stays with the player who made it.
     // pn, fn: their names, so no phone shows the newcomer as the winner or the one who pays
-    if (r.step == 'won' && r.win && s.key != key && name && name != s.name) { if (r.win.p == p && r.win.pn === undefined) r.win = { ...r.win, pn: s.name }; if (r.win.from == p && r.win.fn === undefined) r.win = { ...r.win, fn: s.name } }
+    if (r.step == 'won' && r.win && s.key != key && name && name.trim().toLowerCase() != String(s.name || '').trim().toLowerCase()) { if (r.win.p == p && r.win.pn === undefined) r.win = { ...r.win, pn: s.name }; if (r.win.from == p && r.win.fn === undefined) r.win = { ...r.win, fn: s.name } }
     r.seats[p] = { key, name: name || s.name };
     return 1;
   }
