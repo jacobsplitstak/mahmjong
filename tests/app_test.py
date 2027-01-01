@@ -231,6 +231,12 @@ with sync_playwright() as p:
     setst({'node':'m2','np':4},'#play');ok('even one you’ve had all along' in g.inner_text('#play'),'any tile can swap')
     setst({'node':'m2b','np':4},'#play');ok('as many Jokers' in g.inner_text('#play'),'more than one swap')
     for n in ['m3','e1']: setst({'node':n,'np':4},'#play');ok('Say its name right' in g.inner_text('#play'),'name the discard right on '+n)
+    # owner's walkthrough notes (1.13.5): the three things that can happen after a wrong tile name are spelled out the same way wherever a tile is thrown
+    for n in ['m3','e1']:
+        for k in (4,3,2): setst({'node':n,'np':k},'#play');x=g.inner_text('#play');ok('Someone spots it' in x and 'Nobody pays' in x and 'pay them 4 times' in x and 'their hand is dead. You pay nothing' in x and wide()<=0,'the three wrong-name cases on '+n+' with '+str(k)+' players')
+    setst({'node':'dy','np':4,'hist':['t','d1','d2']},'#play');x=g.inner_text('#play');ok('before you touch it' in x and 'your hand is dead' in x,'the calling step says why to check the tile first')
+    setst({'les':2},'#learn');x=g.inner_text('#learn');ok('Dragons are not wild' in x and 'matching dragon' in x,'the dragon lesson says what a suit’s dragon is for')
+    setst({'les':9},'#learn');x=g.inner_text('#learn');ok('Lesson 10 of 10' in x and 'When a hand is dead' in x and 'still pays the winner' in x and 'does not make your hand dead' in x and 'Take the quiz' in x and wide()<=0,'a lesson teaches what makes a hand dead '+x[:50])
     setst({'node':'w2','np':4},'#play');ok('Everyone pays double' in g.inner_text('#play'),'who pays shown at game over')
     setst({'how':'m','val':50},'#score');ok('pays South 4 times' in g.inner_text('#howNote') and 'Paying is how you keep score' in g.inner_text('#score'),'wrong name explained')
     setst({'how':'d','val':50},'#score');ok(g.inner_text('#howNote').strip()=='','note only for a wrong name')
@@ -775,7 +781,7 @@ with sync_playwright() as p:
     setst(dict(pwd,pw=[{'k':'ABCD:7','c':'','w':'','t':'','n':3}]),'#score');ok('in game 7, and that game was not added' in g.inner_text('#park'),'one game: the reminder says so')
     # round 11: the reminder's advice fits the moment. While a Mahjong or "tiles ran out" screen is up, whatever is added counts as this game
     pk=g.inner_text('#park');ok('by hand at the top' in pk and 'Already added? Tap OK.' in pk and 'Add this game first' not in pk,'mid game the reminder says to add it by hand, and to tap OK once it is added '+pk[:80])
-    for nd in ('w2','o1'):
+    for nd in ('w2','o1','wx'):
         setst(dict(pwd,node=nd,hist=['t']),'#score');pk=g.inner_text('#park');ok('Add this game first' in pk and 'after the next game starts' in pk and 'by hand at the top' not in pk,'on the '+nd+' screen the reminder says to add this game first and the older one after the next game starts '+pk[:120])
     setst(dict(pwd,pw=[{'k':'ABCD:7','c':'','w':'','t':'','n':4}]),'#score');pk=g.inner_text('#park');ok('Write it down on paper' in pk and 'by hand at the top' not in pk,'a reminder for a game with another number of players says paper')
     # two games in a row where the tiles ran out are two games
@@ -800,6 +806,12 @@ with sync_playwright() as p:
         if st()['node'] in ('t','e1','e2'): break
         tick();g.locator('#play .opts button:not([data-n^="#"])').first.click()
     tick();s=st();ok(s['won']==-1 and s['val']==0 and 'was not added to the score' in T(),'a full win picked during set-up and never added is said once when play begins '+T()[:70])
+    # round 12: tiles ran out, and a WIN was saved while the Play tab was on this game (an older game added late, or a wrong Mahjong): the message is true either way
+    setst({'node':'o1','np':4,'hist':['t'],'log':[{'d':[75,-25,-25,-25],'g':0}]},'#play');g.locator('#play .opts button[data-n="#score"]').first.click();tick();nt=g.inner_text('#note');ok('A win was added to the scoreboard while it was being played' in nt and 'It is already on the scoreboard' not in nt,'after the tiles run out the Score tab does not call a saved win “nobody won” '+nt[:90])
+    setst({'node':'o1','np':4,'hist':['t'],'log':[{'d':[0,0,0,0],'g':0}]},'#play');g.locator('#play .opts button[data-n="#score"]').first.click();tick();nt=g.inner_text('#note');ok('It is already on the scoreboard' in nt,'and a saved “nobody won” is still called saved '+nt[:90])
+    # round 12: the dead-hand screens are in the middle of a game, not "setting up the table" (one shared list of set-up steps)
+    setst({'node':'x2','np':4,'hist':['n1','t','x1'],'log':[{'d':[75,-25,-25,-25],'g':0}],'val':50,'how':'p','jok':'n','won':1},'#score');tick();click('#addWin');tick();s=st();ok(len(s['log'])==2 and 'setting up' not in g.inner_text('#note'),'a win added from the “You’re out” screen is saved without a false question '+g.inner_text('#note')[:90])
+    setst({'node':'x2','np':4,'hist':['n1','t','x1'],'val':50,'how':'p','jok':'n','won':1},'#play');tap('OK');tick();s=st();ok(s['val']==50 and s['won']==1 and 'was not added to the score' not in T(),'“OK” on the “You’re out” screen keeps a win that was chosen '+str([s['node'],s['val'],s['won']]))
     setst({'np':3,'sn':3,'log':[{'d':[60,-30,-30,0]}],'val':40,'how':'d','jok':'y','won':0,'threw':2},'#score');tick();click('#clear');tick();click('#clear');tick();s=st();ok(s['log']==[] and s['val']==0 and s['how']=='u' and s['won']==-1,'clearing the scoreboard also empties the answers chosen for the old one '+str([len(s['log']),s['val'],s['how'],s['won']]))
     print('checks',len(R),'failed',R.count(False));b.close()
 sys.exit(1 if R.count(False) else 0)

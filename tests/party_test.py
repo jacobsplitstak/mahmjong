@@ -135,12 +135,24 @@ try:
     P[3].evaluate("location.hash='#score'");wait(P[3],lambda:st(P[3]).get('pf'),'Bea’s Score tab has the win');P[3].wait_for_timeout(600)
     P[3].click('[data-k=val][data-v="25"]');P[3].wait_for_timeout(200);P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(500);P[3].click('#addWin');P[3].wait_for_timeout(500)
     ok(len(st(P[3])['log'])==1 and 'named wrong' not in P[3].inner_text('#note'),'Bea adds the plain win '+P[3].inner_text('#note')[:80])
+    # round 12: putting a wrong save right. Points picked after the save are kept by "Undo last game" (they used to go back to the saved ones without a word)
+    P[3].click('[data-k=val][data-v="30"]');P[3].wait_for_timeout(500);P[3].click('#addWin');P[3].wait_for_timeout(500);ok('already on the scoreboard' in P[3].inner_text('#note') and len(st(P[3])['log'])==1,'a saved party game is not added again: it says to undo first')
+    P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);ok(len(s3['log'])==0 and s3['val']==30 and s3['won']==0,'Undo keeps the points picked since the save '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')}))
+    if s3['jok']=='u': P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
+    P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);s3=st(P[3]);ok(len(s3['log'])==1 and '30' in s3['log'][0].get('c','') and sum(s3['log'][0]['d'])==0,'and the game is added again with the new points '+str(s3['log']))
     # round 3: “It doesn’t win after all” can also mean the thrown tile was named wrong. One step back makes it a plain win again
     tap(P[1],'[data-pa=nowin]');tap(P[1],'[data-pa=nowin][data-v=m]');ok(h2(P[1])=='Who said the wrong tile name?','the table is asked who named it wrong');tap(P[1],'[data-pa=nowin][data-f="3"]')
     wait(E,lambda:h2(E)=='The tile was named wrong' and 'Bea said the wrong tile name' in E.inner_text('#play') and 'Bea pays you 4 times' in E.inner_text('#play'),'a win can be turned into “tile named wrong” for everyone')
     wait(P[3],lambda:'saved as an ordinary win' in P[3].inner_text('#note'),'a phone that saved the plain win is told the table now says the tile was named wrong');
     P[1].wait_for_timeout(400);P[1].evaluate("document.querySelector('#play .fix').open=true");tap(P[1],'[data-pa=back]');wait(E,lambda:h2(E)=='Mahjong! You won','and one step back makes it a plain win again')
-    wait(P[3],lambda:'named wrong' not in P[3].inner_text('#note'),'and the warning goes when it is a plain win again');P[3].evaluate("location.hash='#play'");P[3].wait_for_timeout(300)
+    wait(P[3],lambda:'named wrong' not in P[3].inner_text('#note'),'and the warning goes when it is a plain win again');
+    # round 12: the other direction. Saved as "named wrong" while the table said so, then the table goes back to a plain win: the phone is told
+    P[1].wait_for_timeout(400);tap(P[1],'[data-pa=nowin]');tap(P[1],'[data-pa=nowin][data-v=m]');tap(P[1],'[data-pa=nowin][data-f="3"]');wait(P[3],lambda:'saved as an ordinary win' in P[3].inner_text('#note'),'named wrong again on the table')
+    P[3].wait_for_timeout(500);P[3].click('#undo');P[3].wait_for_timeout(700);s3=st(P[3]);ok(s3['how']=='m' and len(s3['log'])==0,'after Undo the Score tab is set for the wrong name '+json.dumps({k:s3.get(k) for k in('how','val','won','threw')}))
+    if s3['val']==0: P[3].click('[data-k=val][data-v="30"]');P[3].wait_for_timeout(300)
+    P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(600);ok(len(st(P[3])['log'])==1 and 'named wrong' not in P[3].inner_text('#note') and 'ordinary win' not in P[3].inner_text('#note'),'saved as named wrong while the table says so: no warning '+P[3].inner_text('#note')[:90])
+    P[1].wait_for_timeout(400);P[1].evaluate("document.querySelector('#play .fix').open=true");tap(P[1],'[data-pa=back]');wait(E,lambda:h2(E)=='Mahjong! You won','a plain win again')
+    wait(P[3],lambda:'but the table shows an ordinary win' in P[3].inner_text('#note'),'a phone that saved “named wrong” is told when the table goes back to an ordinary win');P[3].evaluate("location.hash='#play'");P[3].wait_for_timeout(300)
     P[2].wait_for_timeout(400)
     # an undo for everyone, then win again
     P[2].click('.fix summary');tap(P[2],'[data-pa=back]');wait(E,lambda:h2(E)=='Pick a tile','back undoes the win')
