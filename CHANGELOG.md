@@ -9,6 +9,12 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.14 (2027-01-01)
+
+- Play together: after “Undo last game” twice, when the game on top of the “Removed” box was typed in by hand, the game you add next is that game again. Before, it took another game’s place and the old one could be counted twice. The same goes when the second Undo takes off a game the table cancelled: the game you type next is the one you took off first.
+- One shared phone: when a player whose hand died during the set-up hands the phone on, the next player still gets “Nobody has thrown a tile yet”, so East is not told to pick a tile.
+- Wording: a reminder that names two games says to tap that game’s button, and the “Is this another game?” question no longer gives the last game a number, which could clash with the game number in a reminder.
+
 ## 1.13.13 (2027-01-01)
 - Play together: a "Mahjong" that was taken back and said again is treated as a win, not as a cancelled game. A saved "Nobody won" that the table then ended with a win can be mended and goes back in its own place.
 - Play together: while you are mending a game you took off, the reminders for other games wait, so a game can't be saved in another game's place. They come back afterwards, in game order. A reminder that names two games has an OK button for each game.
