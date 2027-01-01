@@ -196,7 +196,7 @@ with sync_playwright() as p:
     ok('Games so far (1)' in g.inner_text('#hist'),'game history');click('#hist summary');ok('+100' in g.inner_text('#hist'),'history detail')
     setst({'np':2,'val':25,'how':'m'},'#score');click('[data-k=won][data-v="1"]');tick();click('#addWin');ok([x['d'] for x in st()['log']]==[[-100,100,0,0]],'misname 2 players')
     # a leftover winner from a bigger table never gets the points
-    setst({'np':2,'sn':4,'log':[{'d':[25,-25,0,0]}],'won':3},'#score');tick();click('#clear');tick();click('#clear');tick();click('#addWin');ok(st()['log']==[] and 'Choose who won' in g.inner_text('#note'),'no invisible winner')
+    setst({'np':2,'sn':4,'log':[{'d':[25,-25,0,0]}],'won':3},'#score');tick();click('#clear');tick();click('#clear');tick();click('#addWin');ok(st()['log']==[] and st()['won']==-1 and 'Choose what the hand is worth' in g.inner_text('#note'),'no invisible winner')
     # summary of the choices above the save button
     setst({'val':40,'how':'p','jok':'n'},'#score');ok('40 points, picked it, no Jokers' in g.inner_text('#uses'),'uses line')
     # restoring 100 hands with no ids keeps all 100
@@ -769,10 +769,15 @@ with sync_playwright() as p:
     setst({'node':'w2','np':4,'hist':['t','d1']},'#play');tap('It doesn’t win after all');o=g.inner_text('#play .opts');ok(o.strip().startswith('The thrown tile was named wrong') if 'named wrong' in o else True,'“named wrong” is the first choice when it is offered '+o[:60])
     # a party win that was not added is a reminder in words only (rounds 7 to 9 tried boxes that could add it, and each found new ways to pay wrongly)
     pwd={'np':3,'sn':3,'names':['Ann','Ben','Cy',''],'val':0,'how':'u','jok':'u','pw':[{'k':'ABCD:1','c':'','w':'Cy','t':'Ann','n':3},{'k':'ABCD:2','c':'','w':'Ann','t':'','n':3}]}
-    setst(pwd,'#score');pk=g.inner_text('#park');ok('The wins from games 1 and 2 were not added' in pk and 'Cy' not in pk and g.locator('[data-s=pwok]').count()==1 and g.locator('[data-s=pwadd],[data-s=pwfill],[data-s=pwdrop]').count()==0,'two games not added: one reminder that names the games, with one OK button and nothing that saves '+pk[:90])
+    setst(pwd,'#score');pk=g.inner_text('#park');ok('in games 1 and 2, and those games were not added' in pk and 'Cy' not in pk and g.locator('[data-s=pwok]').count()==1 and g.locator('[data-s=pwadd],[data-s=pwfill],[data-s=pwdrop]').count()==0,'two games not added: one reminder that names the games, with one OK button and nothing that saves '+pk[:90])
     ck('[data-k=val][data-v="25"]');ck('[data-k=how][data-v="p"]');ck('[data-k=jok][data-v="y"]');ck('[data-k=won][data-v="0"]');ck('#addWin');s=st();ok(len(s['log'])==1 and 'k' not in s['log'][0] and len(s['pw'])==2,'a win typed in by hand is its own game, and the reminder stays until OK '+str(s['log']))
     g.wait_for_timeout(700);ck('[data-s=pwok]');s=st();ok(len(s['log'])==1 and s['pw']==[] and g.locator('[data-s=pwok]').count()==0,'OK takes the reminder away and saves nothing')
-    setst(dict(pwd,pw=[{'k':'ABCD:7','c':'','w':'','t':'','n':3}]),'#score');ok('The win from game 7 was not added' in g.inner_text('#park'),'one game: the reminder says so')
+    setst(dict(pwd,pw=[{'k':'ABCD:7','c':'','w':'','t':'','n':3}]),'#score');ok('in game 7, and that game was not added' in g.inner_text('#park'),'one game: the reminder says so')
+    # round 11: the reminder's advice fits the moment. While a Mahjong or "tiles ran out" screen is up, whatever is added counts as this game
+    pk=g.inner_text('#park');ok('by hand at the top' in pk and 'Already added? Tap OK.' in pk and 'Add this game first' not in pk,'mid game the reminder says to add it by hand, and to tap OK once it is added '+pk[:80])
+    for nd in ('w2','o1'):
+        setst(dict(pwd,node=nd,hist=['t']),'#score');pk=g.inner_text('#park');ok('Add this game first' in pk and 'after the next game starts' in pk and 'by hand at the top' not in pk,'on the '+nd+' screen the reminder says to add this game first and the older one after the next game starts '+pk[:120])
+    setst(dict(pwd,pw=[{'k':'ABCD:7','c':'','w':'','t':'','n':4}]),'#score');pk=g.inner_text('#park');ok('Write it down on paper' in pk and 'by hand at the top' not in pk,'a reminder for a game with another number of players says paper')
     # two games in a row where the tiles ran out are two games
     setst({'node':'o1','np':4,'hist':['t']},'#score');ck('[data-s=draw]');s=st();ok(len(s['log'])==1,'tiles ran out: saved');s['node']='o1';s['hist']=['n1','t'];setst(json.dumps(s),'#score');ck('[data-s=draw]');ok(len(st()['log'])==2,'the next game also runs out of tiles: saved by one tap, with no question '+T('#note'));g.wait_for_timeout(700);ck('[data-s=draw]');ok(len(st()['log'])==2 and ('Already saved' in T('#note') or 'another game' in T('#note')),'the same game again is not saved by one more tap '+T('#note'))
     # alone, a win on a tile you picked yourself is never a wrong tile name
@@ -782,5 +787,19 @@ with sync_playwright() as p:
     setst({'node':'o1','np':4,'hist':['t'],'val':50,'how':'p','jok':'y'},'#play');g.locator('#play .opts button').first.click();tick();s=st();ok(s['node']!='n1' or (s['val']==0 and s['how']=='u'),'a new game after the tiles ran out starts with nothing chosen '+str([s['node'],s['val'],s['how']]))
     setst({'node':'w2','np':4,'hist':['t'],'val':50,'how':'p','jok':'y','won':1},'#play');tap('Play again');ok('was not added to the score' in T(),'a chosen win that was never added: the next game says so once '+T()[:70]);tap('Next');tick();ok('was not added to the score' not in T(),'and the note goes at the next step')
     setst({'node':'w2','np':4,'hist':['t'],'val':0,'how':'u','jok':'u'},'#play');tap('Play again');ok('was not added to the score' not in T(),'no note when nothing was chosen')
+    setst({'node':'wn','np':4,'hist':['t','w2','wx'],'val':30,'how':'m','jok':'u','won':1,'threw':2},'#play');g.locator('#play .opts button').filter(has_text='Play again').first.click();tick();ok('was not added to the score' in T(),'the note also comes after a wrong tile name that was chosen and never added '+T()[:60])
+    setst({'node':'w2','np':4,'hist':['t'],'val':50,'how':'p','jok':'y','won':1},'#play');tap('Play again');go('#score');ck('[data-k=val][data-v="50"]');ck('[data-k=how][data-v="p"]');ck('[data-k=jok][data-v="y"]');ck('[data-k=won][data-v="1"]');ck('#addWin');n0=len(st()['log']);ck('#addWin');go('#play');ok(len(st()['log'])>=1 and 'was not added to the score' not in T(),'once a game is added the note on the Play tab goes '+str(n0))
+    # round 11: answers picked while the table is being set up belong to the game before. They are emptied when play begins, and a full win is said once
+    setst({'node':'n1','np':4,'hist':[],'val':50,'how':'p','jok':'n','won':-1},'#play')
+    for k in range(40):
+        if st()['node'] in ('t','e1','e2'): break
+        tick();g.locator('#play .opts button:not([data-n^="#"])').first.click()
+    tick();s=st();ok(s['node'] in ('t','e1','e2') and s['val']==0 and s['how']=='u' and s['jok']=='u' and 'was not added to the score' not in T(),'answers picked during set-up are emptied when play begins '+str([s['node'],s['val'],s['how'],s['jok']]))
+    setst({'node':'n1','np':4,'hist':[],'val':50,'how':'p','jok':'n','won':2},'#play')
+    for k in range(40):
+        if st()['node'] in ('t','e1','e2'): break
+        tick();g.locator('#play .opts button:not([data-n^="#"])').first.click()
+    tick();s=st();ok(s['won']==-1 and s['val']==0 and 'was not added to the score' in T(),'a full win picked during set-up and never added is said once when play begins '+T()[:70])
+    setst({'np':3,'sn':3,'log':[{'d':[60,-30,-30],'c':'pd30y01','g':0}],'val':40,'how':'d','jok':'y','won':0,'threw':2},'#score');tick();click('#clear');tick();click('#clear');tick();s=st();ok(s['log']==[] and s['val']==0 and s['how']=='u' and s['won']==-1,'clearing the scoreboard also empties the answers chosen for the old one '+str([len(s['log']),s['val'],s['how'],s['won']]))
     print('checks',len(R),'failed',R.count(False));b.close()
 sys.exit(1 if R.count(False) else 0)

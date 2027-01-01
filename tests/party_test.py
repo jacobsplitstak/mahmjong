@@ -131,10 +131,16 @@ try:
     ok(E.locator('#play .opts .go').inner_text().startswith('Bea'),'last discarder suggested first');tap(E,'[data-pa=win][data-v="3"]')
     for g in P: wait(g,lambda:h2(g).startswith('Mahjong!'),'everyone sees the win')
     ok(h2(E)=='Mahjong! You won' and h2(P[1])=='Mahjong! Mom won','win heading');ok('Bea threw the winning tile' in P[2].inner_text('#play'),'who threw')
+    # round 11: a phone that already added the win hears it when the table changes the win to "named wrong" (the payments differ)
+    P[3].evaluate("location.hash='#score'");wait(P[3],lambda:st(P[3]).get('pf'),'Bea’s Score tab has the win');P[3].wait_for_timeout(600)
+    P[3].click('[data-k=val][data-v="25"]');P[3].wait_for_timeout(200);P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(500);P[3].click('#addWin');P[3].wait_for_timeout(500)
+    ok(len(st(P[3])['log'])==1 and 'named wrong' not in P[3].inner_text('#note'),'Bea adds the plain win '+P[3].inner_text('#note')[:80])
     # round 3: “It doesn’t win after all” can also mean the thrown tile was named wrong. One step back makes it a plain win again
     tap(P[1],'[data-pa=nowin]');tap(P[1],'[data-pa=nowin][data-v=m]');ok(h2(P[1])=='Who said the wrong tile name?','the table is asked who named it wrong');tap(P[1],'[data-pa=nowin][data-f="3"]')
     wait(E,lambda:h2(E)=='The tile was named wrong' and 'Bea said the wrong tile name' in E.inner_text('#play') and 'Bea pays you 4 times' in E.inner_text('#play'),'a win can be turned into “tile named wrong” for everyone')
+    wait(P[3],lambda:'saved as an ordinary win' in P[3].inner_text('#note'),'a phone that saved the plain win is told the table now says the tile was named wrong');
     P[1].wait_for_timeout(400);P[1].evaluate("document.querySelector('#play .fix').open=true");tap(P[1],'[data-pa=back]');wait(E,lambda:h2(E)=='Mahjong! You won','and one step back makes it a plain win again')
+    wait(P[3],lambda:'named wrong' not in P[3].inner_text('#note'),'and the warning goes when it is a plain win again');P[3].evaluate("location.hash='#play'");P[3].wait_for_timeout(300)
     P[2].wait_for_timeout(400)
     # an undo for everyone, then win again
     P[2].click('.fix summary');tap(P[2],'[data-pa=back]');wait(E,lambda:h2(E)=='Pick a tile','back undoes the win')
@@ -285,9 +291,20 @@ try:
     tap(C3,'[data-pa=win]');wait(B3,lambda:'Mahjong' in h2(B3),'Cy wins');A3.locator('#hands [data-win]').first.click();wait(A3,lambda:'already said “Mahjong”' in A3.inner_text('#play') and 'Mahjong' in h2(A3),'a win button left open after the game was won says so');A3.wait_for_timeout(400);A3.evaluate("()=>location.hash='#score'");wait(A3,lambda:st(A3).get('won')==2 and st(A3).get('pf'),'Ann’s Score tab is filled in with the win')
     # the next game starts while Ann's Score tab is open: nothing was "taken back"
     C3.wait_for_timeout(450);tap(B3,'[data-pa=next]');tap(B3,'[data-pa=next]');wait(B3,lambda:h2(B3)=='East moves','the next game starts')
-    wait(A3,lambda:st(A3).get('pf')=='','the win is forgotten quietly');s3=st(A3);ok('taken back' not in A3.inner_text('#score') and s3['won']==-1 and s3['val']==0 and s3.get('pw') and s3['pw'][0]['k'].endswith(':1') and 'The win from game 1 was not added' in A3.inner_text('#park') and 'Cy' not in A3.inner_text('#park') and A3.locator('#park [data-s=pwadd], #park [data-s=pwfill]').count()==0,'a new game does not say “That Mahjong was taken back”. A reminder names the game only, with nothing in it that can save, and nothing is chosen for the new game '+str(s3.get('pw')))
-    A3.reload();A3.wait_for_timeout(1500);ok('taken back' not in A3.inner_text('#score') and 'The win from game 1 was not added' in A3.inner_text('#park'),'also after a reload')
-    A3.locator('[data-s=pwok]').click();A3.wait_for_timeout(300);s3=st(A3);ok(len(s3['log'])==0 and not s3.get('pw') and A3.locator('[data-s=pwok]').count()==0,'“OK, stop reminding me” only takes the reminder away: nothing is saved '+str(s3['log']))
+    wait(A3,lambda:st(A3).get('pf')=='','the win is forgotten quietly');s3=st(A3);ok('taken back' not in A3.inner_text('#score') and s3['won']==-1 and s3['val']==0 and s3.get('pw') and s3['pw'][0]['k'].endswith(':1') and 'in game 1, and that game was not added' in A3.inner_text('#park') and 'Cy' not in A3.inner_text('#park') and A3.locator('#park [data-s=pwadd], #park [data-s=pwfill]').count()==0,'a new game does not say “That Mahjong was taken back”. A reminder names the game only, with nothing in it that can save, and nothing is chosen for the new game '+str(s3.get('pw')))
+    A3.reload();A3.wait_for_timeout(1500);ok('taken back' not in A3.inner_text('#score') and 'in game 1, and that game was not added' in A3.inner_text('#park'),'also after a reload')
+    # round 11: adding the older game by hand during the next game works with two taps and points at the reminder's OK. The very same game again is asked about as the same game
+    pk=A3.inner_text('#park');ok('by hand at the top' in pk and 'Already added? Tap OK.' in pk,'mid game the reminder says to add it by hand '+pk[:80])
+    def pick3():
+        for sel in ('[data-k=val][data-v="25"]','[data-k=how][data-v="p"]','[data-k=jok][data-v="y"]','[data-k=won][data-v="2"]'): A3.click(sel);A3.wait_for_timeout(200)
+        A3.wait_for_timeout(400);A3.click('#addWin');A3.wait_for_timeout(500)
+    pick3();ok(len(st(A3)['log'])==0 and 'older game you forgot to add' in A3.inner_text('#note'),'a win typed in by hand in a party asks first '+A3.inner_text('#note')[:80])
+    A3.click('#addWin');A3.wait_for_timeout(600);ok(len(st(A3)['log'])==1 and 'tap OK there' in A3.inner_text('#note') and len(st(A3)['pw'])==1,'the second tap saves it and says to tap OK on the reminder '+A3.inner_text('#note')[:120])
+    pick3();ok(len(st(A3)['log'])==1 and 'This is the same as the last game on the scoreboard' in A3.inner_text('#note'),'typing the same game in again is asked about as the same game '+A3.inner_text('#note')[:80])
+    A3.locator('[data-s=pwok]').click();A3.wait_for_timeout(300);s3=st(A3);ok(len(s3['log'])==1 and not s3.get('pw') and A3.locator('[data-s=pwok]').count()==0,'“OK, stop reminding me” only takes the reminder away: nothing is saved '+str(s3['log']))
+    # round 11: a phone that had a Mahjong on its Score tab and was closed until the next game hears about it wherever it reopens (here: on the Play tab)
+    A3.evaluate("()=>{const s=JSON.parse(localStorage.getItem('mahj-buddy-2')),c=s.pfg.split(':');s.pfg=c[0]+':1';s.pf=c[0]+':1:2';s.won=2;s.val=25;s.how='p';s.jok='y';s.log=[];localStorage.setItem('mahj-buddy-2',JSON.stringify(s));location.hash='#play';location.reload()}")
+    A3.wait_for_timeout(2000);s3=st(A3);ok(A3.url.endswith('#play') and s3.get('pw') and s3['pw'][0]['k'].endswith(':1') and s3['won']==-1 and s3['val']==0 and s3['pf']=='','reopened on the Play tab in a later game: the reminder is kept and the old choices are emptied without opening Score '+json.dumps({k:s3.get(k) for k in('pw','won','val','pf','pfg')}))
     for q in Q: q.context.close()
     cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block');j=cx.new_page();j.goto(U+'#join=ABCD');j.wait_for_timeout(1500)
     ok(j.inner_text('#play h2').strip()=='Join a party' and j.input_value('#pcode')=='ABCD' and (j.locator('#inst').count()==0 or j.locator('#inst').is_hidden()) and 'already filled in' in j.inner_text('#play'),'an invite link opens the join screen with no popup over it')

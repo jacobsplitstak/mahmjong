@@ -9,6 +9,14 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.4 (2027-01-01)
+- The reminder about a party game that was not added now gives advice that fits the moment. While a "Mahjong" or "tiles ran out" screen is up, it says to add this game first and the older one after the next game starts. It says to use paper when the table has a different number of players, and it ends with "Already added? Tap OK."
+- Fewer ways to count a game twice. In a party, typing in the very same game as the last one asks first. After you add a game by hand, the app points you to the OK button on the reminder.
+- The Play tab note "The last game was not added to the score" now goes away as soon as the game is added. It also shows after a wrong tile name, and when an older game was added late.
+- In a party, a phone that already added a win is told when the table changes that win to "the thrown tile was named wrong," because the payments are different.
+- A phone that was closed during a party and opened again in a later game gets its reminder on any tab, and old choices no longer stay picked. Reminders from an earlier party do not follow you into a new one.
+- "Clear the scoreboard" also empties the answers at the top. A few small wording fixes.
+
 ## 1.13.3 (2027-01-01)
 - Party wins that were not added: the box that could add them for you is gone. It kept finding new ways to pay the wrong person. Now a plain reminder names the games that were not added, and you add them by hand. Nothing in the reminder can save a score.
 - Leftover answers: stepping back out of the Mahjong screen, or starting a new game any way at all, empties the points, the Jokers answer and how they won. Phones updated from any older version also start with no points chosen.
