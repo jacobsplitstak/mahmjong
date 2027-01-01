@@ -9,6 +9,13 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.8 (2027-01-01)
+- Party warnings: a warning about a game your phone saved before the table changed it now belongs to that game. It stays through a tab change, a reload, the next game and leaving the party, and it goes away when you undo that game.
+- Party, wrong tile name: the step reached from “Is it really dead?” now says plainly that it records your own “Mahjong,” so the player who named the tile wrong can’t be paid by mistake.
+- After a party ends, the Score tab names the right East, also when another player hosted or a game was undone and added again.
+- Notes are shown only while they are true: the one about a step closed by a player leaving, the one about the open Jokers question, and the one about answers replaced by “Undo last game.”
+- Small wording fixes on “East moves” and in the payment box for a wrong tile name.
+
 ## 1.13.7 (2027-01-01)
 - Party scoring: “Undo last game” now follows one plain rule. It puts the game back the way the table has it and asks you to check each answer. An older game added after an Undo is no longer counted as the game still being played.
 - Party warnings: if the table changes a win after your phone saved it, the Play tab now points to the warning on the Score tab, and the warning stays when you leave the party. After a party ends, both tabs name the same East.

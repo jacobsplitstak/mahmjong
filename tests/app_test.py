@@ -243,7 +243,7 @@ with sync_playwright() as p:
     # round 14: the route it names for the wrong-name case really leads to "The tile was named wrong" and ends the game there
     ok('It was that one case' in g.inner_text('#play .opts'),'“Is it really dead?” has a button for the wrong-name case');tap('It was that one case');ok(st()['node']=='wn' and 'Play again' in g.inner_text('#play .opts'),'and it ends the game with who pays '+st()['node'])
     # round 14: a game nobody won has no win. Answers chosen before it are emptied on arriving there, so the Score tab opened from the bottom bar can't add them
-    setst({'node':'t','np':4,'sn':4,'hist':[],'out':1,'val':45,'how':'d','jok':'n','won':1,'threw':0},'#play');tap('The tiles ran out');s=st();ok(s['node']=='o1' and s['val']==0 and s['won']==-1 and s['how']=='u' and s['jok']=='u','answers chosen before “The tiles ran out” are emptied '+json.dumps({k:s.get(k) for k in('node','val','won','how','jok')}))
+    setst({'node':'t','np':4,'sn':4,'hist':[],'out':1,'val':45,'how':'d','jok':'n','won':1,'threw':0},'#play');tap('The tiles ran out');s=st();ok(s['node']=='o1' and s['val']==0 and s['won']==-1 and s['how']=='u' and s['jok']=='u','answers chosen before “The tiles ran out” are emptied '+json.dumps({k:s.get(k) for k in('node','val','won','how','jok')}));tap('Back one step');s=st();ok(s['node']=='t' and s['val']==45 and s['won']==1 and s['how']=='d' and s['jok']=='n' and s['threw']==0,'Back from “The tiles ran out” brings the chosen answers back '+json.dumps({k:s.get(k) for k in('node','val','won','how','jok','threw')}))
     setst({'node':'wh','np':3,'out':1,'hist':['t','w2','wx']},'#play');ok('It was me' not in g.inner_text('#play .opts') and g.locator('#play .opts button').count()==1,'a player who is out is not offered a turn after a mistaken Mahjong')
     setst({'node':'wh','np':3,'out':0,'hist':['t','w2','wx']},'#play');ok('It was me' in g.inner_text('#play .opts'),'a player who is in still is')
     setst({'les':2},'#learn');ok('The starter hands never ask for one' in g.inner_text('#learn'),'the dragon lesson says the starter hands need no matching dragon')
@@ -592,6 +592,9 @@ with sync_playwright() as p:
     setst({'node':'m1','np':4},'#play');click('[data-so]');ok('Tap again to start over' in T(),'start over asks twice');g.wait_for_timeout(15600);ok('Tap again to start over' not in T() and st()['node']=='m1','“Start over” forgets the first tap after 15 seconds')
     # 15. round 3 of the sweep (1.13.0): one check for each thing it found
     WIN=X('D5x3 B8x3 C1x3 rx3 Ex2')
+    # round 15: on "East moves" the tiles in the hand finder are last game's, so the goal hand box says nothing about them
+    setst({'node':'t','np':4,'hist':[],'goal':'family','rack':WIN,'up':[]},'#play');a1=T('#play');setst({'node':'n1','np':4,'gm':1,'hist':['t','w2'],'goal':'family','rack':WIN,'up':[]},'#play');a2=T('#play')
+    ok('This uses the tiles you tapped' in a1 and 'This uses the tiles you tapped' not in a2 and 'East moves' in a2,'the goal hand box does not talk about last game’s tiles on “East moves”')
     def back(): tick();g.locator('#play .row [data-back]').first.click()
     # East's wrong Mahjong on the dealt hand: East has 14 tiles and must not pick
     setst({'node':'e1','np':4,'hist':['e']},'#play');tap('I already have a winning hand');tap('All good');tap('It doesn’t win after all');tap('The tiles stayed hidden')
@@ -619,7 +622,12 @@ with sync_playwright() as p:
     # round 13: "with Jokers" is only filled in when a Joker is among the hidden tiles. A Joker in a face-up group may have been swapped away by another player
     for rk,up,want,why in [(['D5','D5','J']+WIN[3:],[1,1,1],'u','only face up: left to answer'),(WIN[:3]+['B8','B8','J']+WIN[6:],[1,1,1],'y','hidden Joker: with Jokers'),(WIN,[1,1,1],'n','no Joker: without')]:
         setst({'node':'w1','np':4,'goal':'family','my':'p','hist':['t','m1'],'rack':rk,'up':up,'jok':'u','val':0,'how':'u'},'#play');tap('All good');g.wait_for_timeout(300);s=st();g.evaluate("location.hash='#score'");g.wait_for_timeout(450)
-        ok(s['val']==25 and s['jok']==want and (('Jokers question is left open' in T('#res'))==(want=='u')),'Jokers answer from the finder, '+why+' '+json.dumps({k:s.get(k) for k in('val','jok')})+T('#res')[:120])
+        ok(s['val']==25 and s['jok']==want and (('swapped away since' in g.inner_text('#jokBox'))==(want=='u')),'Jokers answer from the finder, '+why+' '+json.dumps({k:s.get(k) for k in('val','jok')})+T('#res')[:120])
+    # round 15: why the question is open is said once, inside the question's own box, and only while it is open (it used to sit in two notes and outlive the answer)
+    setst({'node':'w1','np':4,'goal':'family','my':'p','hist':['t','m1'],'rack':['D5','D5','J']+WIN[3:],'up':[1,1,1],'jok':'u','val':0,'how':'u'},'#play');tap('All good');g.wait_for_timeout(300);g.evaluate("location.hash='#score'");g.wait_for_timeout(450)
+    ok('swapped away since' in g.inner_text('#jokBox') and 'swapped away since' not in T('#res') and 'swapped away since' not in T('#note'),'the open Jokers question is explained in its own box only')
+    g.locator('#jok [data-v=n]').click();g.wait_for_timeout(300);ok(st()['jok']=='n' and 'swapped away since' not in g.inner_text('#score'),'and the explanation goes once the question is answered')
+    setst({'node':'wn','np':4,'how':'m','goal':'family','rack':['D5','D5','J']+WIN[3:],'up':[1,1,1]},'#hands');click('[data-pay]');g.wait_for_timeout(450);ok(st()['how']=='m' and 'swapped away since' not in g.inner_text('#score') and 'Jokers question' not in T('#note'),'a wrong tile name says nothing about a Jokers question '+T('#note')[:100])
     # "Nobody won" tapped twice saves one game
     setst({'np':4},'#score');click('[data-s=draw]');g.wait_for_timeout(500);click('[data-s=draw]');ok(len(st()['log'])==1 and 'Already saved' in T('#note'),'“Nobody won” tapped twice saves one game')
     # "Clear all" clears the goal too, so the next player at a shared phone starts clean

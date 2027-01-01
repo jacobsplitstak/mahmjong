@@ -257,7 +257,7 @@ try:
     # a reload in the middle of your turn keeps your step
     tap(Bp,'[data-pd=m2]');tap(Bp,'[data-pd=m3]');ok(h2(Bp)=='Discard one tile','Ben at discard');Bp.reload();wait(Bp,lambda:h2(Bp)=='Discard one tile','a reload in the middle of a turn does not go back to Pick a tile')
     # a side trip from the discard step comes back to the discard step
-    tap(Bp,'[data-pd=x1]');tap(Bp,'[data-pd=wn]');ok(h2(Bp)=='The tile was named wrong' and 'tell the table' in Bp.inner_text('#play .opts'),'in a party “Is it really dead?” leads to the wrong-name case '+h2(Bp));tap(Bp,'[data-pdb]');ok(h2(Bp)=='Is it really dead?','and back again '+h2(Bp));tap(Bp,'[data-pd=""]');ok(h2(Bp)=='Discard one tile','"No, I’m fine" goes back to the step you were on, not to Pick a tile '+h2(Bp))
+    tap(Bp,'[data-pd=x1]');tap(Bp,'[data-pd=wn]');ok(h2(Bp)=='The tile was named wrong' and 'tell the table' in Bp.inner_text('#play .opts') and 'You said' in Bp.inner_text('#play'),'in a party “Is it really dead?” leads to the wrong-name case '+h2(Bp));tap(Bp,'[data-pdb]');ok(h2(Bp)=='Is it really dead?','and back again '+h2(Bp));tap(Bp,'[data-pd=""]');ok(h2(Bp)=='Discard one tile','"No, I’m fine" goes back to the step you were on, not to Pick a tile '+h2(Bp))
     # a discard tapped too early, then "Go back one step for everyone": Ben has his turn back and is not told to pick again
     tap(Bp,'[data-pa=pass]');wait(A,lambda:h2(A)=='Pick a tile','Ann picks');A.click('.fix summary');tap(A,'[data-pa=back]')
     wait(Bp,lambda:h2(Bp)=='Discard one tile' and 'already picked' in Bp.inner_text('#play'),'going back lands on the discard step, not on Pick a tile')
@@ -345,7 +345,7 @@ try:
     A3.wait_for_timeout(400);A3.evaluate("()=>location.hash='#score'");wait(A3,lambda:st(A3).get('won')==2 and st(A3).get('pf'),'Ann’s Score tab is filled in with the win')
     # round 13: Cy's only Joker is in a face-up group, and another player may have swapped it away without Cy's phone hearing of it.
     # So the points come from Cy's phone but the Jokers answer does not: every scorekeeper answers it (it was filled in as "with Jokers", half the payment)
-    A3.wait_for_timeout(500);s3=st(A3);ok(s3['val']==25 and s3['jok']=='u' and 'Jokers question is left open' in A3.inner_text('#note'),'a Joker that is only face up is not sent as “with Jokers” '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')})+A3.inner_text('#note')[:160])
+    A3.wait_for_timeout(500);s3=st(A3);ok(s3['val']==25 and s3['jok']=='u' and 'swapped away since' in A3.inner_text('#jokBox'),'a Joker that is only face up is not sent as “with Jokers” '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')})+A3.inner_text('#note')[:160])
     # the next game starts while Ann's Score tab is open: nothing was "taken back"
     C3.wait_for_timeout(450);tap(B3,'[data-pa=next]');tap(B3,'[data-pa=next]');wait(B3,lambda:h2(B3)=='East moves','the next game starts')
     wait(A3,lambda:st(A3).get('pf')=='','the win is forgotten quietly');s3=st(A3);ok('taken back' not in A3.inner_text('#score') and s3['won']==-1 and s3['val']==0 and s3.get('pw') and s3['pw'][0]['k'].endswith(':1') and 'in game 1, and that game was not added' in A3.inner_text('#park') and 'Cy' not in A3.inner_text('#park') and A3.locator('#park [data-s=pwadd], #park [data-s=pwfill]').count()==0,'a new game does not say “That Mahjong was taken back”. A reminder names the game only, with nothing in it that can save, and nothing is chosen for the new game '+str(s3.get('pw')))
@@ -375,9 +375,17 @@ try:
     A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);A3.evaluate(fake,{'p':1,'how':'d','from':0,'v':25,'j':'y'});A3.wait_for_timeout(400)
     A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(700);n0=len(st(A3)['log']);A3.click('#addWin');A3.wait_for_timeout(700);n1=len(st(A3)['log'])
     A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);A3.evaluate(fake,{'p':1,'how':'m','from':0,'v':25,'j':'y','cv':1});A3.wait_for_timeout(400)
+    # round 15: the table goes on to the next game before Ann acts: the warning stays with that saved game (it used to vanish, and the wrong payment stayed)
+    A3.evaluate("()=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.game++;m.r.step='play';m.r.win=null;window.$last=JSON.stringify(m);window.$on.call(window.$sock,{data:window.$last})}");A3.wait_for_timeout(500)
+    A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(500);rg=A3.inner_text('#note');ok('what the table ended with' in rg and 'Undo last game' in rg,'a saved game the table changed is still warned about after the next game starts '+rg[:160]);A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(300)
     A3.click('.fix summary');tap(A3,'[data-pa=leave]');tap(A3,'[data-pa=leave]');wait(A3,lambda:st(A3).get('party') is None,'Ann left the party')
-    A3.wait_for_timeout(400);pl=A3.inner_text('#play');A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(500);rs=A3.inner_text('#res')
-    ok(n1==n0+1 and 'Score tab has a warning' in pl and 'Undo last game' in rs and 'party you left' in rs,'a phone that saved a win the table then changed keeps the warning when it leaves '+str((n0,n1))+' '+pl[:120].replace('\n',' | ')+' // '+rs[:160])
+    A3.wait_for_timeout(400);pl=A3.inner_text('#play');A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(500);rs=A3.inner_text('#note')
+    ok(n1==n0+1 and 'Score tab has a warning' in pl and 'Undo last game' in rs and 'what the table ended with' in rs,'a phone that saved a win the table then changed keeps the warning when it leaves '+str((n0,n1))+' '+pl[:120].replace('\n',' | ')+' // '+rs[:160])
+    # round 15: the warning belongs to that saved game. A tab change or a reload does not lose it, and Undo takes it away with the game
+    A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(300);A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(400);r1=A3.inner_text('#note');A3.reload();A3.wait_for_timeout(1200);r2=A3.inner_text('#note')
+    ok('what the table ended with' in r1 and 'what the table ended with' in r2,'the kept warning is still there after a tab change and after a reload '+r1[:60]+' // '+r2[:60])
+    A3.click('#undo');A3.wait_for_timeout(600);r3=A3.inner_text('#note');A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);p3=A3.inner_text('#play')
+    ok(len(st(A3)['log'])==n0 and 'what the table ended with' not in r3 and 'Score tab has a warning' not in p3,'and it is gone once that game is undone '+r3[:120]+' // '+p3[:80].replace('\n',' | '))
     for q in Q: q.context.close()
     cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block');j=cx.new_page();j.goto(U+'#join=ABCD');j.wait_for_timeout(1500)
     ok(j.inner_text('#play h2').strip()=='Join a party' and j.input_value('#pcode')=='ABCD' and (j.locator('#inst').count()==0 or j.locator('#inst').is_hidden()) and 'already filled in' in j.inner_text('#play'),'an invite link opens the join screen with no popup over it')
