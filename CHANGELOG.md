@@ -9,6 +9,14 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.3 (2027-01-01)
+- Party wins that were not added: the box that could add them for you is gone. It kept finding new ways to pay the wrong person. Now a plain reminder names the games that were not added, and you add them by hand. Nothing in the reminder can save a score.
+- Leftover answers: stepping back out of the Mahjong screen, or starting a new game any way at all, empties the points, the Jokers answer and how they won. Phones updated from any older version also start with no points chosen.
+- Points are never guessed: in a party, a win whose 14 tiles are not in “Find my hand” no longer sends the points of the hand you were aiming for. On a shared phone, the fill-in note says to pick the points yourself if the tiles in the finder are not the winner’s.
+- A win you chose and never added: when the next game starts, a note at the top of the Play tab says so.
+- Asking before a game is counted twice: the question now compares only what decides the payments, typing your own points resets it, and two games in a row where the tiles ran out no longer ask.
+- Wording: a Joker got by a swap can finish a hand too, “named wrong” is not offered after a win on a tile you picked, and a wrong tile name no longer talks about the hand you won with.
+
 ## 1.13.2 (2026-12-31)
 - Points for your own win: when your tiles fit more than one hand, “See who pays” now fills in the hand worth the most. Before, it could fill in Big Family at 25 for a hand worth 30 to 40.
 - Score tab answers really start empty now: no points are chosen on a brand new phone or after a reset, and “How did they win?” no longer stays lit from a win that was looked at and never added.

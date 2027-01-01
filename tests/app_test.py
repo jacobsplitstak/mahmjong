@@ -19,7 +19,7 @@ with sync_playwright() as p:
     st=lambda:json.loads(g.evaluate(f"localStorage['{K}']||'null'") or 'null')
     def setst(o,h='#play'):
         # test data is this version's data (it has g0), with the Jokers question answered unless a check says otherwise
-        if isinstance(o,dict): o=dict({'g0':0,'jok':'y','how':'d','val':25,'pw':[]},**o)
+        if isinstance(o,dict): o=dict({'g0':0,'jok':'y','how':'d','val':25,'pw':[],'ve':1},**o)
         g.goto(U+h) if '#' not in g.url else None; g.evaluate("([k,v])=>localStorage[k]=v",[K,json.dumps(o) if not isinstance(o,str) else o]); g.goto('about:blank'); g.goto(U+h)
     wide=lambda:g.evaluate("document.documentElement.scrollWidth-innerWidth")
     click=lambda s:g.eval_on_selector(s,"e=>e.click()")
@@ -549,7 +549,7 @@ with sync_playwright() as p:
     setst({'node':'m1','np':4,'goal':'family'},'#play');ok('Aiming for Big Family' in T(),'the goal hand shows');click('[data-gh]');ok('Your goal hand is hidden' in T() and 'Big Family' not in T() and st()['gh']==1,'the goal hand can be hidden')
     g.reload();g.wait_for_timeout(300);ok('Your goal hand is hidden' in T(),'and stays hidden after a reload');click('[data-gh]');ok('Aiming for Big Family' in T() and st()['gh']==0,'and shown again')
     setst({'goal':'family','tab':'all','rack':X('D5x2 B8'),'up':[1,1,0]},'#hands');ok('Finish marking your face-up group' in T('#hands') and 'don’t fit this hand' not in T('#hands'),'a half marked group is not called a hand that no longer fits')
-    setst({'node':'m2','np':4,'tab':'mine','rack':X('D5x3 B8x3 C1x3 r r E E'),'up':[]},'#hands');ok('The Joker only counts if you pick it yourself' in T('#hands'),'the list of finishing tiles says a Joker can’t be called')
+    setst({'node':'m2','np':4,'tab':'mine','rack':X('D5x3 B8x3 C1x3 r r E E'),'up':[]},'#hands');ok('A Joker only counts if you pick it yourself or get it with a Joker swap' in T('#hands'),'the list of finishing tiles says a Joker can’t be called')
     setst({'node':'w1','np':4,'tab':'mine','rack':X('D5x3')},'#hands');ok('If it isn’t your tiles as they are right now, tap “Clear all”' in T('#hands'),'checking a win asks if the list is really your tiles')
     # one tap in the finder reads out only what changed, not the whole how-to box again
     setst({'node':'dy','np':4,'rack':X('D5x3 B8x4'),'tab':'all'},'#play');tap('Show the app my face-up group');g.wait_for_timeout(450);g.locator('#hands [data-add]:not([disabled])').first.click();g.wait_for_timeout(200)
@@ -583,8 +583,8 @@ with sync_playwright() as p:
     setst({'node':'w1','np':4,'my':'d','hist':['t','m1','d1','d2','dy','m2','wq','w0']},'#play');tap('Oops, not quite');tap('No, they stayed hidden');ok('so don’t pick' in T() and 'pick as usual' not in T(),'after a called group, a wrong claim does not say to pick');tap('OK, on with my turn');ok(st()['node']=='m2','and goes on with the turn')
     setst({'node':'w1','np':4,'my':'d','hist':['t','m1','d1','w0']},'#play');tap('Oops, not quite');tap('No, they stayed hidden');ok('pick as usual' in T(),'before picking, a wrong claim on a thrown tile still says to pick as usual')
     # "That's not what happened" and Back put the win back the way it was
-    setst({'node':'w1','np':4,'goal':'family','my':'p','hist':['t','m1'],'rack':WIN,'up':[]},'#play');tap('All good');s=st();ok(s['how']=='p' and s['val']==25,'a picked win')
-    tap('It doesn’t win after all');ok(st()['val']==0,'a win that is taken back leaves the Score tab');tap('The thrown tile was named wrong');tap('That’s not what happened');ok(st()['node']=='wx','back to the question');back();s=st();ok(s['node']=='w2' and s['how']=='p' and s['val']==25,'Back to the Mahjong screen: still a picked win with its points '+str([s['node'],s['how'],s['val']]))
+    setst({'node':'w1','np':4,'goal':'family','my':'d','hist':['t','m1'],'rack':WIN,'up':[]},'#play');tap('All good');s=st();ok(s['how']=='d' and s['val']==25,'a win on a called tile')
+    tap('It doesn’t win after all');ok(st()['val']==0,'a win that is taken back leaves the Score tab');tap('The thrown tile was named wrong');tap('That’s not what happened');ok(st()['node']=='wx','back to the question');back();s=st();ok(s['node']=='w2' and s['how']=='d' and s['val']==25,'Back to the Mahjong screen: still a picked win with its points '+str([s['node'],s['how'],s['val']]))
     # "it's your turn" never comes from the game before
     setst({'node':'w1','np':4,'my':'d','hist':['t','m1','w1','w2','n1','n2','e','e2','wq','w0']},'#play');tap('Oops, not quite');tap('No, they stayed hidden');ok('If it’s your turn, pick as usual' in T(),'the last game’s turn is not taken for this game’s')
     # a later claim does not change earlier screens after Back
@@ -756,7 +756,7 @@ with sync_playwright() as p:
     setst({'node':'w1','np':4,'hist':['t'],'rack':one,'up':[0]*14,'val':0,'how':'u','jok':'u'},'#play');tap('All good');ok(st()['val']==35,'my own win fills in the hand worth the most, not the first one that fits '+str(st()['val']))
     g.goto(U+'#score');g.evaluate("localStorage.clear()");g.goto('about:blank');g.goto(U+'#score');ok(g.locator('#score [data-k=val].on').count()==0 and g.locator('#score [data-k=how].on').count()==0,'a brand new phone has no points and no “how” chosen')
     ck('[data-k=how][data-v="p"]');ck('[data-k=jok][data-v="y"]');ck('[data-k=won][data-v="0"]');ck('#addWin');ok(len(st()['log'])==0,'and Add refuses until points are chosen '+T('#note'))
-    setst(json.dumps({'g0':0,'val':25,'how':'d','jok':'y'}),'#score');ok(g.locator('#score [data-k=val].on').count()==0 and g.locator('#score [data-k=how].on').count()==0 and g.locator('#score [data-k=jok].on').count()==0,'data saved before 1.13.1 starts with the three answers empty')
+    setst(json.dumps({'g0':0,'val':25,'how':'d','jok':'y','pw':[]}),'#score');ok(g.locator('#score [data-k=val].on').count()==0 and g.locator('#score [data-k=how].on').count()==0 and g.locator('#score [data-k=jok].on').count()==0,'data saved before 1.13.3 (also by 1.13.1 and 1.13.2) starts with the three answers empty')
     setst({'node':'w2','np':4,'hist':['t'],'how':'p','val':50,'jok':'y'},'#play');tap('Play again');ok(st()['how']=='u' and st()['val']==0,'a win looked at and never added leaves no “how they won” behind '+st()['how'])
     setst({'node':'w2','np':4,'hist':['t'],'how':'p','val':50,'jok':'y'},'#play');tap('Start over');tap('Tap again to start over');ok(st()['how']=='u','nor after Start over')
     # a changed choice after the "another game?" question means the question is asked again
@@ -767,13 +767,20 @@ with sync_playwright() as p:
     setst({'rack':['J'],'up':[1],'tab':'mine','tile':'B1'},'#hands');ck('#hands [data-rm="0"]');ck('#hands [data-add="B2"]');ck('#hands [data-add="J"]');s=st();ok(not any(s['up']),'a lone face-up Joker taken off leaves no mark for a later Joker '+str(s['up']))
     # the wrong-name choice comes first after a wrong Mahjong on a thrown tile
     setst({'node':'w2','np':4,'hist':['t','d1']},'#play');tap('It doesn’t win after all');o=g.inner_text('#play .opts');ok(o.strip().startswith('The thrown tile was named wrong') if 'named wrong' in o else True,'“named wrong” is the first choice when it is offered '+o[:60])
-    # a waiting party win that still needs its points: "Fill it in" scores it under its own game, and nothing is guessed
-    pwd={'np':3,'sn':3,'names':['Ann','Ben','Cy',''],'val':0,'how':'u','jok':'u','pw':[{'k':'ABCD:1','c':'','w':'Cy','t':'','n':3},{'k':'ABCD:2','c':'','w':'Ann','t':'','n':3}]}
-    setst(pwd,'#score');ok(g.locator('[data-s=pwfill]').count()==2 and g.locator('[data-s=pwadd]').count()==0,'two waiting wins without points each get “Fill it in”')
-    ck('[data-k=val][data-v="25"]');ck('[data-k=how][data-v="p"]');ck('[data-k=jok][data-v="y"]');ck('[data-k=won][data-v="0"]');ck('#addWin');s=st();ok(len(s['log'])==1 and 'k' not in s['log'][0] and len(s['pw'])==2,'a win typed in by hand is its own game and uses up no waiting win '+str(s['log']))
-    g.wait_for_timeout(700);g.locator('[data-s=pwfill]').nth(1).click();tick();ok('You are scoring game 2' in g.inner_text('#res'),'“Fill it in” says which game is being scored '+g.inner_text('#res')[:80])
-    ck('[data-k=val][data-v="50"]');ck('[data-k=how][data-v="p"]');ck('[data-k=jok][data-v="y"]');ck('[data-k=won][data-v="0"]');ck('#addWin');s=st();ok(len(s['log'])==2 and s['log'][1].get('k')=='ABCD:2' and [w['k'] for w in s['pw']]==['ABCD:1'],'it is saved as that game and only that box goes '+str([s['log'][-1].get('k'),s['pw']]))
-    setst(dict(pwd,pw=[{'k':'ABCD:1','c':'','w':'Cy','t':'','n':4}]),'#score');ck('[data-s=pwfill]');ok('had 4 players' in T('#note'),'a win from a table of another size can’t be filled in here '+T('#note'))
-    setst(dict(pwd,pw=[{'k':'ABCD:1','c':'','w':'Dee','t':'','n':3}]),'#score');ck('[data-s=pwfill]');ok('not on this scoreboard' in T('#note'),'nor a win by someone who is not on the scoreboard '+T('#note'))
+    # a party win that was not added is a reminder in words only (rounds 7 to 9 tried boxes that could add it, and each found new ways to pay wrongly)
+    pwd={'np':3,'sn':3,'names':['Ann','Ben','Cy',''],'val':0,'how':'u','jok':'u','pw':[{'k':'ABCD:1','c':'','w':'Cy','t':'Ann','n':3},{'k':'ABCD:2','c':'','w':'Ann','t':'','n':3}]}
+    setst(pwd,'#score');pk=g.inner_text('#park');ok('The wins from games 1 and 2 were not added' in pk and 'Cy' not in pk and g.locator('[data-s=pwok]').count()==1 and g.locator('[data-s=pwadd],[data-s=pwfill],[data-s=pwdrop]').count()==0,'two games not added: one reminder that names the games, with one OK button and nothing that saves '+pk[:90])
+    ck('[data-k=val][data-v="25"]');ck('[data-k=how][data-v="p"]');ck('[data-k=jok][data-v="y"]');ck('[data-k=won][data-v="0"]');ck('#addWin');s=st();ok(len(s['log'])==1 and 'k' not in s['log'][0] and len(s['pw'])==2,'a win typed in by hand is its own game, and the reminder stays until OK '+str(s['log']))
+    g.wait_for_timeout(700);ck('[data-s=pwok]');s=st();ok(len(s['log'])==1 and s['pw']==[] and g.locator('[data-s=pwok]').count()==0,'OK takes the reminder away and saves nothing')
+    setst(dict(pwd,pw=[{'k':'ABCD:7','c':'','w':'','t':'','n':3}]),'#score');ok('The win from game 7 was not added' in g.inner_text('#park'),'one game: the reminder says so')
+    # two games in a row where the tiles ran out are two games
+    setst({'node':'o1','np':4,'hist':['t']},'#score');ck('[data-s=draw]');s=st();ok(len(s['log'])==1,'tiles ran out: saved');s['node']='o1';s['hist']=['n1','t'];setst(json.dumps(s),'#score');ck('[data-s=draw]');ok(len(st()['log'])==2,'the next game also runs out of tiles: saved by one tap, with no question '+T('#note'));g.wait_for_timeout(700);ck('[data-s=draw]');ok(len(st()['log'])==2 and ('Already saved' in T('#note') or 'another game' in T('#note')),'the same game again is not saved by one more tap '+T('#note'))
+    # alone, a win on a tile you picked yourself is never a wrong tile name
+    setst({'node':'w1','np':4,'hist':['t','d3'],'my':'p'},'#play');tap('All good');tap('It doesn’t win after all');ok('named wrong' not in T(),'alone, after a win on a picked tile, “named wrong” is not offered '+T()[:60])
+    # the Mahjong screen's choices belong to that screen: Back out of it, or a new game from anywhere, empties them
+    setst({'node':'w2','np':4,'hist':['t','w1'],'val':50,'how':'p','jok':'y','won':1},'#play');tap('Back one step');s=st();ok(s['val']==0 and s['how']=='u' and s['jok']=='u' and s['won']==-1,'Back out of the Mahjong screen leaves no points, Jokers answer or “Picked it” behind '+str([s['val'],s['how'],s['jok'],s['won']]))
+    setst({'node':'o1','np':4,'hist':['t'],'val':50,'how':'p','jok':'y'},'#play');g.locator('#play .opts button').first.click();tick();s=st();ok(s['node']!='n1' or (s['val']==0 and s['how']=='u'),'a new game after the tiles ran out starts with nothing chosen '+str([s['node'],s['val'],s['how']]))
+    setst({'node':'w2','np':4,'hist':['t'],'val':50,'how':'p','jok':'y','won':1},'#play');tap('Play again');ok('was not added to the score' in T(),'a chosen win that was never added: the next game says so once '+T()[:70]);tap('Next');tick();ok('was not added to the score' not in T(),'and the note goes at the next step')
+    setst({'node':'w2','np':4,'hist':['t'],'val':0,'how':'u','jok':'u'},'#play');tap('Play again');ok('was not added to the score' not in T(),'no note when nothing was chosen')
     print('checks',len(R),'failed',R.count(False));b.close()
 sys.exit(1 if R.count(False) else 0)

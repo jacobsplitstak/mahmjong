@@ -1,6 +1,6 @@
 {
   "name": "mahmjong",
-  "version": "1.13.2",
+  "version": "1.13.3",
   "private": true,
   "description": "Phone-first helper for learning and playing American Mahjong with a real tile set.",
   "scripts": {
@@ -8,7 +8,7 @@
     "serve": "node tools/serve.js",
     "publish:site": "node tools/publish.js",
     "test:logic": "node tests/starter-hands.test.js && node tests/my-card.test.js && node tests/party-room.test.js && node tests/party-fuzz.test.js && node tests/toy.test.js",
-    "test:app": "python tests/app_test.py && python tests/party_test.py",
+    "test:app": "python tests/app_test.py && python tests/party_test.py && python tests/score_fuzz.py 4 70",
     "test": "npm run build && npm run test:logic && npm run test:app"
   },
   "engines": { "node": ">=18" }
