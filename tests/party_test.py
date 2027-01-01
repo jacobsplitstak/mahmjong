@@ -449,7 +449,7 @@ try:
     if not add(B3): add(B3)
     s=st(B3);kd=s['log'][-1].get('k');c1=len(s['log']);B3.evaluate(TB);B3.wait_for_timeout(600);wb=st(B3)['log'][-1].get('w')
     # round 19 (game 4): the same player then says Mahjong again the same way and the table has no points: the warning stays (it is another win)
-    B3.evaluate(fake,{'p':0,'how':'p','from':-1,'v':0,'j':''});B3.wait_for_timeout(700);ok(st(B3)['log'][-1].get('w')=='b' and 'said “Mahjong” again' in B3.inner_text('#note') and len(st(B3)['log'])==c1,'a Mahjong taken back and said again the same way keeps its warning '+json.dumps(st(B3)['log'][-1].get('w'))+B3.inner_text('#note')[:110])
+    B3.evaluate(fake,{'p':0,'how':'p','from':-1,'v':0,'j':''});B3.wait_for_timeout(700);ok(st(B3)['log'][-1].get('w')=='r' and 'said “Mahjong” again' in B3.inner_text('#note') and len(st(B3)['log'])==c1,'a Mahjong taken back and said again the same way keeps its warning '+json.dumps(st(B3)['log'][-1].get('w'))+B3.inner_text('#note')[:110])
     B3.evaluate(TB);B3.wait_for_timeout(600);B3.evaluate(NX);B3.wait_for_timeout(500);B3.click('#undo');B3.wait_for_timeout(600);s=st(B3)
     ok(wb=='b' and len(s['log'])==c1-1 and not s['pf'].startswith('u|'),'a cancelled game taken off with Undo gets no marker '+json.dumps([wb,c1,len(s['log']),s['pf']]))
     B3.evaluate(fake,{'p':2,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(700);s=st(B3)
@@ -460,13 +460,36 @@ try:
     # (game 4) answers picked before a mid-game Undo may be for yet another game: the Undo empties them and says so
     pick(B3,0,40);B3.click('#undo');B3.wait_for_timeout(500);e1=st(B3);n1=B3.inner_text('#note');ok(e1['won']==-1 and e1['val']==0 and e1['pf'].startswith('u|'+ke) and 'were emptied' in n1,'a mid-game Undo of an older game empties what was picked before it '+json.dumps([e1['won'],e1['val'],e1['pf']])+n1[:100])
     B3.click('#undo');B3.wait_for_timeout(600);s=st(B3)
-    ok(len(s['log'])==c2-2 and s['pf'].startswith('u|'+kc) and ke in json.dumps(s.get('pw')),'two Undos: the game taken off first is on the saved reminder list at once '+json.dumps([c2,len(s['log']),s['pf'],s.get('pw')]))
+    ok(len(s['log'])==c2-2 and s['pf'].startswith('u|'+kc) and ke in json.dumps(s.get('pw')) and 'Someone said' not in B3.inner_text('#park'),'two Undos: the game taken off first is on the saved reminder list at once, but not asked for on screen while the top belongs to the other one '+json.dumps([c2,len(s['log']),s['pf'],s.get('pw')])+B3.inner_text('#park')[:80])
     B3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(700);s=st(B3);pw=json.dumps(s.get('pw'))
-    ok(kc in pw and ke in pw and not s['pf'].startswith('u|'),'the table moves on: both removed games are on the reminder list, not only the older one '+pw)
+    ok(B3.locator('[data-s=pwok][data-w]').count()==2,'a reminder that names two games has one OK button for each game '+str(B3.locator('[data-s=pwok]').count()))
+    ok(kc in pw and ke in pw and not s['pf'].startswith('u|') and 'those games were' in B3.inner_text('#park'),'the table moves on: both removed games are on the reminder list and on screen, not only the older one '+pw+B3.inner_text('#park')[:120])
     B3.click('[data-s=putback]');B3.wait_for_timeout(600);B3.click('[data-s=putback]');B3.wait_for_timeout(700);s=st(B3);pw=json.dumps(s.get('pw'))
     ok(len(s['log'])==c2 and [e.get('k') for e in s['log'][-2:]]==[kc,ke] and kc not in pw and ke not in pw,'Put it back twice brings both back and takes them off the reminder list '+json.dumps([[e.get('k') for e in s['log'][-2:]],kc,ke])+pw)
     if not add(B3): add(B3)
     ok(len(st(B3)['log'])==c2+1,'and the table’s game is added after them '+str((c2,len(st(B3)['log'])))+B3.inner_text('#note')[:90]);B3.evaluate(NX);B3.wait_for_timeout(400)
+    # round 20 (rules tester): "Nobody won" was saved here, then the table went back and somebody won that game (mark 'd'). Taken off while the NEXT win waits,
+    # it is a game to add again (the table ended it with a win): the marker is set, so the mended game is not filed as the table's game
+    O1="()=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.step='o1';m.r.win=null;window.$last=JSON.stringify(m);window.$on.call(window.$sock,{data:window.$last})}"
+    B3.evaluate(O1);B3.wait_for_timeout(600);c3=len(st(B3)['log']);B3.click('[data-s=draw]');B3.wait_for_timeout(600)
+    if len(st(B3)['log'])==c3: B3.click('[data-s=draw]');B3.wait_for_timeout(600)
+    s=st(B3);kn=s['log'][-1].get('k');c3=len(s['log']);B3.evaluate(fake,{'p':2,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(600);wd=st(B3)['log'][-1].get('w')
+    B3.evaluate(NX);B3.wait_for_timeout(400);B3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(700);B3.click('#undo');B3.wait_for_timeout(600);s=st(B3)
+    ok(wd=='d' and len(s['log'])==c3-1 and s['pf'].startswith('u|'+str(kn)) and s['won']==-1,'a saved “nobody won” that the table ended with a win is a game to add again after Undo '+json.dumps([wd,kn,c3,len(s['log']),s['pf'],s['won']])+B3.inner_text('#note')[:100])
+    B3.click('[data-s=putback]');B3.wait_for_timeout(700)
+    if not add(B3): add(B3)
+    B3.evaluate(NX);B3.wait_for_timeout(400)
+    # round 20 (hand finder tester): game X was saved as "Nobody won", game Y is a win. Two Undos during the next game to change X: what is added next
+    # belongs to the game on top of the Removed box (X), and Y stays in the box. (1.13.12 filed it as Y and dropped Y's win)
+    B3.evaluate(O1);B3.wait_for_timeout(600);c4=len(st(B3)['log']);B3.click('[data-s=draw]');B3.wait_for_timeout(600)
+    if len(st(B3)['log'])==c4: B3.click('[data-s=draw]');B3.wait_for_timeout(600)
+    kx=st(B3)['log'][-1].get('k');B3.evaluate(NX);B3.wait_for_timeout(400);B3.evaluate(fake,{'p':0,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(700)
+    if not add(B3): add(B3)
+    s=st(B3);ky=s['log'][-1].get('k');c4=len(s['log']);B3.evaluate(NX);B3.wait_for_timeout(400);B3.click('#undo');B3.wait_for_timeout(500);B3.click('#undo');B3.wait_for_timeout(600);s=st(B3);n2=B3.inner_text('#note')
+    ok(kx!=ky and len(s['log'])==c4-2 and s['pf'].startswith('u|'+str(kx)) and 'takes that game' in n2,'two Undos down to a “nobody won” game: the top belongs to that game '+json.dumps([kx,ky,s['pf']])+n2[:100])
+    pick(B3,1,30);d1=add(B3);s=st(B3)
+    ok(d1==1 and s['log'][-1].get('k')==kx and s['pf'].startswith('u|'+str(ky)) and B3.locator('[data-s=putback]').count()==1,'the changed game is saved in its own place and the other removed game is still offered '+json.dumps([d1,s['log'][-1].get('k'),s['pf']])+B3.inner_text('#note')[:100])
+    B3.click('[data-s=putback]');B3.wait_for_timeout(700);s=st(B3);ok([e.get('k') for e in s['log'][-2:]]==[kx,ky] and len(s['log'])==c4,'and Put it back brings the other game back after it '+json.dumps([e.get('k') for e in s['log'][-2:]]))
     # round 16: the party ends on a game this phone already SAVED (two phones named different Easts when one had skipped an earlier game).
     # The Play tab goes on to "East moves", the same as alone after a save, and the counter is never behind the scoreboard, so both tabs name the next East
     B3.evaluate("()=>{location.hash='#play'}");B3.wait_for_timeout(300);B3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(500);B3.evaluate("()=>{location.hash='#score'}");B3.wait_for_timeout(700);b0=len(st(B3)['log']);B3.click('#addWin');B3.wait_for_timeout(600)

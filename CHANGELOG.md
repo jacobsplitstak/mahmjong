@@ -9,6 +9,12 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.13 (2027-01-01)
+- Play together: a "Mahjong" that was taken back and said again is treated as a win, not as a cancelled game. A saved "Nobody won" that the table then ended with a win can be mended and goes back in its own place.
+- Play together: while you are mending a game you took off, the reminders for other games wait, so a game can't be saved in another game's place. They come back afterwards, in game order. A reminder that names two games has an OK button for each game.
+- Playing alone: the question "Is this another game?" now names the last game on the scoreboard, so nobody takes the wrong game off.
+- One shared phone: after a hand dies during set-up, that player is not asked to throw the first tile. The app shows the "out" screen once the trading is done.
+
 ## 1.13.12 (2027-01-01)
 - Play together: a game the table cancelled, or one nobody won, is never asked for again after you take it off with "Undo last game". Answers you had picked before that Undo are emptied, so they can't be saved as the wrong game. A "Mahjong" that is taken back and then said again keeps its warning.
 - Play together: when you take two games off and the table moves on, the reminder now names both games, and it is still there after the page is closed and opened again.
