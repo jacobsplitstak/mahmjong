@@ -2,6 +2,8 @@
 
 American Mahjong as played under National Mah Jongg League rules, 2026. Last checked December 2026.
 
+**How a rule is decided** (the owner's order, 2027-01-01): the printed card decides. If the card does not decide it, the League's official rules decide (the League's bulletin and rulebook, as reported in the Rules FAQ below). If neither decides it, the app says nothing about it, and it is listed under "Not decided by the card or the official rules" at the end of this page.
+
 **Tiles.** The game uses 152: 36 Dots, 36 Bams, 36 Craks, 16 winds, 12 dragons, 8 Flowers, 8 Jokers. This tile set has 166 (16 Flowers, 10 Jokers, 4 blanks), so 14 stay in the case.
 
 **Setup.** All tiles face down (bird side up), mixed, and built into four walls, 19 stacks long, 2 high. Highest roll is East. East rolls again and leaves that many stacks at the right end of the wall. Deal 2 stacks (4 tiles) at a time, 3 rounds. When a wall runs out, keep going with the wall to its left. Then East takes the top tiles of the next 1st and 3rd stacks, South the bottom of the 1st, West the top of the 2nd, and North the bottom of the 2nd (Yellow Mountain's guide, from its picture). East has 14, others 13. Every pick after that takes the next tile in line from where the deal stopped, never any other tile. With 4 players that is the bottom tile of the 3rd stack. With 3 or 2 players (house versions) the tiles North and West would have taken stay in the wall, so they are simply next in line: with 3 players the bottom of the 2nd stack and then the bottom of the 3rd, with 2 players the top of the 2nd stack and then the tile under it. A top tile always goes before the tile under it.
@@ -34,6 +36,29 @@ Hands that can never use Jokers (singles and pairs) don't get the extra double. 
 **After each game** East moves one seat to the right, no matter who won.
 
 **House rules, labeled that way in the app:** the 10 starter hands and the 2-player version (East and South only, no Charleston, the winner is always paid double, and one dead hand ends the game). With 3 players the Charleston is skipped.
+
+## Checked against the official rules on 2027-01-01
+
+These were open questions from testing. Each was looked up in the Rules FAQ and the League bulletin. None of them changed what the app says.
+
+- **East is dealt a winning hand.** It is paid like a tile East picked: everyone pays double (Rules FAQ 19-BJ, from the League's rulebook). The app already does this.
+- **A wrong tile name.** Called for Mahjong: the misnamer pays 4 times the hand and nobody else pays (bulletin Q8). Called for a group: the owner's card says that hand is dead, and the card decides. Nobody acts: the right name is said and play goes on.
+- **A thrown Joker** may be named "Joker," "same," or the name of the tile before it. All three are allowed (Rules FAQ 19-G). Nobody can call it.
+- **Joker swaps** are only on your own turn, once you hold a 14th tile (Rules FAQ 19-M).
+- **The last tiles of the wall** have no special rule, so the last thrown tile can be called like any other (Rules FAQ 19-Y).
+- **A dead hand** stops picking and throwing for that one game (Rules FAQ 19-CK). The FAQ author reasons that play goes on with the next player to the right (19-BP); no League text is given for that.
+- **A wrong number of tiles found before East's first throw.** The rulebook says the tiles are thrown in and dealt again, with one exception: after the trading, a player on East's left with 12 tiles may take a 13th (Rules FAQ 19-CK). The app does not teach this. It only says a wrong count is a dead hand, which is the rule once play has begun. Worth adding if the owner wants it.
+
+## Not decided by the card or the official rules
+
+The sources above were searched on 2027-01-01 and give no answer. The app says nothing on these, and the table decides.
+
+- Two players tie for the highest roll when picking East. (Most tables roll again.)
+- A "Mahjong" called by mistake, with tiles shown, before the first throw: who throws first if that player is East, and whether they still pass tiles in the trading.
+- Whether the player who picks the very last tile must still throw one.
+- A player who has to leave in the middle of a game: what happens to their tiles, and whether they still pay.
+- After a "Mahjong" called by mistake on a thrown tile, with no tiles shown: what happens to that thrown tile.
+- Which dragon goes with which suit is on the card itself (the app teaches it from the owner's card). The sources here only confirm that the white dragon, Soap, is the zero.
 
 ## Sources
 - How to play, with the deal picture: https://www.ymimports.com/pages/how-to-play-american-mahjong
