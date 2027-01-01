@@ -9,6 +9,13 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.7 (2027-01-01)
+- Party scoring: “Undo last game” now follows one plain rule. It puts the game back the way the table has it and asks you to check each answer. An older game added after an Undo is no longer counted as the game still being played.
+- Party warnings: if the table changes a win after your phone saved it, the Play tab now points to the warning on the Score tab, and the warning stays when you leave the party. After a party ends, both tabs name the same East.
+- Dead hands and wrong tile names: “Is it really dead?” has a button for the one case that is not a dead hand. The list now says that case the right way round: the player needed the tile that was named.
+- Playing alone: answers chosen before “The tiles ran out” are emptied, whichever way you open the Score tab.
+- Clearer words for the Jokers question when it is left open, for the next East with 2 players, and for the reminder about a game that was not added.
+
 ## 1.13.6 (2027-01-01)
 - Party scoring: a Joker that is only in a face-up group is no longer filled in as "with Jokers," because another player may have swapped it away. The scorekeeper answers that question. "Undo last game" keeps answers you changed on purpose, and never puts another winner’s points on this game.
 - Party warnings: while the game being played is already on the scoreboard, no other game can be added after it. So a warning and "Undo last game" always mean the same game. A false warning with 2 players is gone.

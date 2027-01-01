@@ -56,6 +56,7 @@ with sync_playwright() as pw:
             if any(sum(e['d']) for e in s['log']): bad('payments do not add up to 0')
             if 'was not added to the score' in s['pcm'] and any(e.get('g')==s['gid']-1 for e in s['log']): bad('the note says the last game was not added, but it is on the scoreboard')
             if 'was not added to the score' in s['pcm'] and 'was not added to the score' not in prev['pcm'] and prev['node']=='o1' and tab=='play': bad('the "not added" note came up after a game nobody won')
+            if s['node']=='o1' and prev['node']!='o1' and 'data-back' not in lab and tab=='play' and (s['val'] or s['how']!='u' or s['jok']!='u' or s['won']>=0): bad('a game nobody won began with an answer still chosen')
             if s['node']=='n1' and prev['node']!='n1' and 'data-back' not in lab and tab=='play' and (s['val'] or s['how']!='u' or s['jok']!='u' or s['won']>=0 or s['threw']>=0): bad('a new game started with an answer already chosen')
             if 'data-back' in lab and prev['node'] in('w2','wn') and s['node']!='wn' and (s['val'] or s['how']!='u' or s['jok']!='u' or s['won']>=0): bad('Back out of a Mahjong screen left an answer chosen')
             if len(s['log'])-len(prev['log'])>1: bad('one tap saved two games')

@@ -240,6 +240,10 @@ with sync_playwright() as p:
     # round 13: the lesson is true for 2 players too, has the wrong-name exception, and says where the button is. The "Is it really dead?" step has the same exception and the numbers
     ok('With 2 players' in x and 'nobody pays' in x and 'Then the hand is not dead' in x and 'What’s happening?' in x,'the dead-hand lesson covers 2 players and the wrong-name exception')
     setst({'node':'x1','np':4,'hist':['t']},'#play');x=g.inner_text('#play');ok('13 while you wait' in x and 'Then your hand is not dead' in x and wide()<=0,'the dead-hand step gives the numbers and the wrong-name exception')
+    # round 14: the route it names for the wrong-name case really leads to "The tile was named wrong" and ends the game there
+    ok('It was that one case' in g.inner_text('#play .opts'),'“Is it really dead?” has a button for the wrong-name case');tap('It was that one case');ok(st()['node']=='wn' and 'Play again' in g.inner_text('#play .opts'),'and it ends the game with who pays '+st()['node'])
+    # round 14: a game nobody won has no win. Answers chosen before it are emptied on arriving there, so the Score tab opened from the bottom bar can't add them
+    setst({'node':'t','np':4,'sn':4,'hist':[],'out':1,'val':45,'how':'d','jok':'n','won':1,'threw':0},'#play');tap('The tiles ran out');s=st();ok(s['node']=='o1' and s['val']==0 and s['won']==-1 and s['how']=='u' and s['jok']=='u','answers chosen before “The tiles ran out” are emptied '+json.dumps({k:s.get(k) for k in('node','val','won','how','jok')}))
     setst({'node':'wh','np':3,'out':1,'hist':['t','w2','wx']},'#play');ok('It was me' not in g.inner_text('#play .opts') and g.locator('#play .opts button').count()==1,'a player who is out is not offered a turn after a mistaken Mahjong')
     setst({'node':'wh','np':3,'out':0,'hist':['t','w2','wx']},'#play');ok('It was me' in g.inner_text('#play .opts'),'a player who is in still is')
     setst({'les':2},'#learn');ok('The starter hands never ask for one' in g.inner_text('#learn'),'the dragon lesson says the starter hands need no matching dragon')
@@ -615,7 +619,7 @@ with sync_playwright() as p:
     # round 13: "with Jokers" is only filled in when a Joker is among the hidden tiles. A Joker in a face-up group may have been swapped away by another player
     for rk,up,want,why in [(['D5','D5','J']+WIN[3:],[1,1,1],'u','only face up: left to answer'),(WIN[:3]+['B8','B8','J']+WIN[6:],[1,1,1],'y','hidden Joker: with Jokers'),(WIN,[1,1,1],'n','no Joker: without')]:
         setst({'node':'w1','np':4,'goal':'family','my':'p','hist':['t','m1'],'rack':rk,'up':up,'jok':'u','val':0,'how':'u'},'#play');tap('All good');g.wait_for_timeout(300);s=st();g.evaluate("location.hash='#score'");g.wait_for_timeout(450)
-        ok(s['val']==25 and s['jok']==want and (('answer the Jokers question yourself' in T('#res'))==(want=='u')),'Jokers answer from the finder, '+why+' '+json.dumps({k:s.get(k) for k in('val','jok')})+T('#res')[:120])
+        ok(s['val']==25 and s['jok']==want and (('Jokers question is left open' in T('#res'))==(want=='u')),'Jokers answer from the finder, '+why+' '+json.dumps({k:s.get(k) for k in('val','jok')})+T('#res')[:120])
     # "Nobody won" tapped twice saves one game
     setst({'np':4},'#score');click('[data-s=draw]');g.wait_for_timeout(500);click('[data-s=draw]');ok(len(st()['log'])==1 and 'Already saved' in T('#note'),'“Nobody won” tapped twice saves one game')
     # "Clear all" clears the goal too, so the next player at a shared phone starts clean
@@ -791,9 +795,9 @@ with sync_playwright() as p:
     g.wait_for_timeout(700);ck('[data-s=pwok]');s=st();ok(len(s['log'])==1 and s['pw']==[] and g.locator('[data-s=pwok]').count()==0,'OK takes the reminder away and saves nothing')
     setst(dict(pwd,pw=[{'k':'ABCD:7','c':'','w':'','t':'','n':3}]),'#score');ok('in game 7, and that game was not added' in g.inner_text('#park'),'one game: the reminder says so')
     # round 11: the reminder's advice fits the moment. While a Mahjong or "tiles ran out" screen is up, whatever is added counts as this game
-    pk=g.inner_text('#park');ok('by hand at the top' in pk and 'Already added? Tap OK.' in pk and 'Add this game first' not in pk,'mid game the reminder says to add it by hand, and to tap OK once it is added '+pk[:80])
+    pk=g.inner_text('#park');ok('by hand at the top' in pk and 'Already added? Tap OK.' in pk and 'First add the game that just ended' not in pk,'mid game the reminder says to add it by hand, and to tap OK once it is added '+pk[:80])
     for nd in ('w2','o1','wx'):
-        setst(dict(pwd,node=nd,hist=['t']),'#score');pk=g.inner_text('#park');ok('Add this game first' in pk and 'after the next game starts' in pk and 'by hand at the top' not in pk,'on the '+nd+' screen the reminder says to add this game first and the older one after the next game starts '+pk[:120])
+        setst(dict(pwd,node=nd,hist=['t']),'#score');pk=g.inner_text('#park');ok('First add the game that just ended' in pk and 'after the next game starts' in pk and 'by hand at the top' not in pk,'on the '+nd+' screen the reminder says to add this game first and the older one after the next game starts '+pk[:120])
     setst(dict(pwd,pw=[{'k':'ABCD:7','c':'','w':'','t':'','n':4}]),'#score');pk=g.inner_text('#park');ok('Write it down on paper' in pk and 'by hand at the top' not in pk,'a reminder for a game with another number of players says paper')
     # two games in a row where the tiles ran out are two games
     setst({'node':'o1','np':4,'hist':['t']},'#score');ck('[data-s=draw]');s=st();ok(len(s['log'])==1,'tiles ran out: saved');s['node']='o1';s['hist']=['n1','t'];setst(json.dumps(s),'#score');ck('[data-s=draw]');ok(len(st()['log'])==2,'the next game also runs out of tiles: saved by one tap, with no question '+T('#note'));g.wait_for_timeout(700);ck('[data-s=draw]');ok(len(st()['log'])==2 and ('Already saved' in T('#note') or 'another game' in T('#note')),'the same game again is not saved by one more tap '+T('#note'))

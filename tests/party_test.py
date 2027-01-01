@@ -140,9 +140,10 @@ try:
     P[3].evaluate("location.hash='#score'");wait(P[3],lambda:st(P[3]).get('pf'),'Bea’s Score tab has the win');P[3].wait_for_timeout(600)
     P[3].click('[data-k=val][data-v="25"]');P[3].wait_for_timeout(200);P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(500);P[3].click('#addWin');P[3].wait_for_timeout(500)
     ok(len(st(P[3])['log'])==1 and 'named wrong' not in P[3].inner_text('#note'),'Bea adds the plain win '+P[3].inner_text('#note')[:80])
-    # round 12: putting a wrong save right. Points picked after the save are kept by "Undo last game" (they used to go back to the saved ones without a word)
+    # round 14: party Undo has one plain rule. Nothing picked before Undo is kept: the game comes back as the table has it (with the saved points when the table doesn't know them), and the note says to check each answer
     P[3].click('[data-k=val][data-v="30"]');P[3].wait_for_timeout(500);P[3].click('#addWin');P[3].wait_for_timeout(500);ok('already on the scoreboard' in P[3].inner_text('#note') and len(st(P[3])['log'])==1,'a saved party game is not added again: it says to undo first')
-    P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);ok(len(s3['log'])==0 and s3['val']==30 and s3['won']==0,'Undo keeps the points picked since the save '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')}))
+    P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);nt=P[3].inner_text('#note');ok(len(s3['log'])==0 and s3['val']!=30 and s3['val']>0 and s3['won']==0 and 'Check each answer' in nt and 'were replaced' in nt,'Undo fills the game in again as it was and says the picked points were replaced '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')})+nt[:160])
+    P[3].click('[data-k=val][data-v="30"]');P[3].wait_for_timeout(400)
     if s3['jok']=='u': P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
     P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);s3=st(P[3]);ok(len(s3['log'])==1 and '30' in s3['log'][0].get('c','') and sum(s3['log'][0]['d'])==0,'and the game is added again with the new points '+str(s3['log']))
     # round 13: points picked for ANOTHER winner are not kept by Undo (they would have been put on this game's winner): the saved game comes back as it was
@@ -150,10 +151,10 @@ try:
     P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);ok(len(s3['log'])==0 and s3['val']==30 and s3['won']==0,'Undo does not put another winner’s points on this game’s winner '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')}))
     if s3['jok']=='u': P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
     P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);s3=st(P[3]);ok(len(s3['log'])==1 and '30' in s3['log'][0].get('c','') and sum(s3['log'][0]['d'])==0,'and it is added again as it was '+str(s3['log']))
-    # round 13: the same for the Jokers answer and for "How did they win?": an answer changed since the save is kept by Undo (the saved one used to come back without a word)
+    # the same for the Jokers answer and for “How did they win?”: what was picked before Undo is replaced, and the note says so
     P[3].wait_for_timeout(500);P[3].click('[data-k=jok][data-v="n"]');P[3].wait_for_timeout(300);P[3].click('[data-k=how][data-v="p"]');P[3].wait_for_timeout(500)
-    P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);ok(len(s3['log'])==0 and s3['jok']=='n' and s3['how']=='p' and s3['val']==30 and s3['won']==0,'Undo keeps a Jokers answer and a “How did they win?” changed since the save '+json.dumps({k:s3.get(k) for k in('val','jok','how','won','threw')}))
-    P[3].click('[data-k=how][data-v="d"]');P[3].wait_for_timeout(300);P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
+    P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);nt=P[3].inner_text('#note');ok(len(s3['log'])==0 and s3['how']=='d' and s3['val']==30 and s3['won']==0 and 'were replaced' in nt,'Undo does not keep a Jokers answer or a “How did they win?” picked before it '+json.dumps({k:s3.get(k) for k in('val','jok','how','won','threw')})+nt[:160])
+    if st(P[3])['jok']=='u': P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
     if st(P[3])['threw']<0: P[3].click('[data-k=threw][data-v="3"]');P[3].wait_for_timeout(300)
     P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);s3=st(P[3]);ok(len(s3['log'])==1 and sum(s3['log'][0]['d'])==0,'and the game is added again '+str(s3['log'])+P[3].inner_text('#note')[:100])
     # round 3: “It doesn’t win after all” can also mean the thrown tile was named wrong. One step back makes it a plain win again
@@ -178,6 +179,13 @@ try:
     for q in ('[data-k=val][data-v="25"]','[data-k=how][data-v="p"]','[data-k=jok][data-v="y"]','[data-k=won][data-v="1"]'): P[3].click(q);P[3].wait_for_timeout(250)
     P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);P[3].click('#addWin');P[3].wait_for_timeout(500)
     ok(len(st(P[3])['log'])==1 and 'wait until the next game starts' in P[3].inner_text('#note') and 'taken back' in P[3].inner_text('#note'),'no other game is added after a game that must be undone first '+P[3].inner_text('#note')[:200].replace('\n',' | '))
+    # round 14: she undoes it as told and then adds an older game by hand. It is not filed as the game the table is still playing (that gave a false "taken back" warning and later took the older game off)
+    P[3].click('#undo');P[3].wait_for_timeout(600)
+    for f,v in (('val',25),('how','p'),('jok','y'),('won',1)):
+        if st(P[3])[f]!=v: P[3].click('[data-k=%s][data-v="%s"]'%(f,v));P[3].wait_for_timeout(250)
+    P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(600);P[3].click('#addWin');P[3].wait_for_timeout(600);s3=st(P[3]);nt=P[3].inner_text('#note')
+    ok(len(s3['log'])==1 and 'k' not in s3['log'][0] and 'taken back' not in nt,'an older game added after Undo is not filed as the game still being played '+str(s3['log'])+nt[:160].replace('\n',' | '))
+    P[3].wait_for_timeout(500);P[3].click('#undo');P[3].wait_for_timeout(500)
     P[3].evaluate("location.hash='#play'");P[3].wait_for_timeout(300)
     P[2].evaluate("location.hash='#score'");P[2].wait_for_timeout(300)
     tap(E,'[data-pd=d1]');tap(E,'[data-pd=w0]');tap(E,'[data-pd=w1]');tap(E,'[data-pa=win]');tap(E,'[data-pa=win][data-v="3"]')
@@ -186,6 +194,10 @@ try:
     tap(P[1],'[data-pa=pay]');P[1].wait_for_timeout(300)
     s=st(P[1]);ok(P[1].url.endswith('#score') and s['won']==0 and s['threw']==3 and s['how']=='d' and s['names'][:4]==names and s['np']==4,'Score tab filled in '+json.dumps({k:s.get(k) for k in('won','threw','how','names','np')}))
     P[1].goto(U+'#play');P[1].wait_for_timeout(300)
+    P[3].evaluate("location.hash='#score'");wait(P[3],lambda:st(P[3])['won']==0 and st(P[3])['how']=='d','the win that is said again fills in on her phone')
+    if st(P[3])['val']==0: P[3].click('[data-k=val][data-v="30"]');P[3].wait_for_timeout(300)
+    if st(P[3])['jok']=='u': P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
+    P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(600);s3=st(P[3]);ok(len(s3['log'])==1 and s3['log'][0].get('k','').endswith(':1'),'and the real win goes under its own game '+str(s3['log']));P[3].evaluate("location.hash='#play'");P[3].wait_for_timeout(300)
     # the next game: East moves to the right
     tap(P[3],'[data-pa=next]');ok('Tap again to start the next game' in P[3].inner_text('#play'),'starting the next game asks for a second tap, so one slip can not wipe the win');tap(P[3],'[data-pa=next]')
     for g in P: wait(g,lambda:h2(g)=='East moves','next game')
@@ -245,7 +257,7 @@ try:
     # a reload in the middle of your turn keeps your step
     tap(Bp,'[data-pd=m2]');tap(Bp,'[data-pd=m3]');ok(h2(Bp)=='Discard one tile','Ben at discard');Bp.reload();wait(Bp,lambda:h2(Bp)=='Discard one tile','a reload in the middle of a turn does not go back to Pick a tile')
     # a side trip from the discard step comes back to the discard step
-    tap(Bp,'[data-pd=x1]');tap(Bp,'[data-pd=""]');ok(h2(Bp)=='Discard one tile','"No, I’m fine" goes back to the step you were on, not to Pick a tile '+h2(Bp))
+    tap(Bp,'[data-pd=x1]');tap(Bp,'[data-pd=wn]');ok(h2(Bp)=='The tile was named wrong' and 'tell the table' in Bp.inner_text('#play .opts'),'in a party “Is it really dead?” leads to the wrong-name case '+h2(Bp));tap(Bp,'[data-pdb]');ok(h2(Bp)=='Is it really dead?','and back again '+h2(Bp));tap(Bp,'[data-pd=""]');ok(h2(Bp)=='Discard one tile','"No, I’m fine" goes back to the step you were on, not to Pick a tile '+h2(Bp))
     # a discard tapped too early, then "Go back one step for everyone": Ben has his turn back and is not told to pick again
     tap(Bp,'[data-pa=pass]');wait(A,lambda:h2(A)=='Pick a tile','Ann picks');A.click('.fix summary');tap(A,'[data-pa=back]')
     wait(Bp,lambda:h2(Bp)=='Discard one tile' and 'already picked' in Bp.inner_text('#play'),'going back lands on the discard step, not on Pick a tile')
@@ -326,10 +338,14 @@ try:
     tap(C3,'[data-pd=w1]');wait(A3,lambda:A3.locator('#play [data-pd=d1]').count()==0,'“I picked it” after a finder check tells the table the tile is picked')
     # round 5: a finder left open on another phone can't start a Mahjong check after the game is won
     A3.evaluate("()=>location.hash='#hands'");A3.wait_for_timeout(450);ok(A3.locator('#hands [data-win]').count()==1,'Ann’s finder is open with a win button')
-    tap(C3,'[data-pa=win]');wait(B3,lambda:'Mahjong' in h2(B3),'Cy wins');A3.locator('#hands [data-win]').first.click();wait(A3,lambda:'already said “Mahjong”' in A3.inner_text('#play') and 'Mahjong' in h2(A3),'a win button left open after the game was won says so');A3.wait_for_timeout(400);A3.evaluate("()=>location.hash='#score'");wait(A3,lambda:st(A3).get('won')==2 and st(A3).get('pf'),'Ann’s Score tab is filled in with the win')
+    tap(C3,'[data-pa=win]');wait(B3,lambda:'Mahjong' in h2(B3),'Cy wins');A3.wait_for_timeout(700)
+    # round 14: the Hands tab is redrawn when the step changes, so the stale win button is gone. If one is still there, tapping it must say the game is won
+    if A3.locator('#hands [data-win]').count()==0: ok(True,'a finder left open on another phone is redrawn when the game is won: no stale win button')
+    else: A3.locator('#hands [data-win]').first.click();wait(A3,lambda:'already said “Mahjong”' in A3.inner_text('#play') and 'Mahjong' in h2(A3),'a win button left open after the game was won says so')
+    A3.wait_for_timeout(400);A3.evaluate("()=>location.hash='#score'");wait(A3,lambda:st(A3).get('won')==2 and st(A3).get('pf'),'Ann’s Score tab is filled in with the win')
     # round 13: Cy's only Joker is in a face-up group, and another player may have swapped it away without Cy's phone hearing of it.
     # So the points come from Cy's phone but the Jokers answer does not: every scorekeeper answers it (it was filled in as "with Jokers", half the payment)
-    A3.wait_for_timeout(500);s3=st(A3);ok(s3['val']==25 and s3['jok']=='u' and 'answer the Jokers question yourself' in A3.inner_text('#note'),'a Joker that is only face up is not sent as “with Jokers” '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')})+A3.inner_text('#note')[:160])
+    A3.wait_for_timeout(500);s3=st(A3);ok(s3['val']==25 and s3['jok']=='u' and 'Jokers question is left open' in A3.inner_text('#note'),'a Joker that is only face up is not sent as “with Jokers” '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')})+A3.inner_text('#note')[:160])
     # the next game starts while Ann's Score tab is open: nothing was "taken back"
     C3.wait_for_timeout(450);tap(B3,'[data-pa=next]');tap(B3,'[data-pa=next]');wait(B3,lambda:h2(B3)=='East moves','the next game starts')
     wait(A3,lambda:st(A3).get('pf')=='','the win is forgotten quietly');s3=st(A3);ok('taken back' not in A3.inner_text('#score') and s3['won']==-1 and s3['val']==0 and s3.get('pw') and s3['pw'][0]['k'].endswith(':1') and 'in game 1, and that game was not added' in A3.inner_text('#park') and 'Cy' not in A3.inner_text('#park') and A3.locator('#park [data-s=pwadd], #park [data-s=pwfill]').count()==0,'a new game does not say “That Mahjong was taken back”. A reminder names the game only, with nothing in it that can save, and nothing is chosen for the new game '+str(s3.get('pw')))
@@ -355,6 +371,13 @@ try:
     ok(h2(C3)=='The tile was named wrong','the table now says the tile was named wrong '+h2(C3))
     C3.click('.fix summary');tap(C3,'[data-pa=leave]');tap(C3,'[data-pa=leave]');wait(C3,lambda:st(C3).get('party') is None,'Cy left the party')
     C3.wait_for_timeout(400);s=st(C3);ok(s['how']=='m' and s['won']==1 and s['threw']==0 and s['node']=='wn' and h2(C3)=='The tile was named wrong','a phone that leaves keeps “the tile was named wrong” on its Score and Play tabs '+json.dumps({k:s.get(k) for k in('how','won','threw','val','node')})+' '+h2(C3))
+    # round 14: Ann SAVED the ordinary win, then the table said "named wrong", then Ann left: the warning used to be lost with the party and the old payments stayed
+    A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);A3.evaluate(fake,{'p':1,'how':'d','from':0,'v':25,'j':'y'});A3.wait_for_timeout(400)
+    A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(700);n0=len(st(A3)['log']);A3.click('#addWin');A3.wait_for_timeout(700);n1=len(st(A3)['log'])
+    A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);A3.evaluate(fake,{'p':1,'how':'m','from':0,'v':25,'j':'y','cv':1});A3.wait_for_timeout(400)
+    A3.click('.fix summary');tap(A3,'[data-pa=leave]');tap(A3,'[data-pa=leave]');wait(A3,lambda:st(A3).get('party') is None,'Ann left the party')
+    A3.wait_for_timeout(400);pl=A3.inner_text('#play');A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(500);rs=A3.inner_text('#res')
+    ok(n1==n0+1 and 'Score tab has a warning' in pl and 'Undo last game' in rs and 'party you left' in rs,'a phone that saved a win the table then changed keeps the warning when it leaves '+str((n0,n1))+' '+pl[:120].replace('\n',' | ')+' // '+rs[:160])
     for q in Q: q.context.close()
     cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block');j=cx.new_page();j.goto(U+'#join=ABCD');j.wait_for_timeout(1500)
     ok(j.inner_text('#play h2').strip()=='Join a party' and j.input_value('#pcode')=='ABCD' and (j.locator('#inst').count()==0 or j.locator('#inst').is_hidden()) and 'already filled in' in j.inner_text('#play'),'an invite link opens the join screen with no popup over it')
