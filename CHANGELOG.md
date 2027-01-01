@@ -9,6 +9,12 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.12 (2027-01-01)
+- Play together: a game the table cancelled, or one nobody won, is never asked for again after you take it off with "Undo last game". Answers you had picked before that Undo are emptied, so they can't be saved as the wrong game. A "Mahjong" that is taken back and then said again keeps its warning.
+- Play together: when you take two games off and the table moves on, the reminder now names both games, and it is still there after the page is closed and opened again.
+- Play together: if someone left for good and the table went on with fewer players, that smaller game is no longer filled in on your old scoreboard when you leave. The one-time question after "Undo last game" now says exactly what matches.
+- One shared phone: a wrong "Mahjong" during the trading, with the tiles shown, goes back to the trading step for the other players.
+
 ## 1.13.11 (2027-01-01)
 
 - Play together: the app no longer guesses which game you are adding after “Undo last game.” If the answers look like the “Mahjong” on the table now, it asks once.

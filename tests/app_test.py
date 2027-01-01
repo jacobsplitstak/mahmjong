@@ -751,6 +751,10 @@ with sync_playwright() as p:
     # round 17: that "Mahjong" turns out wrong. Play goes back to the trading step it began on, not into the middle of a turn
     tap('I picked it from the wall');tap('Oops, not quite');tap('No, they stayed hidden');g.wait_for_timeout(200);n4=st()['node'];tap('OK, on with my turn');g.wait_for_timeout(300)
     ok(n4=='w4' and st()['node']=='c1' and 'still being set up' in T('#play'),'a wrong Mahjong that began during the trading goes back to that trading step '+n4+' '+st()['node']+' '+T('#play')[:90].replace('\n',' | '))
+    # round 19: the same with the tiles SHOWN (the player is out). On a shared phone the table is still trading: the app goes back to the trading step and says who it is for
+    setst({'node':'c1','hist':['s7'],'np':4,'how':'u','val':0,'rack':WIN,'up':[],'tab':'mine'},'#hands');ck('#hands [data-win]');g.wait_for_timeout(300);tap('I picked it from the wall');tap('Oops, not quite');tap('Yes, I showed them');g.wait_for_timeout(200);nx=st()['node'];tap('OK');g.wait_for_timeout(300)
+    ok(nx=='x2' and st()['node']=='c1' and 'for the other players' in T('#play'),'a wrong Mahjong during the trading with the tiles shown also goes back to the trading step '+nx+' '+st()['node']+' '+T('#play')[:90].replace('\n',' | '))
+    setst({'node':'c1','hist':['s7'],'np':4,'how':'u','val':0,'rack':WIN,'up':[],'tab':'mine'},'#hands');ck('#hands [data-win]');g.wait_for_timeout(300);tap('I picked it from the wall');tap('Oops, not quite');tap('No, they stayed hidden');g.wait_for_timeout(200);tap('OK, on with my turn');g.wait_for_timeout(300)
     # round 18: that note is said once. The next step takes it away
     tap('Passed them');g.wait_for_timeout(300);ok(st()['node']=='c2' and 'still being set up' not in T('#play'),'the back-to-set-up note is gone on the next step '+st()['node']+' '+T('#play')[:80].replace('\n',' | '))
     setst({'node':'cs','hist':['s7'],'np':3,'how':'d','val':0,'rack':WIN,'up':[],'tab':'mine'},'#hands');ck('#hands [data-win]');g.wait_for_timeout(300);ok(st()['how']=='u' and st()['node']=='wq','also with 3 players on the “Skip it” step '+st()['node'])
