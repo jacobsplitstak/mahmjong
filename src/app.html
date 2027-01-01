@@ -496,7 +496,7 @@ const YT='It’s your turn. Open the Play tab.';
 const remind=(k,n)=>{if(!S.pw.some(x=>x.k==k))S.pw=[...S.pw.filter(x=>x.k.split(':')[0]==k.split(':')[0]),{k,c:'',w:'',t:'',n:n>=2&&n<=4?n:sn()}].slice(-5)};
 function gameTurn(old,R){const key=old.code+':'+old.game,cur=R.code+':'+R.game,w=old.step=='won'&&old.win;
  if(R.game>old.game&&w&&!savedK(key)&&(S.log.length||S.pf))remind(key,old.n);
- S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';msg='';undone=[];S.pf='';S.px='';S.pfg=cur;S.pw=S.pw.filter(x=>x.k!=cur);save()}
+ uRemind();S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';msg='';undone=[];S.pf='';S.px='';S.pfg=cur;S.pw=S.pw.filter(x=>x.k!=cur);save()}
 function pmsg(m){
  if(m.t=='err'){if(m.e=='taken'&&pc.make){S.party={code:rnd(4,LET)};save();return pconnect()}return pend(pc.R||!pc.join?'That party has ended. You can keep playing on your own.':m.e=='none'?'':'Something went wrong. Try again.',m.e=='none'&&!pc.R&&pc.join)}
  if(m.t!='s'||!m.r)return;const old=pc.R,R=m.r;
@@ -655,7 +655,7 @@ function ptap0(d){const R=pc.R,me=pc.me,a=d.pa;if(!['leave','end','draw','nowin'
   /* named wrong: with more than 2 players, ask who said it */
   if(d.v=='m'){if(R.n>2&&d.f===undefined){pc.pd='@nm';pc.pdh=[];return 1}psend({a:'nowin',step:R.step,m:1,from:d.f!==undefined?+d.f:1-R.win.p});pc.pd=null;return 1}
   if(d.v!='x')psend({a:'nowin',step:R.step,hid:d.v=='h'?1:0})}
- else if(a=='pay'){pfSync();return 'score'}
+ else if(a=='pay'){/* "See who pays" is about the table's win: an older game's turn at the top ends (as on the Hands tab) */if(S.pf[0]=='u'&&R&&R.win)dropU();pfSync();return 'score'}
  else if(a=='leave'||a=='end'){if(pc.two!=a){arm(a);return 0}
   /* ending it for everyone has to reach the room. Leaving tells the room which step everyone else has finished, so they are not left waiting */
   if(a=='end'){if(!psend({a:'end'})){pc.two='';return 0}}else psend({a:'leave',step:R.step,to:PK[R.step]=='all'?pnx(val(P[R.step][4],R.n).find(b=>b[2]===1)?.[1]||''):'',yes:PK[R.step]=='vote'?'c5':''});pend(a=='end'?'You ended the party. You can keep playing on your own.':'You left the party. You can keep playing on your own.');return 1}
@@ -807,11 +807,22 @@ function tableSnap(){const kp=[S.how,S.val,S.jok,S.won,S.threw,msg,resNote,S.pf,
    tpf: the table win they were filled in from ('' for an older game's answers). pfWin: the table's win when they were set, either way */
 const tpf=()=>S.pf&&S.pf[0]!='u'?S.pf:'',pfWin=()=>S.pf[0]=='u'?S.pf.split('|').slice(2).join('|'):S.pf;
 const UGONE='The game you took off with “Undo last game” has not been added again. If it should count, tap “Put it back as it was.”',
- USAME=' It was saved as the game on the table now, because the answers were the same as the table’s. The game you took off is not on the scoreboard. If it should count, choose its answers and add it as well.';
+ /* no guessing which game an add is: the saved fact decides, and the one look-alike case is asked about once */
+ ASKT='These answers are the same as the “Mahjong” on the table now. If this is the game you took off, tap the same button again. If you mean the game on the table now, tap “See who pays” on the Play tab instead.',
+ STILL=()=>' Another game you took off is still off the scoreboard. To put it back, tap “Put it back as it was.” To add it another way, choose its answers and add it.'+(winKey()?' To leave it off and go on with the game on the table now, tap “See who pays” on the Play tab.':'');
+let tOK='';
+/* after one taken-off game is back (added again, or put back): the turn at the top goes to the next party game that is still off, if there is one */
+function nextU(){const u=undone[undone.length-1],cur=pc.R&&pc.R.n?pc.R.code+':'+pc.R.game:S.pfg;S.pf=S.party&&u&&u.e.k&&u.e.k!=cur&&!savedK(u.e.k)?'u|'+u.e.k+'|'+winKey():''}
 /* the older game's turn at the top is over without it being added: the answers go, and a note says so while "Put it back" can still bring it back */
-function dropU(){S.pf='';S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';if(undone.length)msg=UGONE}
+const UGONE0='The game you took off with “Undo last game” has not been added again, so it is not on the scoreboard. It can be added by hand once the next game has started.',
+ /* worked out fresh when the Score tab draws, so a reload can't lose it: whose answers the top is for */
+ uNote=()=>S.party&&S.pf[0]=='u'&&!msg?'The answers at the top are for the game you took off with “Undo last game.” Choose them and add it.'+(winKey()?' To go on with the game on the table now instead, tap “See who pays” on the Play tab.':''):'';
+/* a party game that Undo took off and that is not back when its turn at the top ends (the table's win changed, the next game started):
+   it goes on the reminder list, the same list as a Mahjong that was never added. That list is saved, so the missing game is never forgotten without a word */
+function uRemind(){const q=/^u\|([A-Z]{4}:\d{1,5})\|/.exec(S.pf);if(q&&!savedK(q[1]))remind(q[1])}
+function dropU(){uRemind();S.pf='';S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';msg=undone.length?UGONE:UGONE0}
 function pfTurn(R){const cur=R.code+':'+R.game;if(S.pfg&&pfWin()&&S.pfg.split(':')[0]==R.code&&+S.pfg.split(':')[1]<R.game&&!savedK(S.pfg))remind(S.pfg);
- S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';msg='';undone=[];S.pf='';S.px='';S.pfg=cur;S.pw=S.pw.filter(x=>x.k!=cur);save()}
+ uRemind();S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';msg='';undone=[];S.pf='';S.px='';S.pfg=cur;S.pw=S.pw.filter(x=>x.k!=cur);save()}
 /* a party win is filled in while answers are lit: points and the Jokers answer picked by hand stay only for the same winner,
    and only when the table doesn't know them (hv, hj, hw: points, Jokers answer and winner from before) */
 const keepPick=(hv,hj,hw)=>{const w=pc.R&&pc.R.win;if(!(hv>0&&hw>=0&&hw==S.won)||w&&w.v>0)return 0;S.val=hv;if(hj!='u')S.jok=hj;return 1};
@@ -822,7 +833,7 @@ function pfSync(){const R=pc.R;if(!S.party){if(S.pf||S.px||S.pfg){S.pf='';S.px='
  /* an older game's answers are at the top (see tpf). They are left alone while the table's win is still the one it was then. When it changes
     (someone wins, points arrive, "named wrong", a Mahjong taken back), the table is the news: those answers go and the table fills in as always */
  if(S.pf[0]=='u'){if(pfWin()===wk)return ch;dropU();ch=1;save()}
- if(wk){if(S.pf!=wk){const had=!!S.pf&&S.won>=0,hv=S.val,hj=S.jok,hw=S.won;const was=S.pf,m0=msg==UGONE?msg:'';S.pf=wk;if(msg==TBK)msg='';/* this game is saved and the win on the table is now another one: answers picked to correct the old win are not for this one */if(savedK(pk)&&was)wipe();if(!savedK(pk)){partyScore();
+ if(wk){if(S.pf!=wk){const had=!!S.pf&&S.won>=0,hv=S.val,hj=S.jok,hw=S.won;const was=S.pf,m0=msg==UGONE||msg==UGONE0?msg:'';S.pf=wk;if(msg==TBK)msg='';/* this game is saved and the win on the table is now another one: answers picked to correct the old win are not for this one */if(savedK(pk)&&was)wipe();if(!savedK(pk)){partyScore();
     if(had)keepPick(hv,hj,hw);if(m0)msg=m0;ch=1}save()}return ch}
  const live=R.step=='play'||R.step=='e1';
  /* the Mahjong was taken back */
@@ -874,7 +885,7 @@ function score(){if(partyAdopt())save();
  $('won').innerHTML=p('won');$('threw').innerHTML=p('threw',S.won);$('threwBox').hidden=S.how=='p'||S.how=='u'||sn()==2;$('threwQ').textContent=S.how=='m'?'Who said the wrong tile name?':'Who threw the winning tile?';$('wonQ').textContent=S.how=='m'?'Who said “Mahjong”?':'Who won?';
  $('uses').textContent=`This uses the choices at the top: ${S.val?S.val+' points':'no points chosen yet'}, ${{d:'called a discard',p:'picked it',m:'a wrong tile name',u:'how they won not answered yet'}[S.how]}${S.how=='m'?'':{y:', with Jokers',n:', no Jokers',x:', a hand that can’t use Jokers',u:', Jokers not answered yet'}[S.jok]}.`;
  $('hist').innerHTML=S.log.length?`<details${histOpen?' open':''}><summary>Games so far (${S.log.length})</summary><ol>${S.log.map(g=>`<li>${g.d.some(x=>x)?[...Array(sn()).keys()].filter(i=>g.d[i]).map(i=>`${esc(nm(i))} ${g.d[i]>0?'+':'\u2212'}${Math.abs(g.d[i])}`).join(', '):'Nobody won'}</li>`).join('')}</ol></details>`:'';
- $('undo').disabled=!S.log.length;$('clear').textContent=clr?'Tap again to erase all scores':'Clear the scoreboard';$('clear').disabled=!S.log.length;{const pn=partyNote();$('note').textContent=msg&&pn?msg+' '+pn:msg||pn}
+ $('undo').disabled=!S.log.length;$('clear').textContent=clr?'Tap again to erase all scores':'Clear the scoreboard';$('clear').disabled=!S.log.length;{const pn=[partyNote(),uNote()].filter(Boolean).join(' ');$('note').textContent=msg&&pn?msg+' '+pn:msg||pn}
  {const it=undone[undone.length-1],g=it&&it.e,tableWin=S.party&&winKey()&&!savedK(partyKey()),endUp=S.party?!!fileKey():!pc.pd&&ENDS.includes(S.node),endSaved=S.party?savedK(fileKey()):savedBack();
   $('park').innerHTML=(g?`<p class="small">Removed: ${g.d.some(x=>x)?[...Array(it.n).keys()].filter(i=>g.d[i]).map(i=>`${esc(it.nm[i])} ${g.d[i]>0?'+':'\u2212'}${Math.abs(g.d[i])}`).join(', '):'a game nobody won'}.${tableWin?'':' To change it, choose it again at the top and add it.'}</p><div class="row"><button data-s="putback">Put it back as it was</button></div>`:'')+(S.pw.length?(n=>`<div style="margin-top:14px"><p class="small"><b>Someone said “Mahjong” in ${n.length>1?`games ${esc(n.slice(0,-1).join(', '))} and ${esc(n[n.length-1])}, and those games were`:`game ${esc(n[0])}, and that game was`} not added to the scoreboard on this phone.</b> ${S.pw.some(w=>w.n!=sn())||S.party&&pc.R&&pc.R.n&&S.log.length&&S.sn!=pc.R.n?`${S.pw.length>1?'At least one of those games':'That game'} was played with a different number of players than ${S.pw.some(w=>w.n!=sn())?'this scoreboard counts':'the table has'} now, so it can’t be added here. Write it down on paper.`:endUp?`${endSaved?'':'First add the game that just ended, at the top. '}What you add while the Play tab shows the end of a game counts as that game, so add ${n.length>1?'the older ones':'the older one'} by hand after the next game starts.`:`If you keep score here, add ${n.length>1?'each one':'it'} by hand at the top: choose the points, how they won, the winner and anything else it asks for, then tap “Add this game to the score.”`} Already added? Tap OK.</p><div class="row"><button data-s="pwok">OK, stop reminding me</button></div></div>`)(S.pw.map(w=>w.k.split(':')[1])):'')}}
 /* alone: the Play tab is setting up a game (nothing played yet) and the game before it is on the scoreboard. A save now is most likely that game again */
@@ -898,9 +909,12 @@ function addWin(){if(pfSync())return;const END=ENDS,SAVED='This game is already 
  const pk=fileKey(),/* never the game the table is still playing: its Mahjong was taken back, so what is added now is another game */live=pc.R&&pc.R.n&&(pc.R.step=='play'||pc.R.step=='e1')?pc.R.code+':'+pc.R.game:'',
   /* the answers at the top belong to an older game that Undo took off (S.pf, see tpf and pfSync): added again, it keeps its own place */
   sq=S.party?/^u\|([A-Z]{4}:\d{1,5})\|(.*)$/.exec(S.pf):null,
-  /* the same answers as a Mahjong on the table that is not saved yet: that is the table's game, and the note after the save says so */
-  asT=()=>{const t=tableSnap();return t.won==S.won&&t.how==S.how&&(S.how=='p'||sn()==2||t.threw==S.threw)&&(!t.val||t.val==S.val)},
-  uk=sq&&sq[2]===winKey()&&sq[1]!=live&&sq[1]!=pk&&!(winKey()&&!savedK(partyKey())&&asT())?sq[1]:'',key=uk||pk;if(key&&savedK(key)){msg=SAVED;return}
+  /* the same answers as a Mahjong on the table that is not saved yet: it may be that game after all, so the app asks once (ASKT) */
+  /* the same winner and the same way of winning is enough to ask: points or the thrower may be what was typed wrong */
+  asT=()=>{const t=tableSnap();return t.won==S.won&&t.how==S.how},
+  uk=sq&&sq[2]===winKey()&&sq[1]!=live&&sq[1]!=pk?sq[1]:'',key=uk||pk;
+ if(uk&&winKey()&&!savedK(partyKey())&&asT()){const q=S.pf+'|'+[S.won,S.how].join();if(tOK!==q){tOK=q;msg=ASKT;return}}
+ if(key&&savedK(key)){msg=SAVED;return}
  /* in a party, while the game on the table is on this scoreboard, no other game can be added after it: the warnings about that game and "Undo last game" only look at the last game */
  if(S.party&&pc.R&&pc.R.n&&!key&&savedK(pc.R.code+':'+pc.R.game)){msg='The game being played now is already on the scoreboard. If it should not be, tap “Undo last game” first. To add an older game, wait until the next game starts.';return}
  if(S.party&&pc.R&&pc.R.n&&S.log.length&&S.sn!=pc.R.n){msg=`This scoreboard was started for ${S.sn} players, but ${pc.R.n} are playing now. Write the totals down, then clear the scoreboard at the bottom to keep score for this table.`;return}
@@ -921,10 +935,10 @@ function addWin(){if(pfSync())return;const END=ENDS,SAVED='This game is already 
   /* only what decides the payments is compared: how they won, the points and the Jokers answer. Leftover answers that pay nothing are not */
   const cq=x=>{const m=SNAP.exec(x||'');return m?m[2]+m[3]+(m[2]=='m'?'':m[4]):x},same=last&&cq(last.c)===cq(en.c)&&String(last.d)==String(d);
   if(again!='w'&&(same||!rp&&(savedBack()&&END.includes(S.node)||setUp()))){again='w';msg=(same?'This is the same as the last game on the scoreboard.':setUp()?'The Play tab is setting up the next game, and the last game is already on the scoreboard.':'A game was already added to the scoreboard while the Play tab was on this game.')+` Is this another game? Then tap ${ADD} again. To fix the last game instead, tap “Undo last game.”`;return}}
- if(!S.log.length)S.sn=S.np;S.log=[...S.log,en];if(pc.msg==NOTADD)pc.msg='';if(key){if(key==pk)S.pg=key;S.pw=S.pw.filter(x=>x.k!=key)}undone=[];again='';S.won=S.threw=-1;S.how='u';const got=d[w];/* the next game is a new hand, so its points start as not chosen */S.val=0;S.jok='u';resNote='';const mv=rp?0:moveOn();msg=`Saved. ${nm(w)} gets ${got}.${!key&&S.pw.length?' If that was a game from the reminder below, tap OK there.':''}${S.party?'':` ${eastWord()}: ${nm(eastNow())}.${mv?' The Play tab is ready for the next game.':''}`}`;
+ if(!S.log.length)S.sn=S.np;S.log=[...S.log,en];if(pc.msg==NOTADD)pc.msg='';if(key){if(key==pk)S.pg=key;S.pw=S.pw.filter(x=>x.k!=key)}/* other party games taken off to reach this one stay in the Removed box */undone=uk?undone.filter(u=>u.e.k&&u.e.k!=uk&&!savedK(u.e.k)):[];again='';S.won=S.threw=-1;S.how='u';const got=d[w];/* the next game is a new hand, so its points start as not chosen */S.val=0;S.jok='u';resNote='';const mv=rp?0:moveOn();msg=`Saved. ${nm(w)} gets ${got}.${!key&&S.pw.length?' If that was a game from the reminder below, tap OK there.':''}${S.party?'':` ${eastWord()}: ${nm(eastNow())}.${mv?' The Play tab is ready for the next game.':''}`}`;
  /* the older game is back on the scoreboard: the win waiting on the table is filled in again */
- if(uk){S.pf='';if(winKey()&&!savedK(partyKey())){const sm=msg;pfSync();msg=sm+' The game on the table now is filled in at the top again.'}}
- else if(sq){S.pf=winKey();if(key)msg+=USAME}
+ if(uk){nextU();if(S.pf)msg+=STILL();else if(winKey()&&!savedK(partyKey())){const sm=msg;pfSync();msg=sm+' The game on the table now is filled in at the top again.'}}
+ else if(sq)S.pf=winKey();
  if(S.party)markW()}
 
 
@@ -952,15 +966,17 @@ gid=()=>S.g0+[...S.hist,S.node].filter(x=>x=='n1').length,savedBack=()=>!S.party
 let wkeep=null,redo=null,inNext=0,rkLast=null,rkOps=[],swapOpen=0,undone=[],again='';
 let hxNote=[];
 /* the app only knows that a win was chosen and not added, not whether it was a real win: the words say just that */
+/* said once, on arriving back at the set-up step: the next step takes it away */
+const SUBK='That “Mahjong” came up while the table was still being set up. You are back on the step you were on.';
 const NOTADD='A win was chosen on the Score tab, but it was not added to the score. If someone won the last game and you keep score in the app, open the Score tab, choose the win again and add it now.';
 function walk(t){
  /* a "Mahjong" that began while the table was still being set up (the finder found a win there) and turned out wrong:
     play goes back to the set-up step it began on, never into the middle of a turn */
- let su=0;if(!S.party&&!pc.pd&&['t','m1','m2'].includes(t)){const h=[...S.hist,S.node];let k=h.length-1;while(k>=0&&/^(w\w|x\d|dn\d)$/.test(h[k]))k--;if(k>=0&&k<h.length-1&&/^(s\d|c\d|cs|e)$/.test(h[k])){t=h[k];su=1}}
+ let su=0;if(!S.party&&!pc.pd&&!S.out&&['t','m1','m2'].includes(t)){const h=[...S.hist,S.node];let k=h.length-1;while(k>=0&&/^(w\w|x\d|dn\d)$/.test(h[k]))k--;/* not after "Someone threw it" (w0): a thrown tile means the set-up is over */if(k>=0&&k<h.length-1&&/^(s\d|c\d|cs|e)$/.test(h[k])&&!h.slice(k+1).includes('w0')){t=h[k];su=1}}
 const from=S.node,hadWin=S.won>=0&&S.val>0&&S.how!='u',wasSaved=savedBack(),prevSaved=!S.party&&S.log.some(e=>e.g===gid()-1);if(S.hx.length!=S.hist.length)S.hx=S.hist.map(()=>'');if(hxNote.length!=S.hist.length)hxNote=S.hist.map(()=>null);
  redo=null;again='';/* a step on the Play tab: a game taken off before it is no longer the one being fixed */undone=[];if(t=='start'){S.g0=gid()+1;S.hist=[];S.hx=[];hxNote=[]}else{if(S.hist.length>=60){if(S.hist[0]=='n1')S.g0++;if(S.inAt>0)S.inAt--}S.hist=[...S.hist,from].slice(-60);S.hx=[...S.hx,snapNow()].slice(-60);hxNote=[...hxNote,resNote].slice(-60)}if(from=='wn')S.how='u';
  /* the win on the Score tab belongs to the Mahjong screen. Leaving it for the next game, or because it didn't win, takes it off */
- if(pc.msg==NOTADD)pc.msg='';
+ if(pc.msg==NOTADD||pc.msg==SUBK)pc.msg='';
  /* a winner was chosen on the Score tab and never added, and now the next game starts: say so once, at the top of the Play tab */
  /* not after "Nobody wins this one" (o1): nobody won that game, so a win that was chosen and never added was not a real one */
  if((MIDGAME(from)||ENDS.includes(from))&&from!='o1'&&t=='n1'&&!S.party&&!pc.pd&&hadWin&&!wasSaved)pc.msg=NOTADD;
@@ -990,7 +1006,7 @@ const from=S.node,hadWin=S.won>=0&&S.val>0&&S.how!='u',wasSaved=savedBack(),prev
   /* when the tiles make more than one hand, the one worth the most counts, the same one the hand finder shows */
   const ws=mine&&S.rack.length==14?rankUp().filter(q=>q.need==0&&!q.swap.length).sort((a,b)=>b.h.v-a.h.v):[],wh=ws.find(q=>g&&q.h.id==g.id&&q.h.v>=ws[0].h.v)||ws[0];
   S.val=wh?wh.h.v:0;S.jok=wh?jokOf(wh.h):'u';resNote=wh?`Filled in from the hand finder: ${wh.h.name}, ${wh.h.v} points. If the 14 tiles in “Find my hand” are not the winner’s, pick the points and the Jokers answer yourself.`:g?`Aiming for ${g.name}? It is worth ${g.v} points. Pick the points of the hand that won.`:!mine&&t=='w2'?'Ask the winner three things: what the hand is worth, how they got the last tile, and if it had Jokers. Choose all three below.':'';S.how=t=='wn'?'m':from=='e2'?'p':from=='w1'?(S.my=='p'?'p':'d'):'u';S.won=S.threw=-1}
- if(su&&!pc.msg)pc.msg='That “Mahjong” came up while the table was still being set up. You are back on the step you were on.';S.node=t}
+ if(su&&!pc.msg)pc.msg=SUBK;S.node=t}
 /* after a game goes on the scoreboard the Play tab moves on to the next game, so the same game can't be added twice */
 /* the number of players was changed on the Score tab in the middle of a game: a step that only exists with more players can't stay up */
 const fitNode=()=>{if(S.party)return;const bad=x=>S.np<4&&/^c\d/.test(x)||S.np==2&&(x=='d3'||x=='d3w');if(bad(S.node)){S.node=/^c/.test(S.node)?'e':'t';S.hist=[];S.hx=[];hxNote=[]}else if(S.hist.some(bad)){S.hist=[];S.hx=[];hxNote=[]}};
@@ -1100,7 +1116,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else{const en={d:[0,0,0,0]};if(pk)en.k=pk;if(!S.party)en.g=g;
    if(!S.log.length)S.sn=S.np;S.log=[...S.log,en];if(pc.msg==NOTADD)pc.msg='';if(pk)S.pg=pk;undone=[];again='';drawAt=e.timeStamp;S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';if(!rp)moveOn();msg=`Saved. Nobody paid.${S.party?'':` ${eastWord()}: ${nm(eastNow())}.`}`}}
  /* Undo only takes the last game off. "Put it back" returns it exactly as it was. Nothing is chosen for you, so nothing can leak into another game */
- else if(d.s=='undo'){const g=S.log[S.log.length-1];if(g){let refill='';const n0=sn(),nms=[...Array(n0).keys()].map(nm);S.log=S.log.slice(0,-1);undone=[...undone,{e:g,n:n0,nm:nms}].slice(-20);if(g.k&&S.pg==g.k)S.pg='';S.pgw='';
+ else if(d.s=='undo'){const g=S.log[S.log.length-1],tn=S.party&&pc.R&&pc.R.n||0;
+   /* in a party that has fewer players now (someone left): the only game on the scoreboard was played with more. Taken off, the scoreboard
+      would count the players of the table now, and that game could not be added again with everyone in it. Asked once */
+   if(g&&tn&&S.log.length==1&&sn()>tn&&g.w!='b'&&again!='n'){again='n';msg=`That game was played with ${sn()} players, and the table has ${tn} now. If you take it off, it can’t be added again with all ${sn()} players while you are in this party: after the party is over it can. To take it off anyway, tap “Undo last game” again.`}
+   else if(g){let refill='';const n0=sn(),nms=[...Array(n0).keys()].map(nm);S.log=S.log.slice(0,-1);undone=[...undone,{e:g,n:n0,nm:nms}].slice(-20);if(g.k&&S.pg==g.k)S.pg='';S.pgw='';
    /* the party's win is still on the table: it is filled in again from the table. Without points from the winner's phone, the saved game's points
       come back for the same winner. Nothing that was lit before Undo is kept: the app can't know if it was a correction or another game's answers.
       The note says so, and asks to check each answer */
@@ -1123,7 +1143,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
    /* only onto the same table: the same number of players and the same names in the seats that paid or were paid */
    if((S.log.length?n:S.np)!=it.n||[...Array(it.n).keys()].some(i=>g.d[i]&&nm(i)!=it.nm[i]))msg='The players changed since then, so it can’t go back as it was. Choose that game again at the top and add it.';
    else if(g.k&&savedK(g.k))msg='That game is already on the scoreboard.';
-   else{undone=undone.slice(0,-1);/* the older game is back: the answers at the top are the table's again (pfSync fills them in) */if(S.pf[0]=='u')S.pf='';if(!S.log.length)S.sn=S.np;S.log=[...S.log,g];if(g.k){if(g.k==partyKey())S.pg=g.k;S.pw=S.pw.filter(x=>x.k!=g.k)}again='';msg='Put back as it was.'}}}
+   else{undone=undone.slice(0,-1);/* the older game is back: the answers at the top are the table's again (pfSync fills them in) */if(!S.log.length)S.sn=S.np;S.log=[...S.log,g];if(S.pf[0]=='u')nextU();if(g.k){if(g.k==partyKey())S.pg=g.k;S.pw=S.pw.filter(x=>x.k!=g.k)}again='';msg='Put back as it was.'+(S.pf[0]=='u'?STILL():'')}}}
  else if(d.s=='pwok'){S.pw=[];msg=''}
  else if(d.s=='clear'){if(clr){S.log=[];S.pw=[];S.pg='';S.pf='';/* a cleared scoreboard may count another number of players: answers chosen for the old one go too */S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';undone=[];again='';drawAt=-1e9;clr=0;msg='Scoreboard cleared.'}else clr=1}
  else return;

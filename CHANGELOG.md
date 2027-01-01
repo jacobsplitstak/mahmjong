@@ -9,6 +9,14 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.11 (2027-01-01)
+
+- Play together: the app no longer guesses which game you are adding after “Undo last game.” If the answers look like the “Mahjong” on the table now, it asks once.
+- A party game you took off and did not add again now goes on the reminder list, so it is never forgotten without a word. If you took off two games, the second one stays in the “Removed” box.
+- “See who pays” on the Play tab always brings the table’s win back to the top of the Score tab.
+- If a player left and the table is smaller, “Undo last game” asks first when that game could not be added again with everyone in it.
+- The note after a wrong “Mahjong” during set-up shows once and then goes. A claim on a thrown tile, or a player who is out, no longer goes back to set-up.
+
 ## 1.13.10 (2027-01-01)
 
 - Play together: fixing an older game with “Undo last game” is simpler and safer. The app now remembers which game the answers at the top belong to, so a win can no longer be saved in the wrong game’s place or added twice.

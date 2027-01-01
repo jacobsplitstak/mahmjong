@@ -751,6 +751,8 @@ with sync_playwright() as p:
     # round 17: that "Mahjong" turns out wrong. Play goes back to the trading step it began on, not into the middle of a turn
     tap('I picked it from the wall');tap('Oops, not quite');tap('No, they stayed hidden');g.wait_for_timeout(200);n4=st()['node'];tap('OK, on with my turn');g.wait_for_timeout(300)
     ok(n4=='w4' and st()['node']=='c1' and 'still being set up' in T('#play'),'a wrong Mahjong that began during the trading goes back to that trading step '+n4+' '+st()['node']+' '+T('#play')[:90].replace('\n',' | '))
+    # round 18: that note is said once. The next step takes it away
+    tap('Passed them');g.wait_for_timeout(300);ok(st()['node']=='c2' and 'still being set up' not in T('#play'),'the back-to-set-up note is gone on the next step '+st()['node']+' '+T('#play')[:80].replace('\n',' | '))
     setst({'node':'cs','hist':['s7'],'np':3,'how':'d','val':0,'rack':WIN,'up':[],'tab':'mine'},'#hands');ck('#hands [data-win]');g.wait_for_timeout(300);ok(st()['how']=='u' and st()['node']=='wq','also with 3 players on the “Skip it” step '+st()['node'])
     # round 16: a game with a warning is not buried without a word. Adding a game after it asks once; the second tap leaves it as it is
     setst({'node':'w2','np':4,'sn':4,'hist':['t'],'log':[{'d':[75,-25,-25,-25],'c':'pp25n0-1','g':0,'w':'d'}],'g0':1,'gm':1,'val':25,'how':'p','jok':'n','won':1,'threw':-1},'#score');n0=len(st()['log']);ck('#addWin');a1=T('#note');n1=len(st()['log']);ck('#addWin');g.wait_for_timeout(300);s=st()

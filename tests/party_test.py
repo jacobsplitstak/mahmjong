@@ -415,6 +415,33 @@ try:
     ok('what the table ended with' in r1 and 'what the table ended with' in r2,'the kept warning is still there after a tab change and after a reload '+r1[:60]+' // '+r2[:60])
     A3.click('#undo');A3.wait_for_timeout(600);r3=A3.inner_text('#note');A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);p3=A3.inner_text('#play')
     ok(len(st(A3)['log'])==n0+1 and 'what the table ended with' not in r3 and 'Score tab has a warning' not in p3,'and it is gone once that game is undone '+r3[:120]+' // '+p3[:80].replace('\n',' | '))
+    # round 18 (three testers): no guessing which game an add is. The same player wins two games running the same way and the table has no points
+    # for the second. The first game is undone to correct its points: the answers look like the table's win, so the app ASKS once, then files it as the game taken off
+    NX="()=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.game++;m.r.step='play';m.r.win=null;window.$last=JSON.stringify(m);window.$on.call(window.$sock,{data:window.$last})}"
+    def pick(pg,w,v):
+        pg.locator('#vals [data-v="%d"]'%v).click();pg.locator('#how [data-v=p]').click();pg.locator('#jok [data-v=n]').click();pg.locator('#won button').nth(w).click();pg.wait_for_timeout(250)
+    def add(pg):
+        n=len(st(pg)['log']);pg.click('#addWin');pg.wait_for_timeout(600);return len(st(pg)['log'])-n
+    B3.evaluate("()=>{location.hash='#play'}");B3.wait_for_timeout(300);B3.evaluate(NX);B3.wait_for_timeout(400);B3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(500);B3.evaluate("()=>{location.hash='#score'}");B3.wait_for_timeout(700)
+    if not add(B3): add(B3)
+    c0=len(st(B3)['log']);ka=st(B3)['log'][-1].get('k')
+    B3.evaluate(NX);B3.wait_for_timeout(400);B3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':0,'j':''});B3.wait_for_timeout(700);B3.click('#undo');B3.wait_for_timeout(600);s=st(B3)
+    ok(len(s['log'])==c0-1 and s['pf'].startswith('u|'+ka) and s['won']==-1,'an older game undone with the next win waiting: the top is emptied for it '+json.dumps([s['pf'],s['won']]))
+    pick(B3,1,30);d1=add(B3);q1=B3.inner_text('#note');d2=add(B3);s=st(B3);q2=B3.inner_text('#note')
+    ok(d1==0 and 'same as the' in q1 and 'See who pays' in q1 and d2==1 and s['log'][-1].get('k')==ka and s['log'][-1]['d'][1]>0 and 'filled in at the top again' in q2 and s['won']==1,'answers that look like the table’s win are asked about once, then saved as the game that was taken off '+json.dumps([d1,d2,s['log'][-1].get('k'),ka,s['won']])+q1[:90]+' // '+q2[:90])
+    pick(B3,1,25)
+    if not add(B3): add(B3)
+    s=st(B3);kb=s['log'][-1].get('k');ok(len(s['log'])==c0+1 and kb!=ka and [e.get('k') for e in s['log'][-2:]]==[ka,kb],'then the table’s game is added as the table’s game: both games are on the scoreboard '+json.dumps([e.get('k') for e in s['log'][-2:]])+B3.inner_text('#note')[:90])
+    # two games are taken off to mend the older one while the next win waits: the other one stays in the Removed box and goes back after it
+    B3.evaluate(NX);B3.wait_for_timeout(400);B3.evaluate(fake,{'p':2,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(700);B3.click('#undo');B3.wait_for_timeout(500);B3.click('#undo');B3.wait_for_timeout(600);s=st(B3)
+    ok(len(s['log'])==c0-1 and s['pf'].startswith('u|'+ka),'two Undos: the top belongs to the older of the two games '+s['pf'])
+    pick(B3,1,30);d1=add(B3);s=st(B3);q1=B3.inner_text('#note')
+    ok(d1==1 and s['log'][-1].get('k')==ka and s['pf'].startswith('u|'+kb) and 'still off the scoreboard' in q1 and B3.locator('[data-s=putback]').count()==1,'the mended game goes back in its own place and the other removed game is still offered '+json.dumps([d1,s['log'][-1].get('k'),s['pf']])+q1[:120])
+    B3.click('[data-s=putback]');B3.wait_for_timeout(700);s=st(B3)
+    ok([e.get('k') for e in s['log'][-2:]]==[ka,kb] and not s['pf'].startswith('u|') and s['won']==2 and s['val']==25,'Put it back brings the second game back after it, and then the table’s win is filled in '+json.dumps([[e.get('k') for e in s['log'][-2:]],s['pf'],s['won'],s['val']]))
+    if not add(B3): add(B3)
+    s=st(B3);ok(len(s['log'])==c0+2 and s['log'][-1].get('k') not in (ka,kb),'and the table’s game is added last '+json.dumps([e.get('k') for e in s['log'][-3:]]))
+    B3.evaluate(NX);B3.wait_for_timeout(400)
     # round 16: the party ends on a game this phone already SAVED (two phones named different Easts when one had skipped an earlier game).
     # The Play tab goes on to "East moves", the same as alone after a save, and the counter is never behind the scoreboard, so both tabs name the next East
     B3.evaluate("()=>{location.hash='#play'}");B3.wait_for_timeout(300);B3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(500);B3.evaluate("()=>{location.hash='#score'}");B3.wait_for_timeout(700);b0=len(st(B3)['log']);B3.click('#addWin');B3.wait_for_timeout(600)
