@@ -9,6 +9,14 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.10 (2027-01-01)
+
+- Play together: fixing an older game with “Undo last game” is simpler and safer. The app now remembers which game the answers at the top belong to, so a win can no longer be saved in the wrong game’s place or added twice.
+- If someone says “Mahjong” before the removed game is added again, the table’s win takes over the top and a note says the removed game is not back yet.
+- “Put it back as it was” after such an Undo also brings the table’s win back, so the top is never left empty.
+- After leaving a party, “Undo last game” on a game with a warning empties the answers at the top, so two games can’t be mixed. The warning also stays if another question stops the next game from being added.
+- A “Mahjong” found in the hand finder during the trading that turns out wrong now goes back to the trading step, not into the middle of a turn.
+
 ## 1.13.9 (2027-01-01)
 - Party, fixing an older game late: when you undo a game the table changed while the next game’s “Mahjong” is already on screen, the game you add again keeps its own place, and the new win is filled in again after it. Before, the fixed game could be counted as the new one.
 - A game with a warning can’t be buried without a word: adding another game after it asks first. The Play tab points to the warning on every step.

@@ -384,11 +384,25 @@ try:
     A3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':30,'j':'n'});A3.wait_for_timeout(500)
     A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(700);s=st(A3);k0=s['log'][-1].get('k');nb=len(s['log']);w1=s['won'];A3.click('#addWin');A3.wait_for_timeout(500);q1=A3.inner_text('#note')
     ok(len(st(A3)['log'])==nb and 'has a warning' in q1,'adding the table’s game after a game with a warning asks first '+q1[:100])
-    A3.click('#undo');A3.wait_for_timeout(600);q2=A3.inner_text('#note');s=st(A3);ok('choose that game’s answers again' in q2 and len(s['log'])==nb-1 and s['won']==-1 and s['val']==0 and s['how']=='u','Undo of the older game empties the answers (they were the table’s game) and says what to choose '+q2[:160]+json.dumps([s['won'],s['val'],s['how']]))
-    # the corrected older game happens to be the very same result as the table's win: it still counts as the older game, because that is what the warning asked for
-    A3.locator('#vals [data-v="30"]').click();A3.locator('#how [data-v=p]').click();A3.locator('#jok [data-v=n]').click();A3.locator('#won button').nth(w1).click();A3.wait_for_timeout(300);A3.click('#addWin');A3.wait_for_timeout(700);s=st(A3);q3=A3.inner_text('#note')
+    A3.click('#undo');A3.wait_for_timeout(600);q2=A3.inner_text('#note');s=st(A3);ok('choose that game’s answers at the top now' in q2 and s['pf'].startswith('u|'+k0) and len(s['log'])==nb-1 and s['won']==-1 and s['val']==0 and s['how']=='u','Undo of the older game empties the answers (they were the table’s game) and says what to choose '+q2[:160]+json.dumps([s['won'],s['val'],s['how']]))
+    # round 17: "Put it back as it was" right after that Undo brings the table's answers back too, not an empty top
+    A3.click('[data-s=putback]');A3.wait_for_timeout(600);s=st(A3);ok(len(s['log'])==nb and s['won']==w1 and s['val']==30 and not s['pf'].startswith('u|'),'Put it back after that Undo fills the table’s win in again '+json.dumps([len(s['log']),nb,s['won'],s['val'],s['pf']]))
+    A3.click('#undo');A3.wait_for_timeout(600);s=st(A3);ok(len(s['log'])==nb-1 and s['won']==-1 and s['pf'].startswith('u|'+k0),'and Undo again is the same as the first time '+json.dumps([s['won'],s['pf']]))
+    # the corrected older game (another winner than the table's win) keeps its own place
+    A3.locator('#vals [data-v="30"]').click();A3.locator('#how [data-v=p]').click();A3.locator('#jok [data-v=n]').click();A3.locator('#won button').nth((w1+1)%3).click();A3.wait_for_timeout(300);A3.click('#addWin');A3.wait_for_timeout(700);s=st(A3);q3=A3.inner_text('#note')
     ok(len(s['log'])==nb and s['log'][-1].get('k')==k0 and 'w' not in s['log'][-1] and s['won']==w1 and s['val']==30 and 'filled in at the top again' in q3,'the corrected older game keeps its own game, and the table’s win is filled in again '+json.dumps([s['log'][-1].get('k'),k0,s['won'],s['val']])+q3[:120])
     A3.click('#addWin');A3.wait_for_timeout(700);s=st(A3);ok(len(s['log'])==nb+1 and s['log'][-1].get('k')!=k0 and s['log'][-1].get('k','').split(':')[0]==k0.split(':')[0],'then the table’s game is added as the table’s game '+json.dumps([e.get('k') for e in s['log'][-2:]])+A3.inner_text('#note')[:100])
+    # round 17 (two testers, ordinary taps): the marked game is taken off while the NEXT game is still being played, and then someone wins that game.
+    # The table's win takes the top (a note says the removed game is not back), and it is saved as the table's game, once
+    A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(300);A3.evaluate(fake,{'p':1,'how':'m','from':0,'v':30,'j':'n','cv':1});A3.wait_for_timeout(500)
+    A3.evaluate("()=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.game++;m.r.step='play';m.r.win=null;window.$last=JSON.stringify(m);window.$on.call(window.$sock,{data:window.$last})}");A3.wait_for_timeout(500)
+    A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(600);s=st(A3);m0=len(s['log']);ku=s['log'][-1].get('k');wd=s['log'][-1].get('w');A3.click('#undo');A3.wait_for_timeout(600);s=st(A3)
+    ok(wd=='d' and len(s['log'])==m0-1 and s['pf'].startswith('u|'+ku),'a marked game undone during the next game: the top is that game’s from now '+json.dumps([wd,len(s['log']),m0,s['pf']]))
+    A3.evaluate(fake,{'p':2,'how':'p','from':-1,'v':25,'j':'n'});A3.wait_for_timeout(800);s=st(A3);q=A3.inner_text('#note')
+    ok(s['won']==2 and s['val']==25 and not s['pf'].startswith('u|') and 'has not been added again' in q,'then someone wins the next game: the table’s win takes the top and a note says the removed game is not back '+json.dumps([s['won'],s['val'],s['pf']])+q[:140])
+    A3.click('#addWin');A3.wait_for_timeout(700);s=st(A3);kn=s['log'][-1].get('k') or ''
+    ok(len(s['log'])==m0 and kn!=ku and kn.split(':')[-1]==str(int(ku.split(':')[1])+1),'it is saved as the table’s game, not as the game that was taken off '+json.dumps([kn,ku,len(s['log']),m0])+A3.inner_text('#note')[:100])
+    A3.click('#addWin');A3.wait_for_timeout(600);ok(len(st(A3)['log'])==m0,'and one more tap does not add it twice '+A3.inner_text('#note')[:100])
     # the same story again for the new game, so the checks below have a marked game last and the table in the game after it
     A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);A3.evaluate(fake,{'p':1,'how':'m','from':0,'v':30,'j':'n','cv':1});A3.wait_for_timeout(500)
     A3.evaluate("()=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.game++;m.r.step='play';m.r.win=null;window.$last=JSON.stringify(m);window.$on.call(window.$sock,{data:window.$last})}");A3.wait_for_timeout(500)
