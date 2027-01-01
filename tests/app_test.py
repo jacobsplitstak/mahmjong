@@ -800,6 +800,6 @@ with sync_playwright() as p:
         if st()['node'] in ('t','e1','e2'): break
         tick();g.locator('#play .opts button:not([data-n^="#"])').first.click()
     tick();s=st();ok(s['won']==-1 and s['val']==0 and 'was not added to the score' in T(),'a full win picked during set-up and never added is said once when play begins '+T()[:70])
-    setst({'np':3,'sn':3,'log':[{'d':[60,-30,-30],'c':'pd30y01','g':0}],'val':40,'how':'d','jok':'y','won':0,'threw':2},'#score');tick();click('#clear');tick();click('#clear');tick();s=st();ok(s['log']==[] and s['val']==0 and s['how']=='u' and s['won']==-1,'clearing the scoreboard also empties the answers chosen for the old one '+str([len(s['log']),s['val'],s['how'],s['won']]))
+    setst({'np':3,'sn':3,'log':[{'d':[60,-30,-30,0]}],'val':40,'how':'d','jok':'y','won':0,'threw':2},'#score');tick();click('#clear');tick();click('#clear');tick();s=st();ok(s['log']==[] and s['val']==0 and s['how']=='u' and s['won']==-1,'clearing the scoreboard also empties the answers chosen for the old one '+str([len(s['log']),s['val'],s['how'],s['won']]))
     print('checks',len(R),'failed',R.count(False));b.close()
 sys.exit(1 if R.count(False) else 0)
