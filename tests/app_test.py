@@ -236,7 +236,14 @@ with sync_playwright() as p:
         for k in (4,3,2): setst({'node':n,'np':k},'#play');x=g.inner_text('#play');ok('Someone spots it' in x and 'Nobody pays' in x and 'pay them 4 times' in x and 'their hand is dead. You pay nothing' in x and wide()<=0,'the three wrong-name cases on '+n+' with '+str(k)+' players')
     setst({'node':'dy','np':4,'hist':['t','d1','d2']},'#play');x=g.inner_text('#play');ok('before you touch it' in x and 'your hand is dead' in x,'the calling step says why to check the tile first')
     setst({'les':2},'#learn');x=g.inner_text('#learn');ok('Dragons are not wild' in x and 'matching dragon' in x,'the dragon lesson says what a suit’s dragon is for')
-    setst({'les':9},'#learn');x=g.inner_text('#learn');ok('Lesson 10 of 10' in x and 'When a hand is dead' in x and 'still pays the winner' in x and 'does not make your hand dead' in x and 'Take the quiz' in x and wide()<=0,'a lesson teaches what makes a hand dead '+x[:50])
+    setst({'les':9},'#learn');x=g.inner_text('#learn');ok('Lesson 10 of 10' in x and 'When a hand is dead' in x and 'still pays the winner' in x and 'does not make your own hand dead' in x and 'Take the quiz' in x and wide()<=0,'a lesson teaches what makes a hand dead '+x[:50])
+    # round 13: the lesson is true for 2 players too, has the wrong-name exception, and says where the button is. The "Is it really dead?" step has the same exception and the numbers
+    ok('With 2 players' in x and 'nobody pays' in x and 'Then the hand is not dead' in x and 'What’s happening?' in x,'the dead-hand lesson covers 2 players and the wrong-name exception')
+    setst({'node':'x1','np':4,'hist':['t']},'#play');x=g.inner_text('#play');ok('13 while you wait' in x and 'Then your hand is not dead' in x and wide()<=0,'the dead-hand step gives the numbers and the wrong-name exception')
+    setst({'node':'wh','np':3,'out':1,'hist':['t','w2','wx']},'#play');ok('It was me' not in g.inner_text('#play .opts') and g.locator('#play .opts button').count()==1,'a player who is out is not offered a turn after a mistaken Mahjong')
+    setst({'node':'wh','np':3,'out':0,'hist':['t','w2','wx']},'#play');ok('It was me' in g.inner_text('#play .opts'),'a player who is in still is')
+    setst({'les':2},'#learn');ok('The starter hands never ask for one' in g.inner_text('#learn'),'the dragon lesson says the starter hands need no matching dragon')
+    setst({'node':'dy','np':4,'hist':['t','d1','d2']},'#play');ok(g.evaluate("(()=>{const p=document.querySelectorAll('#play .tx>p');return p.length>1&&[...p].every(e=>parseFloat(getComputedStyle(e).marginTop)>6)})()"),'paragraphs of a step do not touch')
     setst({'node':'w2','np':4},'#play');ok('Everyone pays double' in g.inner_text('#play'),'who pays shown at game over')
     setst({'how':'m','val':50},'#score');ok('pays South 4 times' in g.inner_text('#howNote') and 'Paying is how you keep score' in g.inner_text('#score'),'wrong name explained')
     setst({'how':'d','val':50},'#score');ok(g.inner_text('#howNote').strip()=='','note only for a wrong name')
@@ -605,6 +612,10 @@ with sync_playwright() as p:
     setst({'node':'wn','np':4,'how':'m','goal':'family','rack':WIN,'up':[]},'#hands');ok(g.locator('[data-pay]').count()==1,'the finder offers “See who pays”');click('[data-pay]');g.wait_for_timeout(450);ok(st()['how']=='m','“See who pays” from the finder keeps the wrong tile name')
     # Play again takes the win off the Score tab
     setst({'node':'w1','np':4,'goal':'family','my':'p','hist':['t','m1'],'rack':WIN,'up':[]},'#play');tap('All good');tap('Play again');ok(st()['val']==0,'“Play again” takes the points off the Score tab');g.evaluate("location.hash='#score'");g.wait_for_timeout(450);ok('Filled in from the hand finder' not in T('#res'),'and the note about the hand finder')
+    # round 13: "with Jokers" is only filled in when a Joker is among the hidden tiles. A Joker in a face-up group may have been swapped away by another player
+    for rk,up,want,why in [(['D5','D5','J']+WIN[3:],[1,1,1],'u','only face up: left to answer'),(WIN[:3]+['B8','B8','J']+WIN[6:],[1,1,1],'y','hidden Joker: with Jokers'),(WIN,[1,1,1],'n','no Joker: without')]:
+        setst({'node':'w1','np':4,'goal':'family','my':'p','hist':['t','m1'],'rack':rk,'up':up,'jok':'u','val':0,'how':'u'},'#play');tap('All good');g.wait_for_timeout(300);s=st();g.evaluate("location.hash='#score'");g.wait_for_timeout(450)
+        ok(s['val']==25 and s['jok']==want and (('answer the Jokers question yourself' in T('#res'))==(want=='u')),'Jokers answer from the finder, '+why+' '+json.dumps({k:s.get(k) for k in('val','jok')})+T('#res')[:120])
     # "Nobody won" tapped twice saves one game
     setst({'np':4},'#score');click('[data-s=draw]');g.wait_for_timeout(500);click('[data-s=draw]');ok(len(st()['log'])==1 and 'Already saved' in T('#note'),'“Nobody won” tapped twice saves one game')
     # "Clear all" clears the goal too, so the next player at a shared phone starts clean
@@ -793,6 +804,8 @@ with sync_playwright() as p:
     setst({'node':'o1','np':4,'hist':['t'],'val':50,'how':'p','jok':'y'},'#play');g.locator('#play .opts button').first.click();tick();s=st();ok(s['node']!='n1' or (s['val']==0 and s['how']=='u'),'a new game after the tiles ran out starts with nothing chosen '+str([s['node'],s['val'],s['how']]))
     setst({'node':'w2','np':4,'hist':['t'],'val':50,'how':'p','jok':'y','won':1},'#play');tap('Play again');ok('was not added to the score' in T(),'a chosen win that was never added: the next game says so once '+T()[:70]);tap('Next');tick();ok('was not added to the score' not in T(),'and the note goes at the next step')
     setst({'node':'w2','np':4,'hist':['t'],'val':0,'how':'u','jok':'u'},'#play');tap('Play again');ok('was not added to the score' not in T(),'no note when nothing was chosen')
+    # round 13: nobody won (the tiles ran out), so a win that was chosen and never added is not spoken of, and it does not carry into the next game
+    setst({'node':'o1','np':4,'hist':['n1','t'],'val':50,'how':'p','jok':'y','won':1},'#play');tap('Play again');s=st();ok('was not added to the score' not in T() and s['val']==0 and s['won']==-1,'no “not added” note after a game nobody won '+T()[:70])
     setst({'node':'wn','np':4,'hist':['t','w2','wx'],'val':30,'how':'m','jok':'u','won':1,'threw':2},'#play');g.locator('#play .opts button').filter(has_text='Play again').first.click();tick();ok('was not added to the score' in T(),'the note also comes after a wrong tile name that was chosen and never added '+T()[:60])
     setst({'node':'w2','np':4,'hist':['t'],'val':50,'how':'p','jok':'y','won':1},'#play');tap('Play again');go('#score');ck('[data-k=val][data-v="50"]');ck('[data-k=how][data-v="p"]');ck('[data-k=jok][data-v="y"]');ck('[data-k=won][data-v="1"]');ck('#addWin');n0=len(st()['log']);ck('#addWin');go('#play');ok(len(st()['log'])>=1 and 'was not added to the score' not in T(),'once a game is added the note on the Play tab goes '+str(n0))
     # round 11: answers picked while the table is being set up belong to the game before. They are emptied when play begins, and a full win is said once

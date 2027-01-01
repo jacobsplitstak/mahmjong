@@ -26,6 +26,8 @@ try:
     def phone(w=390):
         cx=b.new_context(viewport={'width':w,'height':844},has_touch=True,service_workers='block');g=cx.new_page()
         g.on('pageerror',lambda e:err.append(str(e)));g.on('console',lambda m:m.type=='error' and err.append(m.text))
+        # test-only: every phone keeps the room's last word and its socket, so a message from the room can be replayed with one thing changed
+        cx.add_init_script("(()=>{const d=Object.getOwnPropertyDescriptor(WebSocket.prototype,'onmessage');Object.defineProperty(WebSocket.prototype,'onmessage',{configurable:true,get(){return d.get.call(this)},set(h){const w=this;window.$sock=w;window.$on=h;d.set.call(this,e=>{try{if(JSON.parse(e.data).t=='s')window.$last=e.data}catch(x){}h(e)})}})})()")
         g.goto(U+'#play');g.evaluate("k=>localStorage[k]=JSON.stringify({tip:1})",K);g.reload();return g
     st=lambda g:json.loads(g.evaluate(f"localStorage['{K}']||'null'") or 'null')
     h2=lambda g:g.inner_text('#play h2').strip()
@@ -126,7 +128,10 @@ try:
     ok(E.locator('#play [data-pd=d1]').count()==0,'after the next player picked, nobody is offered the earlier tile')
     # Bea throws, and Mom (East, next: Cy is out) wins on that tile
     tap(P[3],'[data-pa=pass]');wait(E,lambda:h2(E)=='Pick a tile','Bea threw, East is next')
-    tap(E,'[data-pd=d1]');tap(E,'[data-pd=w0]');ok('check it really is the tile that was named' in E.inner_text('#play'),'the win-on-a-thrown-tile step says to check the tile');tap(E,'[data-pd=w1]');tap(E,'[data-pa=win]')
+    tap(E,'[data-pd=d1]');tap(E,'[data-pd=w0]');ok('check it really is the tile that was named' in E.inner_text('#play'),'the win-on-a-thrown-tile step says to check the tile');tap(E,'[data-pd=w1]')
+    # round 13: someone leaving (the room's seat version goes up, nothing else changes) does not throw a player out of their own win check
+    hb=h2(E);E.evaluate("()=>{const m=JSON.parse(window.$last);m.r.sv++;window.$on.call(window.$sock,{data:JSON.stringify(m)})}");E.wait_for_timeout(400);ok(h2(E)==hb and E.locator('#play [data-pa=win]').count()>=1,'a player leaving does not close another player’s win check: '+hb+' / '+h2(E));E.evaluate("()=>window.$on.call(window.$sock,{data:window.$last})");E.wait_for_timeout(300)
+    tap(E,'[data-pa=win]')
     wait(E,lambda:h2(E)=='Who threw the winning tile?','winner says who threw it')
     ok(E.locator('#play .opts .go').inner_text().startswith('Bea'),'last discarder suggested first');tap(E,'[data-pa=win][data-v="3"]')
     for g in P: wait(g,lambda:h2(g).startswith('Mahjong!'),'everyone sees the win')
@@ -140,6 +145,17 @@ try:
     P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);ok(len(s3['log'])==0 and s3['val']==30 and s3['won']==0,'Undo keeps the points picked since the save '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')}))
     if s3['jok']=='u': P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
     P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);s3=st(P[3]);ok(len(s3['log'])==1 and '30' in s3['log'][0].get('c','') and sum(s3['log'][0]['d'])==0,'and the game is added again with the new points '+str(s3['log']))
+    # round 13: points picked for ANOTHER winner are not kept by Undo (they would have been put on this game's winner): the saved game comes back as it was
+    P[3].wait_for_timeout(500);P[3].click('[data-k=won][data-v="1"]');P[3].wait_for_timeout(300);P[3].click('[data-k=val][data-v="50"]');P[3].wait_for_timeout(500);P[3].click('#addWin');P[3].wait_for_timeout(500);ok('already on the scoreboard' in P[3].inner_text('#note') and len(st(P[3])['log'])==1,'another winner picked on a saved party game: it says to undo first')
+    P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);ok(len(s3['log'])==0 and s3['val']==30 and s3['won']==0,'Undo does not put another winner’s points on this game’s winner '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')}))
+    if s3['jok']=='u': P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
+    P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);s3=st(P[3]);ok(len(s3['log'])==1 and '30' in s3['log'][0].get('c','') and sum(s3['log'][0]['d'])==0,'and it is added again as it was '+str(s3['log']))
+    # round 13: the same for the Jokers answer and for "How did they win?": an answer changed since the save is kept by Undo (the saved one used to come back without a word)
+    P[3].wait_for_timeout(500);P[3].click('[data-k=jok][data-v="n"]');P[3].wait_for_timeout(300);P[3].click('[data-k=how][data-v="p"]');P[3].wait_for_timeout(500)
+    P[3].click('#undo');P[3].wait_for_timeout(600);s3=st(P[3]);ok(len(s3['log'])==0 and s3['jok']=='n' and s3['how']=='p' and s3['val']==30 and s3['won']==0,'Undo keeps a Jokers answer and a “How did they win?” changed since the save '+json.dumps({k:s3.get(k) for k in('val','jok','how','won','threw')}))
+    P[3].click('[data-k=how][data-v="d"]');P[3].wait_for_timeout(300);P[3].click('[data-k=jok][data-v="y"]');P[3].wait_for_timeout(300)
+    if st(P[3])['threw']<0: P[3].click('[data-k=threw][data-v="3"]');P[3].wait_for_timeout(300)
+    P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);s3=st(P[3]);ok(len(s3['log'])==1 and sum(s3['log'][0]['d'])==0,'and the game is added again '+str(s3['log'])+P[3].inner_text('#note')[:100])
     # round 3: “It doesn’t win after all” can also mean the thrown tile was named wrong. One step back makes it a plain win again
     tap(P[1],'[data-pa=nowin]');tap(P[1],'[data-pa=nowin][data-v=m]');ok(h2(P[1])=='Who said the wrong tile name?','the table is asked who named it wrong');tap(P[1],'[data-pa=nowin][data-f="3"]')
     wait(E,lambda:h2(E)=='The tile was named wrong' and 'Bea said the wrong tile name' in E.inner_text('#play') and 'Bea pays you 4 times' in E.inner_text('#play'),'a win can be turned into “tile named wrong” for everyone')
@@ -156,6 +172,13 @@ try:
     P[2].wait_for_timeout(400)
     # an undo for everyone, then win again
     P[2].click('.fix summary');tap(P[2],'[data-pa=back]');wait(E,lambda:h2(E)=='Pick a tile','back undoes the win')
+    # round 13: Bea's phone has this game on its scoreboard and the Mahjong was taken back. Until she undoes it, no other game can be added after it
+    # (an older game added by hand landed after it, the warning went away, and "Undo last game" then took off the wrong game)
+    P[3].evaluate("location.hash='#score'");wait(P[3],lambda:'Undo last game' in P[3].inner_text('#note') and 'taken back' in P[3].inner_text('#note'),'a phone that saved the Mahjong is told it was taken back');P[3].wait_for_timeout(500)
+    for q in ('[data-k=val][data-v="25"]','[data-k=how][data-v="p"]','[data-k=jok][data-v="y"]','[data-k=won][data-v="1"]'): P[3].click(q);P[3].wait_for_timeout(250)
+    P[3].wait_for_timeout(300);P[3].click('#addWin');P[3].wait_for_timeout(500);P[3].click('#addWin');P[3].wait_for_timeout(500)
+    ok(len(st(P[3])['log'])==1 and 'wait until the next game starts' in P[3].inner_text('#note') and 'taken back' in P[3].inner_text('#note'),'no other game is added after a game that must be undone first '+P[3].inner_text('#note')[:200].replace('\n',' | '))
+    P[3].evaluate("location.hash='#play'");P[3].wait_for_timeout(300)
     P[2].evaluate("location.hash='#score'");P[2].wait_for_timeout(300)
     tap(E,'[data-pd=d1]');tap(E,'[data-pd=w0]');tap(E,'[data-pd=w1]');tap(E,'[data-pa=win]');tap(E,'[data-pa=win][data-v="3"]')
     wait(P[1],lambda:h2(P[1])=='Mahjong! Mom won','won again')
@@ -236,7 +259,10 @@ try:
     ok('You pay Ben 4 times' in A.inner_text('#play') and 'Ann pays you 4 times' in Bp.inner_text('#play'),'who pays is spelled out '+A.inner_text('#play')[:400].replace('\n',' | ')+' ## '+Bp.inner_text('#play')[:400].replace('\n',' | '))
     tap(A,'[data-pa=pay]');A.wait_for_timeout(500);s=st(A);ok(s['how']=='m' and s['won']==1 and s['threw']==0 and s['val']==25,'Score tab set for a wrong name '+json.dumps({k:s.get(k) for k in('how','won','threw','val')}))
     ok('Filled in from Ben’s phone' in A.inner_text('#note'),'the points came from the winner’s phone')
-    A.click('#addWin');A.wait_for_timeout(450);A.click('#addWin');A.wait_for_timeout(200);ok(len(st(A)['log'])==1 and 'already on the scoreboard' in A.inner_text('#note'),'the same party game cannot be added twice '+A.inner_text('#note'))
+    # round 13: with 2 players, tapping the wrong winner and then the right one before saving gave a false "not the same as what was saved" warning
+    A.click('[data-k=won][data-v="0"]');A.wait_for_timeout(300);A.click('[data-k=won][data-v="1"]');A.wait_for_timeout(500)
+    A.click('#addWin');A.wait_for_timeout(450);s=st(A);ok(len(s['log'])==1 and s['log'][0]['d'][:2]==[-100,100] and 'not the same as what was saved' not in A.inner_text('#note'),'a right save after a slip gets no false warning with 2 players '+str(s['log'])+A.inner_text('#note')[:120])
+    A.click('#addWin');A.wait_for_timeout(200);ok(len(st(A)['log'])==1 and 'already on the scoreboard' in A.inner_text('#note'),'the same party game cannot be added twice '+A.inner_text('#note'))
     A.evaluate("location.hash='#play'");A.wait_for_timeout(450)
     # it doesn't win after all, with 2 players: that hand is dead, only one is left, so the game ends and says why
     tap(A,'[data-pa=nowin]');ok('Did Ben show any tiles?' in A.inner_text('#play') and A.locator('[data-pa=nowin]').count()==3,'a wrong win asks if the tiles were shown');tap(A,'[data-pa=nowin][data-v=x]');ok(h2(A)=='The tile was named wrong' and 'Did Ben show' not in A.inner_text('#play'),'never mind keeps the win')
@@ -291,7 +317,7 @@ try:
     tap(B3,'[data-pdb]');wait(C3,lambda:C3.locator('#play [data-pd=d1]').count()==1,'Ben steps back to “Pick a tile”: the table hears the tile is not picked after all');wait(B3,lambda:h2(B3)=='Pick a tile' and 'You already picked' not in B3.inner_text('#play'),'and Ben is asked to pick, once: '+B3.inner_text('#play')[:200].replace('\n',' | '))
     tap(B3,'[data-pd=m2]');wait(C3,lambda:C3.locator('#play [data-pd=d1]').count()==0,'Ben picks again')
     # a late "Mahjong!" from the hand finder: Ben already picked, so Cy can't take the tile before, and hears it at once
-    C3.evaluate("([k,r])=>{const s=JSON.parse(localStorage[k]);s.rack=r;s.up=[];s.tab='mine';localStorage[k]=JSON.stringify(s)}",[K,WIN3]);C3.reload();wait(C3,lambda:h2(C3)=='Ben’s turn','Cy is back after a reload',8000)
+    C3.evaluate("([k,r])=>{const s=JSON.parse(localStorage[k]);s.rack=r;s.up=[1,1,1];s.tab='mine';localStorage[k]=JSON.stringify(s)}",[K,['D5','D5','J']+WIN3[3:]]);C3.reload();wait(C3,lambda:h2(C3)=='Ben’s turn','Cy is back after a reload',8000)
     C3.evaluate("()=>location.hash='#hands'");C3.wait_for_timeout(450);ok(C3.locator('#hands [data-win]').count()>=1,'the finder offers Mahjong for 14 winning tiles');C3.locator('#hands [data-win]').first.click()
     wait(C3,lambda:'already picked a tile, so it is too late' in C3.inner_text('#play') and h2(C3)=='Ben’s turn','a late Mahjong from the finder is stopped before the check, with the reason')
     # a pick that is checked in the finder is told to the table too
@@ -301,6 +327,9 @@ try:
     # round 5: a finder left open on another phone can't start a Mahjong check after the game is won
     A3.evaluate("()=>location.hash='#hands'");A3.wait_for_timeout(450);ok(A3.locator('#hands [data-win]').count()==1,'Ann’s finder is open with a win button')
     tap(C3,'[data-pa=win]');wait(B3,lambda:'Mahjong' in h2(B3),'Cy wins');A3.locator('#hands [data-win]').first.click();wait(A3,lambda:'already said “Mahjong”' in A3.inner_text('#play') and 'Mahjong' in h2(A3),'a win button left open after the game was won says so');A3.wait_for_timeout(400);A3.evaluate("()=>location.hash='#score'");wait(A3,lambda:st(A3).get('won')==2 and st(A3).get('pf'),'Ann’s Score tab is filled in with the win')
+    # round 13: Cy's only Joker is in a face-up group, and another player may have swapped it away without Cy's phone hearing of it.
+    # So the points come from Cy's phone but the Jokers answer does not: every scorekeeper answers it (it was filled in as "with Jokers", half the payment)
+    A3.wait_for_timeout(500);s3=st(A3);ok(s3['val']==25 and s3['jok']=='u' and 'answer the Jokers question yourself' in A3.inner_text('#note'),'a Joker that is only face up is not sent as “with Jokers” '+json.dumps({k:s3.get(k) for k in('val','jok','how','won')})+A3.inner_text('#note')[:160])
     # the next game starts while Ann's Score tab is open: nothing was "taken back"
     C3.wait_for_timeout(450);tap(B3,'[data-pa=next]');tap(B3,'[data-pa=next]');wait(B3,lambda:h2(B3)=='East moves','the next game starts')
     wait(A3,lambda:st(A3).get('pf')=='','the win is forgotten quietly');s3=st(A3);ok('taken back' not in A3.inner_text('#score') and s3['won']==-1 and s3['val']==0 and s3.get('pw') and s3['pw'][0]['k'].endswith(':1') and 'in game 1, and that game was not added' in A3.inner_text('#park') and 'Cy' not in A3.inner_text('#park') and A3.locator('#park [data-s=pwadd], #park [data-s=pwfill]').count()==0,'a new game does not say “That Mahjong was taken back”. A reminder names the game only, with nothing in it that can save, and nothing is chosen for the new game '+str(s3.get('pw')))
@@ -317,6 +346,15 @@ try:
     # round 11: a phone that had a Mahjong on its Score tab and was closed until the next game hears about it wherever it reopens (here: on the Play tab)
     A3.evaluate("()=>{const s=JSON.parse(localStorage.getItem('mahj-buddy-2')),c=s.pfg.split(':');s.pfg=c[0]+':1';s.pf=c[0]+':1:2';s.won=2;s.val=25;s.how='p';s.jok='y';s.log=[];localStorage.setItem('mahj-buddy-2',JSON.stringify(s));location.hash='#play';location.reload()}")
     A3.wait_for_timeout(2000);s3=st(A3);ok(A3.url.endswith('#play') and s3.get('pw') and s3['pw'][0]['k'].endswith(':1') and s3['won']==-1 and s3['val']==0 and s3['pf']=='','reopened on the Play tab in a later game: the reminder is kept and the old choices are emptied without opening Score '+json.dumps({k:s3.get(k) for k in('pw','won','val','pf','pfg')}))
+    # round 13: a phone that leaves the party takes the table's last word with it. Cy's Score tab was opened while the table showed an ordinary win,
+    # then the table said "the tile was named wrong" while Cy was on the Play tab, then Cy left: the Score tab kept the ordinary win (a wrong payment)
+    fake="(w)=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.step='won';m.r.win=w;window.$last=JSON.stringify(m);window.$on.call(window.$sock,{data:window.$last})}"
+    C3.evaluate("()=>{location.hash='#play'}");C3.wait_for_timeout(400);C3.evaluate(fake,{'p':1,'how':'d','from':0,'v':25,'j':'y'});C3.wait_for_timeout(400)
+    C3.evaluate("()=>{location.hash='#score'}");C3.wait_for_timeout(700);s=st(C3);ok(s['how']=='d' and s['won']==1 and s['threw']==0 and s['val']==25,'Cy’s Score tab shows the ordinary win '+json.dumps({k:s.get(k) for k in('how','won','threw','val')}))
+    C3.evaluate("()=>{location.hash='#play'}");C3.wait_for_timeout(400);C3.evaluate(fake,{'p':1,'how':'m','from':0,'v':25,'j':'y','cv':1});C3.wait_for_timeout(400)
+    ok(h2(C3)=='The tile was named wrong','the table now says the tile was named wrong '+h2(C3))
+    C3.click('.fix summary');tap(C3,'[data-pa=leave]');tap(C3,'[data-pa=leave]');wait(C3,lambda:st(C3).get('party') is None,'Cy left the party')
+    C3.wait_for_timeout(400);s=st(C3);ok(s['how']=='m' and s['won']==1 and s['threw']==0 and s['node']=='wn' and h2(C3)=='The tile was named wrong','a phone that leaves keeps “the tile was named wrong” on its Score and Play tabs '+json.dumps({k:s.get(k) for k in('how','won','threw','val','node')})+' '+h2(C3))
     for q in Q: q.context.close()
     cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block');j=cx.new_page();j.goto(U+'#join=ABCD');j.wait_for_timeout(1500)
     ok(j.inner_text('#play h2').strip()=='Join a party' and j.input_value('#pcode')=='ABCD' and (j.locator('#inst').count()==0 or j.locator('#inst').is_hidden()) and 'already filled in' in j.inner_text('#play'),'an invite link opens the join screen with no popup over it')

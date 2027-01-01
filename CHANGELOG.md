@@ -9,6 +9,13 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.6 (2027-01-01)
+- Party scoring: a Joker that is only in a face-up group is no longer filled in as "with Jokers," because another player may have swapped it away. The scorekeeper answers that question. "Undo last game" keeps answers you changed on purpose, and never puts another winner’s points on this game.
+- Party warnings: while the game being played is already on the scoreboard, no other game can be added after it. So a warning and "Undo last game" always mean the same game. A false warning with 2 players is gone.
+- The dead-hand lesson and the "Is it really dead?" step now use one list. It is right for 2 players, gives the tile counts, and says what happens when "Mahjong" was said for a tile that was named wrong.
+- Playing alone: no "not added" note after a game nobody won, and a player who is out is not offered a turn after a mistaken Mahjong.
+- Clearer words: a dragon is not part of a suit, the Score tab’s wrong-name line matches the steps, and paragraphs in the steps no longer touch.
+
 ## 1.13.5 (2027-01-01)
 - New lesson: "When a hand is dead," so new players can spot one. A wrong tile name is now explained as three cases wherever you throw a tile, the calling step says why to check the tile first, and the dragon lesson says what a suit’s matching dragon is.
 - In a party, "Undo last game" keeps the points you picked since the save. Before, fixing a wrong save could quietly put the old points back.
