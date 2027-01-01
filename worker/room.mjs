@@ -93,7 +93,7 @@ export function act(r, key, m, online = []) {
     if (!s || p >= n || online.includes(s.key) || me >= 0) return 0;
     // someone else sits down in the winner's (or the thrower's) seat while the Mahjong screen is up: the win stays with the player who made it.
     // pn, fn: their names, so no phone shows the newcomer as the winner or the one who pays
-    if (r.step == 'won' && r.win && s.key != key) { if (r.win.p == p && r.win.pn === undefined) r.win = { ...r.win, pn: s.name }; if (r.win.from == p && r.win.fn === undefined) r.win = { ...r.win, fn: s.name } }
+    if (r.step == 'won' && r.win && s.key != key && name && name != s.name) { if (r.win.p == p && r.win.pn === undefined) r.win = { ...r.win, pn: s.name }; if (r.win.from == p && r.win.fn === undefined) r.win = { ...r.win, fn: s.name } }
     r.seats[p] = { key, name: name || s.name };
     return 1;
   }
@@ -213,7 +213,7 @@ export function act(r, key, m, online = []) {
     go(r, 'won');
     // v: the hand's points from the winner's phone, so every phone shows the same payments. j: were Jokers used
     // ux: the tile was thrown by a later player who had not tapped (x), so the table is really one throw ahead of the room
-    const ux = how != 'p' && s == 'play' && m.x && r.hist.length && r.hist[r.hist.length - 1].last == me ? 1 : 0;
+    const ux = how != 'p' && s == 'play' && Number.isInteger(f) && r.hist.length && r.hist[r.hist.length - 1].turn === f && r.hist[r.hist.length - 1].last !== f ? 1 : 0;
     r.win = { p: me, how, from: how != 'p' && Number.isInteger(f) && f >= 0 && f < n && f != me ? f : -1, v, j: ['y', 'n', 'x'].includes(m.j) ? m.j : '' };
     if (ux) r.win.ux = 1;
     return 1;

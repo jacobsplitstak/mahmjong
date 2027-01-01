@@ -2,7 +2,7 @@
 // so every new version of the app makes a new cache and the old one is removed.
 // Only './' is cached for the page: the host answers './index.html' with a redirect to './',
 // and browsers refuse to show a saved redirect, so that address must never be in the cache.
-const VERSION='mahmjong-8a2af03c2c1d';
+const VERSION='mahmjong-23a2dd4d95c3';
 const FILES=['./','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mahmjong-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

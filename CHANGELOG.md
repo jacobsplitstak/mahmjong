@@ -9,6 +9,15 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.1 (2026-12-31)
+- An eighth round of testing by 13 testers, and fixes for what they found. Nothing broke a game. Most of it was in the Score tab.
+- Score tab: "How did they win?" and the points now start with no answer, the same as the Jokers question. After each saved game all three are empty again, so "Picked it" can never carry over to the next win.
+- Score tab: if you add the very same result twice, or add a game while the Play tab is still setting up the next one, the app asks you to tap again. Fixing a game with "Undo last game" no longer asks that question by mistake.
+- Score tab: "Put it back as it was" only works while the same players are at the table. The "Removed" box goes away when you move on.
+- Play together: every win you did not save now waits in its own box, not just the last one, and the box shows what the winner gets. Typing a waiting win in by hand saves it as that game, so it can't be counted twice.
+- Play together: "See who pays" no longer mixes up this game's win with the one before. Points picked for one winner are not given to another. Notes from the last game are cleared when a new game starts. "Nobody won" can only be saved when the tiles ran out.
+- Find my hand: putting a Joker back after taking it off by mistake no longer marks a later tile face up.
+
 ## 1.13.0 (2026-12-31)
 - A big round of testing. Teams of 13 testers played the whole app 7 times over: every step, every tab, 2, 3 and 4 players, alone and in a party. This version fixes what they found. The app does the same jobs as before.
 - Score tab: "Were there Jokers in the hand?" now starts with no answer and must be answered, so a win is never paid at the wrong rate by mistake. The app asks for the points of the hand that won. It no longer keeps last game's points or fills in your own.

@@ -190,7 +190,7 @@ const DC=['#f2b632','#f19bb0','#9cc9ef','#c9b2f0'],table=(cut,np)=>{let s='';con
  return `<svg role="img" aria-label="Table seen from above. ${said} Turns go to the right." width="270" height="266" viewBox="0 0 244 240">${s}${t(122,26,q(2))}${t(122,234,q(0))}${t(16,126,q(3),'transform="rotate(-90 16 126)"')}${t(228,126,q(1),'transform="rotate(90 228 126)"')}<path d="M88 178A62 62 0 0 0 183 124M174 131L183 119 191 132" stroke="#f2b632" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${t(122,122,'Turns go')}${t(122,138,'to the right')}</svg>`};
 
 /* ---------- state, always checked before use so bad saved data can't break the app ---------- */
-const KEY='mahj-buddy-2',fresh=()=>({les:0,q:-1,ans:null,right:0,node:'start',hist:[],np:4,goal:'',tab:'mine',rack:[],up:[],tile:'B1',val:25,how:'d',jok:'u',names:['','','',''],log:[],won:-1,threw:-1,sn:4,mine:[],use:'starter',ed:null,tip:0,wake:0,party:null,pkey:'',pname:'',gm:0,pg:'',my:'p',gh:0,pgm:'',pn:'',hx:[],pf:'',sd:0,out:0,pgw:'',g0:0,px:'',pnm:[],inAt:0,pfg:'',pw:null});
+const KEY='mahj-buddy-2',fresh=()=>({les:0,q:-1,ans:null,right:0,node:'start',hist:[],np:4,goal:'',tab:'mine',rack:[],up:[],tile:'B1',val:25,how:'u',jok:'u',names:['','','',''],log:[],won:-1,threw:-1,sn:4,mine:[],use:'starter',ed:null,tip:0,wake:0,party:null,pkey:'',pname:'',gm:0,pg:'',my:'p',gh:0,pgm:'',pn:'',hx:[],pf:'',sd:0,out:0,pgw:'',g0:0,px:'',pnm:[],inAt:0,pfg:'',pw:[]});
 let S=fresh();
 const int=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 /* saved data someone edited to break things must never leave a blank screen */
@@ -201,13 +201,13 @@ function clean0(o){const f=fresh();if(!o||typeof o!='object')return f;
  if(Array.isArray(o.mine))o.mine.forEach(m=>{const h=cleanHand(m);if(h&&total(h)==14&&f.mine.length<MAXH&&!f.mine.some(x=>x.id==h.id))f.mine.push(h)});f.ed=cleanHand(o.ed);f.use=o.use==='card'&&f.mine.length?'card':'starter';
  f.goal=typeof o.goal=='string'&&(HANDS.some(h=>h.id==o.goal)||f.mine.some(h=>h.id==o.goal))?o.goal:'';f.tab=['all','card'].includes(o.tab)?o.tab:'mine';f.tile=ALL.includes(o.tile)?o.tile:'B1';
  if(Array.isArray(o.rack))o.rack.forEach((k,i)=>{if(typeof k=='string'&&(KINDS.includes(k)||k=='J')&&f.rack.length<14&&f.rack.filter(x=>x==k).length<cap(k)){f.rack.push(k);f.up.push(Array.isArray(o.up)&&o.up[i]===1?1:0)}});
- f.val=int(o.val,0,500,25);f.gm=int(o.gm,-1,9999,-1);f.pg=typeof o.pg=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(o.pg)?o.pg:'';f.how=['p','m'].includes(o.how)?o.how:'d';f.my=o.my=='d'?'d':'p';f.sd=int(o.sd,0,99,0);f.out=o.out?1:0;f.g0=int(o.g0,0,1e6,0);f.pfg=typeof o.pfg=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(o.pfg)?o.pfg:'';{const w=o.pw;f.pw=w&&typeof w=='object'&&typeof w.k=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(w.k)&&typeof w.c=='string'&&SNAP.test(w.c)&&[w.w,w.t].every(x=>typeof x=='string'&&x.length<=20)&&[2,3,4].includes(w.n)?{k:w.k,c:w.c,w:w.w,t:w.t,n:w.n}:null}f.inAt=int(o.inAt,0,61,0);f.px=typeof o.px=='string'&&/^[ow]:[A-Z]{4}:\d{1,5}$/.test(o.px)?o.px:'';f.pnm=Array.isArray(o.pnm)&&o.pnm.length==5&&o.pnm.every(x=>typeof x=='string'&&x.length<=20)?o.pnm.slice():[];f.pgw=typeof o.pgw=='string'&&/^[A-Z]{4}:[\d:mdpynx-]{1,32}$/.test(o.pgw)?o.pgw:'';f.hx=Array.isArray(o.hx)&&Array.isArray(o.hist)&&o.hx.length==o.hist.length&&o.hx.length<=60&&o.hx.every(x=>x===''||typeof x=='string'&&/^[dp][dpm]\d{1,3}[ynxu]-?\d-?\d$/.test(x))?o.hx.slice():[];f.pf=typeof o.pf=='string'&&/^[A-Z]{4}:[\d:mdpynx-]{1,32}$/.test(o.pf)?o.pf:'';f.gh=o.gh?1:0;f.pn=typeof o.pn=='string'&&/^[A-Z]{4}$/.test(o.pn)?o.pn:'';f.pgm=typeof o.pgm=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(o.pgm)?o.pgm:'';f.jok=['y','n','x','u'].includes(o.jok)&&(o.jok!='y'||o.g0!==undefined)?o.jok:'u';
+ f.val=int(o.val,0,500,0);f.gm=int(o.gm,-1,9999,-1);f.pg=typeof o.pg=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(o.pg)?o.pg:'';f.how=['p','m','d','u'].includes(o.how)&&(o.how=='u'||o.g0!==undefined)?o.how:'u';f.my=o.my=='d'?'d':'p';f.sd=int(o.sd,0,99,0);f.out=o.out?1:0;f.g0=int(o.g0,0,1e6,0);f.pfg=typeof o.pfg=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(o.pfg)?o.pfg:'';f.pw=(Array.isArray(o.pw)?o.pw:o.pw?[o.pw]:[]).filter(w=>w&&typeof w=='object'&&typeof w.k=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(w.k)&&typeof w.c=='string'&&(w.c===''||SNAP.test(w.c))&&[w.w,w.t].every(x=>typeof x=='string'&&x.length<=20)&&[2,3,4].includes(w.n)).slice(-5).map(w=>({k:w.k,c:w.c,w:w.w,t:w.t,n:w.n}));f.inAt=int(o.inAt,0,61,0);f.px=typeof o.px=='string'&&/^[ow]:[A-Z]{4}:\d{1,5}$/.test(o.px)?o.px:'';f.pnm=Array.isArray(o.pnm)&&o.pnm.length==5&&o.pnm.every(x=>typeof x=='string'&&x.length<=20)?o.pnm.slice():[];f.pgw=typeof o.pgw=='string'&&/^[A-Z]{4}:[\d:mdpynx-]{1,32}$/.test(o.pgw)?o.pgw:'';f.hx=Array.isArray(o.hx)&&Array.isArray(o.hist)&&o.hx.length==o.hist.length&&o.hx.length<=60&&o.hx.every(x=>x===''||typeof x=='string'&&/^[dp][dpmu]\d{1,3}[ynxu]-?\d-?\d$/.test(x))?o.hx.slice():[];f.pf=typeof o.pf=='string'&&/^[A-Z]{4}:[\d:mdpynx-]{1,32}$/.test(o.pf)?o.pf:'';f.gh=o.gh?1:0;f.pn=typeof o.pn=='string'&&/^[A-Z]{4}$/.test(o.pn)?o.pn:'';f.pgm=typeof o.pgm=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(o.pgm)?o.pgm:'';f.jok=['y','n','x','u'].includes(o.jok)&&(o.jok!='y'||o.g0!==undefined)?o.jok:'u';
  if(Array.isArray(o.names))f.names=[0,1,2,3].map(i=>typeof o.names[i]=='string'?plain(o.names[i]).slice(0,16):'');
  if(Array.isArray(o.log))f.log=o.log.filter(g=>g&&Array.isArray(g.d)&&g.d.length==4&&g.d.every(n=>Number.isInteger(n)&&Math.abs(n)<=20000)).map(g=>{const e={d:g.d.slice()};if(typeof g.c=='string'&&SNAP.test(g.c))e.c=g.c;if(Number.isInteger(g.g)&&g.g>=0&&g.g<2e6)e.g=g.g;if(typeof g.k=='string'&&/^[A-Z]{4}:\d{1,5}$/.test(g.k))e.k=g.k;return e});
  f.sn=int(o.sn,2,4,f.np);if(!f.log.length)f.sn=f.np;f.won=int(o.won,-1,f.sn-1,-1);f.threw=int(o.threw,-1,f.sn-1,-1);if(f.threw==f.won)f.threw=-1;f.tip=o.tip===1?1:0;f.wake=o.wake===1?1:0;
  f.party=o.party&&typeof o.party=='object'&&typeof o.party.code=='string'&&/^[A-Z]{4}$/.test(o.party.code)?{code:o.party.code}:null;f.pkey=typeof o.pkey=='string'&&/^[a-z0-9]{12}$/.test(o.pkey)?o.pkey:'';f.pname=typeof o.pname=='string'?plain(o.pname).slice(0,16):'';return f}
 /* typed names can't flip the direction of the text around them */
-const SNAP=/^([dp])([dpm])(\d{1,3})([ynxu])(-?\d)(-?\d)$/,plain=s=>s.replace(/[\u00AD\u200B-\u200F\u2060\uFEFF\u202A-\u202E\u2066-\u2069]/g,'');
+const SNAP=/^([dp])([dpmu])(\d{1,3})([ynxu])(-?\d)(-?\d)$/,plain=s=>s.replace(/[\u00AD\u200B-\u200F\u2060\uFEFF\u202A-\u202E\u2066-\u2069]/g,'');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cap=k=>k=='F'||k=='J'?8:4;
 
@@ -610,7 +610,7 @@ function ptap0(d){const R=pc.R,me=pc.me,a=d.pa;if(!['leave','end','draw','nowin'
   /* named wrong: with more than 2 players, ask who said it */
   if(d.v=='m'){if(R.n>2&&d.f===undefined){pc.pd='@nm';pc.pdh=[];return 1}psend({a:'nowin',step:R.step,m:1,from:d.f!==undefined?+d.f:1-R.win.p});pc.pd=null;return 1}
   if(d.v!='x')psend({a:'nowin',step:R.step,hid:d.v=='h'?1:0})}
- else if(a=='pay'){partyScore();return 'score'}
+ else if(a=='pay'){pfSync();return 'score'}
  else if(a=='leave'||a=='end'){if(pc.two!=a){arm(a);return 0}
   /* ending it for everyone has to reach the room. Leaving tells the room which step everyone else has finished, so they are not left waiting */
   if(a=='end'){if(!psend({a:'end'})){pc.two='';return 0}}else psend({a:'leave',step:R.step,to:PK[R.step]=='all'?pnx(val(P[R.step][4],R.n).find(b=>b[2]===1)?.[1]||''):'',yes:PK[R.step]=='vote'?'c5':''});pend(a=='end'?'You ended the party. You can keep playing on your own.':'You left the party. You can keep playing on your own.');return 1}
@@ -736,29 +736,37 @@ const jokOf=h=>h.noJ?'x':S.rack.length==14&&planUp(h).need==0?(S.rack.includes('
 const NOWIN='Nobody won that game, so nobody pays.';let clr=0,msg='',histOpen=0,resNote='',drawAt=-1e9;
 /* keep the Score tab in step with the win on the party table. Returns 1 when it changed what is chosen.
    A win is "taken back" only when the same game is being played again. A new game, a game nobody won, a party that ended, or a phone that is not connected yet is not that */
-const savedK=k=>!!k&&(S.pg==k||S.log.some(e=>e.k===k));
+const savedK=k=>!!k&&(S.pg==k||S.log.some(e=>e.k===k)),TBK='That Mahjong was taken back, so nobody is chosen here now.';
+/* are the choices on screen a whole win that could be saved as they are? */
+const whole=()=>{const n=sn(),w=S.won,one=S.how!='p';let t=S.threw>=n?-1:S.threw;if(n==2&&one)t=1-w;return S.val>0&&S.how!='u'&&(S.how=='m'||S.jok!='u')&&w>=0&&w<n&&(!one||t>=0&&t!=w)};
+/* what a parked or removed win pays, from its saved choices: [d, winner, thrower] or null */
+function snapPay(c,n){const q=SNAP.exec(c||'');if(!q||q[2]=='u'||n!=sn())return null;const wi=+q[5],one=q[2]!='p',t=n==2&&one?1-wi:+q[6];if(wi<0||wi>=n||one&&(t<0||t>=n||t==wi)||q[2]!='m'&&q[4]=='u'||!+q[3])return null;
+ const kp=[S.how,S.val,S.jok];S.how=q[2];S.val=+q[3];S.jok=q[4];const m=pays();[S.how,S.val,S.jok]=kp;const d=[0,0,0,0];for(let i=0;i<n;i++)if(i!=wi){const x=one&&i==t?m.thrower:m.other;d[i]-=x;d[wi]+=x}return [d,wi,one?t:-1]}
 /* what the table's win would choose on this phone, without changing anything */
 function tableSnap(){const kp=[S.how,S.val,S.jok,S.won,S.threw,msg,resNote,S.pf,S.names.slice(),S.np,S.pn,S.pnm.slice()];partyScore();const r={how:S.how,val:S.val,jok:S.jok,won:S.won,threw:S.threw};[S.how,S.val,S.jok,S.won,S.threw,msg,resNote,S.pf]=kp;S.names=kp[8];S.np=kp[9];S.pn=kp[10];S.pnm=kp[11];return r}
 /* keep the Score tab in step with the party table. Returns 1 when it changed what is chosen.
-   pfg is the party game the choices on screen belong to. When the table goes on to another game, choices that were never saved are parked (pw)
-   with the names they were for, and shown in their own box with "Add it" and "Drop it". They never mix with the next game's choices */
-function pfSync(){const R=pc.R;if(!S.party){if(S.pf||S.px||S.pw||S.pfg){S.pf='';S.px='';S.pw=null;S.pfg='';save()}return 0}if(!R||!R.n||R.step=='lobby')return 0;
- const pk=partyKey(),wk=winKey(),cur=R.code+':'+R.game,wipe=()=>{S.won=S.threw=-1;S.val=0;S.jok='u'};let ch=0;
+   pfg is the party game the choices on screen belong to. When the table goes on to another game, a whole win that was chosen and never saved
+   is parked (pw, a short list) with the names it was for, and shown in its own box with "Add it" and "Drop it". Half-made choices are just cleared.
+   Parked wins never mix with the next game's choices, and they stay after the party ends */
+function pfSync(){const R=pc.R;if(!S.party){if(S.pf||S.px||S.pfg){S.pf='';S.px='';S.pfg='';save()}return 0}if(!R||!R.n||R.step=='lobby')return 0;
+ const pk=partyKey(),wk=winKey(),cur=R.code+':'+R.game,wipe=()=>{S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u'};let ch=0;
  if(S.pfg!=cur){
-  if(S.pfg&&S.pfg.split(':')[0]==R.code&&S.val>0&&S.won>=0&&!savedK(S.pfg))S.pw={k:S.pfg,c:snapNow(),w:nm(S.won),t:S.how!='p'&&S.threw>=0?nm(S.threw):'',n:sn()};
-  if(S.pfg){wipe();if(S.how=='m')S.how='d';resNote='';ch=1}S.pf='';S.px='';S.pfg=cur;
-  /* the table stepped back to the game whose win was parked: it is this game's win again */
-  if(S.pw&&S.pw.k==cur){const q=SNAP.exec(S.pw.c);if(q&&S.pw.n==sn()){S.how=q[2];S.val=+q[3];S.jok=q[4];S.won=+q[5];S.threw=+q[6];S.pf=wk}S.pw=null;ch=1}
+  if(S.pfg&&S.pfg.split(':')[0]==R.code&&(whole()||S.pf)&&!savedK(S.pfg)&&!S.pw.some(x=>x.k==S.pfg)){const ok=whole(),one=S.how!='p',t=sn()==2&&one?1-S.won:S.threw;S.pw=[...S.pw,{k:S.pfg,c:ok?snapNow():'',w:S.won>=0?nm(S.won):'',t:ok&&one?nm(t):'',n:sn()}].slice(-5)}
+  /* also on the first party game: nothing chosen alone before the party is left lit for a party win */
+  wipe();resNote='';msg='';undone=[];ch=1;S.pf='';S.px='';S.pfg=cur;
+  /* the table stepped back to a game whose win was parked. If that win is on the table again it is this game's choice again. If it was taken back, it is gone */
+  const i=S.pw.findIndex(x=>x.k==cur);if(i>=0){const p=S.pw[i],q=SNAP.exec(p.c);S.pw=S.pw.filter((x,j)=>j!=i);if(q&&wk&&p.n==sn()&&!savedK(cur)){S.how=q[2];S.val=+q[3];S.jok=q[4];S.won=+q[5];S.threw=+q[6];S.pf=wk}ch=1}
   save()}
- if(wk){if(S.pf!=wk){S.pf=wk;if(!savedK(pk)){const hv=S.val,hj=S.jok,had=S.won>=0;partyScore();
-    /* points and the Jokers answer picked by hand stay when the table doesn't know them */
-    if(had&&hv>0&&!(R.win&&R.win.v>0)){S.val=hv;S.jok=hj}ch=1}save()}return ch}
+ if(wk){if(S.pf!=wk){const had=!!S.pf&&S.won>=0,hv=S.val,hj=S.jok,hw=S.won;S.pf=wk;if(msg==TBK)msg='';if(!savedK(pk)){partyScore();
+    /* points and the Jokers answer picked by hand stay only for the same winner, and only when the table doesn't know them */
+    if(had&&hv>0&&hw==S.won&&!(R.win&&R.win.v>0)){S.val=hv;S.jok=hj}ch=1}save()}return ch}
  const live=R.step=='play'||R.step=='e1';
  /* the Mahjong was taken back */
- if(S.pf){S.pf='';wipe();resNote='';msg=live?'That Mahjong was taken back, so nobody is chosen here now.':'';ch=1;save()}
+ if(S.pf){S.pf='';wipe();resNote='';msg=live?TBK:'';ch=1;save()}
  if(live&&resNote==NOWIN){resNote='';ch=1;save()}
  /* a game ended with nobody winning: what was chosen for it is cleared, once */
  if(R.step=='o1'&&S.px!='o:'+cur){S.px='o:'+cur;if(!savedK(pk)){wipe();resNote=NOWIN}ch=1;save()}
+ if(resNote==NOWIN&&savedK(pk)){resNote='';ch=1}
  return ch}
 /* notes about the party that are worked out fresh every time the Score tab is drawn, so they are never out of date */
 function partyNote(){const R=pc.R;if(!S.party||!R||!R.n||R.step=='lobby')return '';const cur=R.code+':'+R.game,last=S.log[S.log.length-1],w=R.step=='won'&&R.win;
@@ -766,40 +774,51 @@ function partyNote(){const R=pc.R;if(!S.party||!R||!R.n||R.step=='lobby')return 
  if(!w)return won&&(R.step=='play'||R.step=='e1')?'This game is on the scoreboard, but that Mahjong was taken back and play goes on. Tap “Undo last game” to take it off.':won&&R.step=='o1'?'This game is on the scoreboard as a win, but it ended with nobody winning. Tap “Undo last game”, then “Nobody won.”':'';
  if(!won)return 'This game is on the scoreboard as “nobody won”, but someone has said “Mahjong” since. Tap “Undo last game” to score it again.';
  const q=SNAP.exec(last.c||'');if(!q)return '';const t=tableSnap();
- return t.won>=0&&(t.how!=q[2]||t.won!=+q[5]||t.how!='p'&&t.threw>=0&&t.threw!=+q[6]||w.v>0&&(t.val!=+q[3]||t.how!='m'&&t.jok!=q[4]))?'This game is on the scoreboard, but the win on the table is not the same as what was saved. Look at the last game under “Games so far.” If it is wrong, tap “Undo last game” and add it again.':''}
+ /* only what the table really knows is compared: the Jokers answer and the points only when the winner's phone sent them */
+ if(t.how=='m'||q[2]=='m')return t.won>=0&&t.how==q[2]&&t.won==+q[5]?'':t.won<0?'':'This game is on the scoreboard, but the win on the table is not the same as what was saved. Look at the last game under “Games so far.” If it is wrong, tap “Undo last game” and add it again.';
+ return t.won>=0&&(t.how!=q[2]||t.won!=+q[5]||t.how!='p'&&sn()>2&&t.threw>=0&&t.threw!=+q[6]||w.v>0&&(t.val!=+q[3]||t.how!='m'&&['y','n','x'].includes(w.j)&&t.jok!=q[4]))?'This game is on the scoreboard, but the win on the table is not the same as what was saved. Look at the last game under “Games so far.” If it is wrong, tap “Undo last game” and add it again.':''}
 function score(){if(partyAdopt())save();
  /* opened from the tab bar while the table shows a win: fill it in once, the same as “See who pays”. And if that win was taken back, nobody stays lit */
  pfSync();
  const two=sn()==2;$('scIntro').textContent=`Paying is how you keep score. When someone wins, ${two?'the other player gives':'the others give'} them points, with coins, chips, or just the scoreboard below. Pick the hand’s points and how they won.`;
  $('nmHint').textContent=`Type names in seat order, starting with the first East${two?'':' and going around to the right'}. Scores save on this phone only, so pick one person to keep them.`;
  $('scFoot').textContent=two?'Only the winner gets paid. If the tiles run out, nobody pays. With 2 players a dead hand ends the game, and nobody pays. If someone says the wrong tile name and the other player calls it for Mahjong, the game ends and the person who misnamed it pays 4 times the hand’s points. To score that, choose “Someone said the wrong tile name” above.':'Only the winner gets paid, and a dead hand still pays. If the tiles run out, nobody pays. If someone says the wrong tile name and another player calls it for Mahjong, the game ends and the person who misnamed it pays 4 times the hand’s points. Nobody else pays. To score that, choose “Someone said the wrong tile name” above.';
- const b=(k,v,l)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}" class="${S[k]==v?'on':''}">${l}</button>`,o=sn()-1,m=pays(),mis=!!(S.party&&pc.R&&pc.R.n&&S.log.length&&S.sn!=pc.R.n),l=(a,n)=>`<div class="res"><span>${a}</span><b>${S.val&&!mis&&(S.how=='m'||S.jok!='u')?n:'?'}</b></div>`;
+ const b=(k,v,l)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}" class="${S[k]==v?'on':''}">${l}</button>`,o=sn()-1,m=pays(),mis=!!(S.party&&pc.R&&pc.R.n&&S.log.length&&S.sn!=pc.R.n),l=(a,n)=>`<div class="res"><span>${a}</span><b>${S.val&&!mis&&S.how!='u'&&(S.how=='m'||S.jok!='u')?n:'?'}</b></div>`;
  $('vals').innerHTML=[25,30,35,40,45,50,60,75].map(v=>b('val',v,v)).join('');
  $('how').innerHTML=b('how','d','Called someone’s discard')+b('how','p','Picked it, or got it with a Joker swap')+b('how','m','Someone said the wrong tile name');$('jokBox').hidden=S.how=='m';$('howNote').textContent=S.how=='m'?'Like this: East throws a 3 Bam but says “4 Bam.” South needs a 4 Bam to win, says “Mahjong!” and shows their tiles. It isn’t really a win, but South showed their hand because of East’s mistake. So the game ends, and East pays South 4 times the hand’s points.'+(two?'':' Nobody else pays.')+' If South only spots the mistake, East fixes the name and play goes on.':S.how=='p'?'East winning with the 14 tiles they were dealt counts as picked.':'';
  $('jok').innerHTML=b('jok','y','Yes')+b('jok','n','No Jokers, but it could have used them')+b('jok','x','This hand can never use Jokers (like Seven Pairs)');
  {const pn=S.party&&pc.R&&pc.R.n?pc.R.n:S.np;
- $('res').innerHTML=(resNote?`<p class="small"><b>${esc(resNote)}</b></p>`:'')+(S.log.length&&S.sn!=pn?`<p class="small"><b>These payments are for ${S.sn} players.</b> This scoreboard was started for ${S.sn}, but the game on the Play tab has ${pn}. To score this game, write the old totals down, then clear the scoreboard at the bottom.</p>`:'')+(resNote==NOWIN?'':(S.val?'':'<p class="small"><b>Pick what the winning hand is worth first.</b></p>')+(S.how=='m'?l('Whoever said the wrong name pays',m.thrower)+(o>1?l('Everyone else pays',0):'')+l('The player who called it gets',m.win):(S.how=='d'?l('Whoever threw the tile pays',m.thrower)+(o>1?l(o>2?'The other two each pay':'The other player pays',m.other):''):l(o>1?`${o==3?'All three other players':'Both other players'} each pay`:'The other player pays',m.other))+l('Winner gets',m.win)))}
+ $('res').innerHTML=(resNote?`<p class="small"><b>${esc(resNote)}</b></p>`:'')+(S.log.length&&S.sn!=pn?`<p class="small"><b>These payments are for ${S.sn} players.</b> This scoreboard was started for ${S.sn}, but the game on the Play tab has ${pn}. To score this game, write the old totals down, then clear the scoreboard at the bottom.</p>`:'')+(resNote==NOWIN?'':(S.val?'':'<p class="small"><b>Pick what the winning hand is worth first.</b></p>')+(S.how=='u'?'<p class="small"><b>Choose how they won.</b> That decides who pays double.</p>'+l('Winner gets','?'):S.how=='m'?l('Whoever said the wrong name pays',m.thrower)+(o>1?l('Everyone else pays',0):'')+l('The player who called it gets',m.win):(S.how=='d'?l('Whoever threw the tile pays',m.thrower)+(o>1?l(o>2?'The other two each pay':'The other player pays',m.other):''):l(o>1?`${o==3?'All three other players':'Both other players'} each pay`:'The other player pays',m.other))+l('Winner gets',m.win)))}
  $('cnt').innerHTML=[2,3,4].map(v=>`<button data-k="np" data-v="${v}" ${S.log.length?'disabled':''} aria-pressed="${sn()==v}" class="${sn()==v?'on':''}" ${S.log.length&&sn()!=v?'style="opacity:.45"':''}>${v}</button>`).join('');{const pn=S.party&&pc.R&&pc.R.n?pc.R.n:S.np;$('cntNote').hidden=!S.log.length;$('cntNote').textContent=S.log.length&&S.sn!=pn?`This scoreboard was started for ${S.sn} players, but the game on the Play tab has ${pn}. Clear the scoreboard to change this.`:'Clear the scoreboard to change this.'}if(document.activeElement!=$('own')){$('own').value=[25,30,35,40,45,50,60,75].includes(S.val)||!S.val?'':S.val;if(!$('own').value){$('ownNote').textContent='';$('own').removeAttribute('aria-invalid')}}
  const tot=[0,1,2,3].map(i=>S.log.reduce((a,g)=>a+g.d[i],0)),e=eastNow();
  if(!$('players').contains(document.activeElement)||$('players').childElementCount!=sn())$('players').innerHTML=[...Array(sn()).keys()].map(i=>`<div><div class="pl"><label for="nm${i}" id="lb${i}"></label><span></span><input id="nm${i}" maxlength="16" autocomplete="off" placeholder="Player ${i+1}" value="${esc(S.names[i])}"><b id="tt${i}"></b></div></div>`).join('');
  for(let i=0;i<sn();i++){$('lb'+i).textContent=`Player ${i+1}${i==e?' (East now)':''}`;$('tt'+i).textContent=(tot[i]>0?'+':tot[i]<0?'\u2212':'')+Math.abs(tot[i]);$('tt'+i).style.fontSize=Math.abs(tot[i])>9999?'15px':''}
  const p=(k,skip)=>[...Array(sn()).keys()].map(i=>`<button data-k="${k}" data-v="${i}" ${i===skip?'disabled style="opacity:.4"':''} aria-pressed="${S[k]==i}" class="${S[k]==i?'on':''}">${esc(nm(i))}</button>`).join('');
- $('won').innerHTML=p('won');$('threw').innerHTML=p('threw',S.won);$('threwBox').hidden=S.how=='p'||sn()==2;$('threwQ').textContent=S.how=='m'?'Who said the wrong tile name?':'Who threw the winning tile?';$('wonQ').textContent=S.how=='m'?'Who said “Mahjong”?':'Who won?';
- $('uses').textContent=`This uses the choices at the top: ${S.val?S.val+' points':'no points chosen yet'}, ${{d:'called a discard',p:'picked it',m:'a wrong tile name'}[S.how]}${S.how=='m'?'':{y:', with Jokers',n:', no Jokers',x:', a hand that can’t use Jokers',u:', Jokers not answered yet'}[S.jok]}.`;
+ $('won').innerHTML=p('won');$('threw').innerHTML=p('threw',S.won);$('threwBox').hidden=S.how=='p'||S.how=='u'||sn()==2;$('threwQ').textContent=S.how=='m'?'Who said the wrong tile name?':'Who threw the winning tile?';$('wonQ').textContent=S.how=='m'?'Who said “Mahjong”?':'Who won?';
+ $('uses').textContent=`This uses the choices at the top: ${S.val?S.val+' points':'no points chosen yet'}, ${{d:'called a discard',p:'picked it',m:'a wrong tile name',u:'how they won not answered yet'}[S.how]}${S.how=='m'?'':{y:', with Jokers',n:', no Jokers',x:', a hand that can’t use Jokers',u:', Jokers not answered yet'}[S.jok]}.`;
  $('hist').innerHTML=S.log.length?`<details${histOpen?' open':''}><summary>Games so far (${S.log.length})</summary><ol>${S.log.map(g=>`<li>${g.d.some(x=>x)?[...Array(sn()).keys()].filter(i=>g.d[i]).map(i=>`${esc(nm(i))} ${g.d[i]>0?'+':'\u2212'}${Math.abs(g.d[i])}`).join(', '):'Nobody won'}</li>`).join('')}</ol></details>`:'';
  $('undo').disabled=!S.log.length;$('clear').textContent=clr?'Tap again to erase all scores':'Clear the scoreboard';$('clear').disabled=!S.log.length;{const pn=partyNote();$('note').textContent=msg&&pn?msg+' '+pn:msg||pn}
- {const g=undone[undone.length-1],w=S.party?S.pw:null,q=w&&SNAP.exec(w.c);
-  $('park').innerHTML=(g?`<p class="small">Removed: ${g.d.some(x=>x)?[...Array(sn()).keys()].filter(i=>g.d[i]).map(i=>`${esc(nm(i))} ${g.d[i]>0?'+':'\u2212'}${Math.abs(g.d[i])}`).join(', '):'a game nobody won'}. To change it, choose it again at the top and add it.</p><div class="row"><button data-s="putback">Put it back as it was</button></div>`:'')+(w&&q?`<p class="small"><b>Last game’s win was not saved on this phone:</b> ${esc(w.w)}, ${+q[3]} points.</p><div class="row"><button data-s="pwadd">Add it</button><button data-s="pwdrop">Drop it</button></div>`:'')}}
-function addWin(){if(pfSync())return;const END=['w2','wn','wx','wh','o1'],SAVED='This game is already on the scoreboard. To change it, tap “Undo last game” first.';
- /* alone the app can't be sure this is the same game again, so it asks with a second tap. In a party the room knows */
- if(!S.party&&again!='w'&&(savedBack()&&END.includes(S.node)||justMoved&&S.node=='n1')){again='w';msg='You already saved a game from here. Is this another game? Then tap “Add this win” again.';return}
- const w=S.won,one=S.how!='p';let t=S.threw>=sn()?-1:S.threw;if(sn()==2&&one)t=1-w;const rd=null,old='';
- const pk=partyKey(),key=pk;if(key&&savedK(key)){msg=SAVED;return}
+ {const it=undone[undone.length-1],g=it&&it.e,tableWin=S.party&&winKey()&&!savedK(partyKey());
+  $('park').innerHTML=(g?`<p class="small">Removed: ${g.d.some(x=>x)?[...Array(it.n).keys()].filter(i=>g.d[i]).map(i=>`${esc(it.nm[i])} ${g.d[i]>0?'+':'\u2212'}${Math.abs(g.d[i])}`).join(', '):'a game nobody won'}.${tableWin?'':' To change it, choose it again at the top and add it.'}</p><div class="row"><button data-s="putback">Put it back as it was</button></div>`:'')+S.pw.map((w,i)=>{const r=snapPay(w.c,w.n),q=SNAP.exec(w.c);return `<p class="small"><b>A win from game ${esc(w.k.split(':')[1])} was not saved on this phone${w.w?':':'.'}</b>${w.w?` ${esc(w.w)}${r?` gets ${r[0][r[1]]}`:' won'}${q&&q[2]=='m'?' (a tile was named wrong)':''}.`:''}${r?'':' To add it, choose that win at the top and tap “Add this game to the score.”'}</p><div class="row">${r?`<button data-s="pwadd" data-i="${i}">Add it</button>`:''}<button data-s="pwdrop" data-i="${i}">Drop it</button></div>`}).join('')}}
+/* alone: the Play tab is setting up a game (nothing played yet) and the game before it is on the scoreboard. A save now is most likely that game again */
+const setUp=()=>!S.party&&!pc.pd&&!INPLAY.includes(S.node)&&!['w2','wn','wx','wh','o1','start'].includes(S.node)&&S.log.some(e=>e.g===gid()-1);
+function addWin(){if(pfSync())return;const END=['w2','wn','wx','wh','o1'],SAVED='This game is already on the scoreboard. To change it, tap “Undo last game” first.',ADD='“Add this game to the score”';
+ const w=S.won,one=S.how!='p';let t=S.threw>=sn()?-1:S.threw;if(sn()==2&&one)t=1-w;
+ /* in a party, a win typed in by hand while no win is on the table is the oldest win still waiting in the "not saved" box */
+ const pk=partyKey(),wait=S.party&&!winKey()&&S.pw.length?S.pw[0].k:'',key=wait||pk;if(key&&savedK(key)){msg=SAVED;return}
  if(S.party&&pc.R&&pc.R.n&&S.log.length&&S.sn!=pc.R.n){msg=`This scoreboard was started for ${S.sn} players, but ${pc.R.n} are playing now. Write the totals down, then clear the scoreboard at the bottom to keep score for this table.`;return}
- if(!S.val){msg='Choose what the hand is worth first, at the top.';return}if(S.how!='m'&&S.jok=='u'){msg='Answer “Were there Jokers in the hand?” first, at the top.';return}if(w<0||w>=sn()){msg=S.how=='m'?'Choose who said “Mahjong” first.':'Choose who won first.';return}if(one&&(t<0||t==w)){msg=S.how=='m'?'Choose who said the wrong tile name.':'Choose who threw the winning tile.';return}
+ if(!S.val){msg='Choose what the hand is worth first, at the top.';return}if(S.how=='u'){msg='Answer “How did they win?” first, at the top.';return}if(S.how!='m'&&S.jok=='u'){msg='Answer “Were there Jokers in the hand?” first, at the top.';return}if(w<0||w>=sn()){msg=S.how=='m'?'Choose who said “Mahjong” first.':'Choose who won first.';return}if(one&&(t<0||t==w)){msg=S.how=='m'?'Choose who said the wrong tile name.':'Choose who threw the winning tile.';return}
  const m=pays(),d=[0,0,0,0];for(let i=0;i<sn();i++)if(i!=w){const x=one&&i==t?m.thrower:m.other;d[i]-=x;d[w]+=x}
- const en={d,c:snapNow()};if(key)en.k=key;if(!S.party&&(END.includes(S.node)||S.out))en.g=gid();
- if(!S.log.length)S.sn=S.np;S.log=[...S.log,en];if(key)S.pg=key;undone=[];again='';S.won=S.threw=-1;if(S.how=='m')S.how='d';const got=d[w];/* the next game is a new hand, so its points start as not chosen */S.val=0;S.jok='u';resNote='';const mv=moveOn();justMoved=mv;msg=`Saved. ${nm(w)} gets ${got}.${S.party?'':` Next East: ${nm(eastNow())}.${mv?' The Play tab is ready for the next game.':''}`}`}
+ const en={d,c:snapNow()};if(key)en.k=key;
+ /* rp: "Undo last game" just took a game off and nothing happened on the Play tab since, so this is that game, corrected. It keeps its number and the Play tab stays put */
+ const rp=!S.party&&undone.length?undone[undone.length-1].e:null,last=S.log[S.log.length-1];
+ if(!S.party){en.g=rp&&rp.g!==undefined?rp.g:gid();
+  /* alone the app can't know for sure that this is the same game again, so it asks with a second tap: when it is the very same result as the last
+     saved game of this Play tab game, or when this Play tab game is saved and the Mahjong screen is still up */
+  const same=last&&last.c===en.c&&String(last.d)==String(d)&&(last.g===undefined||last.g===en.g);
+  if(again!='w'&&(same||!rp&&(savedBack()&&END.includes(S.node)||setUp()))){again='w';msg=(same?'This is the same as the last game on the scoreboard.':setUp()?'The Play tab is setting up the next game, and the last game is already on the scoreboard.':'This game is already on the scoreboard.')+` Is this another game? Then tap ${ADD} again.`;return}}
+ if(!S.log.length)S.sn=S.np;S.log=[...S.log,en];if(key){if(key==pk)S.pg=key;S.pw=S.pw.filter(x=>x.k!=key)}undone=[];again='';S.won=S.threw=-1;S.how='u';const got=d[w];/* the next game is a new hand, so its points start as not chosen */S.val=0;S.jok='u';resNote='';const mv=rp?0:moveOn();msg=`Saved${wait?' as the win that was waiting':''}. ${nm(w)} gets ${got}.${S.party?'':` Next East: ${nm(eastNow())}.${mv?' The Play tab is ready for the next game.':''}`}`}
+
 
 /* ---------- wiring ---------- */
 /* the tab on screen. An address the app doesn't know (a damaged link, say) leaves you on the tab you were on */
@@ -817,15 +836,15 @@ let stash=null;
 /* what the steps and the Score tab knew at each step, so "Back one step" puts it back the way it was */
 /* only how the claim was made (my) goes back with every step. The Score tab's own choices are a person's taps there, so Back never changes them,
    with one exception: stepping back from "It doesn't win after all" to the Mahjong screen puts that win back (wkeep) */
-const snapNow=()=>`${S.my}${S.how}${Math.max(0,Math.min(999,S.val|0))}${S.jok}${S.won}${S.threw}`,snapBack=x=>{const m=/^([dp])([dpm])(\d{1,3})([ynxu])(-?\d)(-?\d)$/.exec(x||'');if(m)S.my=m[1]},/* where "OK" goes after a side trip about a thrown tile: back to the step the trip started from, as far as this turn goes */
+const snapNow=()=>`${S.my}${S.how}${Math.max(0,Math.min(999,S.val|0))}${S.jok}${S.won}${S.threw}`,snapBack=x=>{const m=/^([dp])([dpmu])(\d{1,3})([ynxu])(-?\d)(-?\d)$/.exec(x||'');if(m)S.my=m[1]},/* where "OK" goes after a side trip about a thrown tile: back to the step the trip started from, as far as this turn goes */
 backTo=()=>{if(S.party||pc.pd)return 't';const h=[...S.hist,S.node];let i=h.length-1;while(i>=0&&(['d1','d2','d3','dn1','dn2','dn3','w0','wq','w1','d3w','wm'].includes(h[i])||h[i]=='dy'&&['d3','d3w'].includes(h[i+1])))i--;const o=h[i];return o=='m1'?'m1':['m2','m2b','dy'].includes(o)?'m2':'t'},
 /* every game on the Play tab has a number: g0 plus the "East moves" steps walked so far. A saved game carries the number of the game it was saved for (g),
    so "is this game on the scoreboard" stays true through any mix of Next, Back, Undo and adding again */
 gid=()=>S.g0+[...S.hist,S.node].filter(x=>x=='n1').length,savedBack=()=>!S.party&&S.log.some(e=>e.g===gid()),gameSeg=()=>{const h=S.hist;return h.slice(Math.max(h.lastIndexOf('n1'),h.lastIndexOf('n2'))+1)};
-let wkeep=null,redo=null,inNext=0,rkLast=null,rkOps=[],swapOpen=0,undone=[],again='',justMoved=0;
+let wkeep=null,redo=null,inNext=0,rkLast=null,rkOps=[],swapOpen=0,undone=[],again='';
 let hxNote=[];
 function walk(t){const from=S.node;if(S.hx.length!=S.hist.length)S.hx=S.hist.map(()=>'');if(hxNote.length!=S.hist.length)hxNote=S.hist.map(()=>null);
- redo=null;again='';if(t!='n1')justMoved=0;if(t=='start'){S.g0=gid()+1;S.hist=[];S.hx=[];hxNote=[]}else{if(S.hist.length>=60){if(S.hist[0]=='n1')S.g0++;if(S.inAt>0)S.inAt--}S.hist=[...S.hist,from].slice(-60);S.hx=[...S.hx,snapNow()].slice(-60);hxNote=[...hxNote,resNote].slice(-60)}if(from=='wn')S.how='d';
+ redo=null;again='';/* a step on the Play tab: a game taken off before it is no longer the one being fixed */undone=[];if(t=='start'){S.g0=gid()+1;S.hist=[];S.hx=[];hxNote=[]}else{if(S.hist.length>=60){if(S.hist[0]=='n1')S.g0++;if(S.inAt>0)S.inAt--}S.hist=[...S.hist,from].slice(-60);S.hx=[...S.hx,snapNow()].slice(-60);hxNote=[...hxNote,resNote].slice(-60)}if(from=='wn')S.how='u';
  /* the win on the Score tab belongs to the Mahjong screen. Leaving it for the next game, or because it didn't win, takes it off */
  if((from=='w2'||from=='wn')&&(t=='n1'||t=='wx')){if(t!='wx'||savedBack())wkeep=null;else if(from=='w2'||!wkeep)wkeep={at:from,how:S.how,val:S.val,jok:S.jok,note:resNote};S.val=0;S.jok='u';S.won=S.threw=-1;resNote=''}
  else if(!(from=='wx'&&t=='wn'))wkeep=null;
@@ -844,12 +863,12 @@ function walk(t){const from=S.node;if(S.hx.length!=S.hist.length)S.hx=S.hist.map
   /* from e2: East said Mahjong before anyone threw a tile, so nobody threw the winning tile.
      A shared phone can't know whose win this is. So the points are filled in only from a hand the 14 tiles in the hand finder really make */
   const ws=mine&&S.rack.length==14?rankUp().filter(q=>q.need==0&&!q.swap.length):[],wh=ws.find(q=>g&&q.h.id==g.id)||ws[0];
-  S.val=wh?wh.h.v:0;S.jok=wh?jokOf(wh.h):'u';resNote=wh?`Filled in from the hand finder: ${wh.h.name}, ${wh.h.v} points.`:g?`Aiming for ${g.name}? It is worth ${g.v} points. Pick the points of the hand that won.`:!mine&&t=='w2'?'Ask the winner three things: what the hand is worth, how they got the last tile, and if it had Jokers. Choose all three above.':'';S.how=t=='wn'?'m':from=='w1'&&S.my=='p'||from=='e2'?'p':'d';S.won=S.threw=-1}
+  S.val=wh?wh.h.v:0;S.jok=wh?jokOf(wh.h):'u';resNote=wh?`Filled in from the hand finder: ${wh.h.name}, ${wh.h.v} points.`:g?`Aiming for ${g.name}? It is worth ${g.v} points. Pick the points of the hand that won.`:!mine&&t=='w2'?'Ask the winner three things: what the hand is worth, how they got the last tile, and if it had Jokers. Choose all three below.':'';S.how=t=='wn'?'m':from=='e2'?'p':from=='w1'?(S.my=='p'?'p':'d'):'u';S.won=S.threw=-1}
  S.node=t}
 /* after a game goes on the scoreboard the Play tab moves on to the next game, so the same game can't be added twice */
 /* the number of players was changed on the Score tab in the middle of a game: a step that only exists with more players can't stay up */
 const fitNode=()=>{if(S.party)return;const bad=x=>S.np<4&&/^c\d/.test(x)||S.np==2&&(x=='d3'||x=='d3w');if(bad(S.node)){S.node=/^c/.test(S.node)?'e':'t';S.hist=[];S.hx=[];hxNote=[]}else if(S.hist.some(bad)){S.hist=[];S.hx=[];hxNote=[]}};
-const moveOn=()=>{if(!S.party&&!pc.pd&&(['w2','wn','o1','wx','wh'].includes(S.node)||S.out)){walk('n1');return 1}return 0};
+const moveOn=()=>{if(!S.party&&!pc.pd&&['w2','wn','o1','wx','wh'].includes(S.node)){walk('n1');return 1}return 0};
 /* one party game, so it can't be put on this phone's scoreboard twice */
 const partyKey=()=>S.party&&pc.R&&(pc.R.step=='won'||pc.R.step=='o1')?S.party.code+':'+pc.R.game:'';
 /* which win the Score tab was last filled in from: the game, and who won it how. A win that is taken back and claimed again by someone else fills it in again */
@@ -864,7 +883,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  /* a quick double tap must not skip a step, remove two tiles, or answer Reset's "tap again" */
  const step=d.l!==undefined||d.q!==undefined||d.n||d.back||d.so||d.win||d.swp||d.s||(d.c&&d.c!='pop')||b.id=='addWin'||b.id=='reset'||d.rm!==undefined||d.wake||d.pa||d.pd!==undefined||d.pdb;if(step){const dt=e.timeStamp-last;if(dt>=0&&dt<350)return;last=e.timeStamp}
  if(b.id!='clear')clr=0;if(!d.so)so=0;if(!d.c)del='';if(b.id!='reset'){rst=0;$('reset').textContent='Reset this app on my phone'}if(!d.s&&b.id!='addWin')msg='';
- if(b.id=='reset'){if(!rst){rst=1;b.textContent='Tap again to erase everything saved here, even My card';return}rst=0;b.textContent='Reset this app on my phone';if(S.party)pend('');else{clearTimeout(pc.timer);pc=pcFresh()}pc.msg='';S=fresh();box=boxMsg=del=msg='';upMode=upHint=so=0;if('wakeLock' in navigator)wakeSet();try{localStorage.removeItem(KEY)}catch(x){}if(location.hash&&location.hash!='#learn'){location.hash='#learn';return}show(true);return}
+ if(b.id=='reset'){if(!rst){rst=1;b.textContent='Tap again to erase everything saved here, even My card';return}rst=0;b.textContent='Reset this app on my phone';if(S.party)pend('');else{clearTimeout(pc.timer);pc=pcFresh()}pc.msg='';S=fresh();undone=[];again='';rkOps=[];swapOpen=0;box=boxMsg=del=msg='';upMode=upHint=so=0;if('wakeLock' in navigator)wakeSet();try{localStorage.removeItem(KEY)}catch(x){}if(location.hash&&location.hash!='#learn'){location.hash='#learn';return}show(true);return}
  if(d.pa||d.pd!==undefined||d.pdb){const r=ptap(d);if(r=='score'){hop('#score');return}top=!!r;if(d.pa&&!r)keep=`[data-pa="${d.pa}"]`+(d.v!==undefined?`[data-v="${d.v}"]`:'')}
  else if(d.l!==undefined){S.les=+d.l;S.q=-1;S.ans=null;top=true}
  else if(d.q=='next'){S.q++;S.ans=null;top=true}
@@ -874,14 +893,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(d.n[0]=='#'){const at=S.party&&pc.R?pc.R.step:S.node;
    /* a half typed My card hand stays where it is. The finder opens on the list, with a short how-to when the game sent you to mark a group */
    if(d.n=='#up'){S.tab='mine';upMode=0;upHint=1}else if(d.n=='#hands')S.tab='mine';
-   if(d.n=='#score'&&at=='o1'){S.won=S.threw=-1;S.val=0;S.jok='u';if(S.how=='m')S.how='d';resNote=NOWIN;msg='Nobody won that game. Tap “Nobody won” below, so the scoreboard knows East has moved on.'}
+   if(d.n=='#score'&&at=='o1'){S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';if(S.party?savedK(partyKey()):savedBack()){resNote='';msg='Nobody won that game. It is already on the scoreboard.'}else{resNote=NOWIN;msg='Nobody won that game. Tap “Nobody won” below, so the scoreboard knows East has moved on.'}}
    if(d.n=='#score'&&!S.party&&S.node=='wn')S.how='m';
    hop(d.n=='#up'?'#hands':d.n);return}
   walk(d.n);top=true}
  else if(d.so){clearTimeout(soT);if(!so){so=1;keep='[data-so]';soT=setTimeout(()=>{if(so){so=0;if(view()=='play'&&!S.party&&!pc.pd)play()}},15000)}else{so=0;pc.msg='';S.g0=gid()+1;redo=null;S.inAt=0;S.hist=[];S.hx=[];hxNote=[];S.node='start';S.out=0;S.val=0;S.jok='u';S.won=S.threw=-1;resNote='';top=true}}
- else if(d.back){pc.msg='';if(S.node=='n1'&&S.gm>0)S.gm--;if(S.node=='wn')S.how='d';
+ else if(d.back){pc.msg='';again='';if(S.node=='n1'&&S.gm>0)S.gm--;if(S.node=='wn')S.how='u';
   /* the tiles a new game cleared come back when Back reaches that step again, even from a few steps on */
-  if(stash&&stash.at==S.node){if(!S.rack.length){S.rack=stash.rack;S.up=stash.up;S.goal=stash.goal}stash=null}
+  if(stash&&stash.at==S.node){if(!S.rack.length){S.rack=stash.rack;S.up=stash.up;S.goal=stash.goal;rkOps=[];swapOpen=0}stash=null}
   const wasN=S.node;
   if(S.hx.length==S.hist.length&&S.hx.length)snapBack(S.hx.pop());else S.hx=[];hxNote=[];const was=S.node;S.node=S.hist.pop()||'start';
   if(was=='wx'&&wkeep&&wkeep.at==S.node&&!savedBack()){S.how=wkeep.how;S.val=wkeep.val;S.jok=wkeep.jok;resNote=wkeep.note}if(S.node!='wx'&&S.node!='wn')wkeep=null;
@@ -893,10 +912,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.add){if(S.rack.length<14&&S.rack.filter(k=>k==d.add).length<cap(d.add)){while(S.up.length<S.rack.length)S.up.push(0);
    /* a face-up Joker was just taken off and the real tile of that group is added: another player swapped it, so the real tile is face up */
    /* swapOpen: a face-up Joker was taken off and no tile has gone into that group yet. The next tile of a kind that already lies face up fills that place */
-   const sw=swapOpen&&d.add!='J'&&S.rack.some((x,q)=>x==d.add&&S.up[q]);S.rack.push(d.add);S.up.push(sw?1:0);rkOps.push({a:1,sw:sw?1:0});if(sw)swapOpen=0}keep=`[data-add="${d.add}"]`}
+   /* the Joker itself going back closes it: that was a slip, not a swap */
+   const jb=swapOpen>0&&d.add=='J',sw=jb||swapOpen>0&&S.rack.some((x,q)=>x==d.add&&S.up[q]);S.rack.push(d.add);S.up.push(sw?1:0);rkOps.push({a:1,sw:sw?1:0});if(sw)swapOpen--}keep=`[data-add="${d.add}"]`}
  else if(d.rm){const i=+d.rm;if(i>=0&&i<S.rack.length){while(S.up.length<S.rack.length)S.up.push(0);const t=S.rack[i],u=S.up[i]?1:0,op={t,u,i};S.rack.splice(i,1);S.up.splice(i,1);
    if(t=='J'&&u){/* the real tile was put in just before the Joker came off: that tile is the one in the group */const l=rkOps[rkOps.length-1],q=S.rack.length-1;
-    if(l&&l.a&&!l.sw&&q>=0&&S.rack[q]!='J'&&!S.up[q]&&S.rack.some((x,k)=>k!=q&&x==S.rack[q]&&S.up[k])){S.up[q]=1;op.mk=q}else{swapOpen=1;op.so=1}}
+    if(l&&l.a&&!l.sw&&q>=0&&S.rack[q]!='J'&&!S.up[q]&&S.rack.some((x,k)=>k!=q&&x==S.rack[q]&&S.up[k])){S.up[q]=1;op.mk=q}else{swapOpen++;op.so=1}}
    rkOps.push(op);if(rkOps.length>40)rkOps.shift()}}
  else if(d.up!==undefined){S.up[+d.up]=S.up[+d.up]?0:1;keep=`[data-up="${d.up}"]`}
  else if(d.upm!==undefined){upMode=!upMode;if(!upMode)upHint=0;keep='[data-upm]'}
@@ -904,13 +924,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.wake){S.wake=S.wake?0:1;wakeMsg='';wakeSet(true);keep='#wake'}
  else if(d.rk){if(d.rk=='undo'){while(S.up.length<S.rack.length)S.up.push(0);const o=rkOps.pop();
    /* each Undo takes back one tap, newest first: a tile tapped off comes back where it was, a tile added goes */
-   if(o&&o.t&&S.rack.length<14){if(o.mk!==undefined&&o.mk<S.up.length)S.up[o.mk]=0;if(o.so)swapOpen=0;S.rack.splice(Math.min(o.i,S.rack.length),0,o.t);S.up.splice(Math.min(o.i,S.up.length),0,o.u)}else{if(o&&o.sw)swapOpen=1;S.rack.pop();S.up.length=S.rack.length}}else{S.rack=[];S.up=[];S.goal='';rkOps=[];swapOpen=0}keep=`[data-rk="${d.rk}"]`}
+   if(o&&o.t&&S.rack.length<14){if(o.mk!==undefined&&o.mk<S.up.length)S.up[o.mk]=0;if(o.so&&swapOpen>0)swapOpen--;S.rack.splice(Math.min(o.i,S.rack.length),0,o.t);S.up.splice(Math.min(o.i,S.up.length),0,o.u)}else{if(o&&o.sw)swapOpen++;S.rack.pop();S.up.length=S.rack.length}}else{S.rack=[];S.up=[];S.goal='';rkOps=[];swapOpen=0}keep=`[data-rk="${d.rk}"]`}
  else if(d.g){const h=findHand(d.g);if(!h)return;S.goal=S.goal==h.id?'':h.id;keep=`[data-g="${h.id}"]`}
  else if(d.gh){S.gh=S.gh?0:1;keep='[data-gh]'}
  /* the trade for your own face-up Joker was made at the table: the Joker in the group becomes the real tile, and the Joker joins the hidden tiles */
  else if(d.swp){const w=rankUp().find(q=>q.h.id==d.swp);if(w)for(const k of w.swap){const i=S.rack.findIndex((x,q)=>x=='J'&&S.up[q]),j=S.rack.findIndex((x,q)=>x==k&&!S.up[q]);if(i>=0&&j>=0){S.rack[i]=k;S.rack[j]='J'}}top=true}
  /* the finder's "See who pays". In a party the win on the table decides who is lit, and the winner's phone already sent the points */
- else if(d.pay){const h=findHand(d.pay);if(!h)return;redo=null;const w=S.party&&pc.R&&pc.R.win;if(w)partyScore();
+ else if(d.pay){const h=findHand(d.pay);if(!h)return;redo=null;const w=S.party&&pc.R&&pc.R.win;/* first park what belongs to the game before, then fill this win in */if(w){pfSync();if(S.pf!=winKey()||S.won<0)partyScore()}
   /* nobody has thrown a tile yet this game: these are the tiles East was dealt, so it is not a thrown-tile win */
   /* only in the steps of a game that has been dealt and not begun: the trading, skipping it, and "East goes first". "Start" and "East moves" say nothing about the last tile */
   /* alone, the app can't be sure the Play tab is where the table is, so it never changes how the win came. It says what to check instead */
@@ -942,24 +962,30 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.t){S.tile=d.t;keep=`[data-t="${d.t}"]`}
  else if(d.k){if(d.k=='val')resNote='';S[d.k]=['val','np','won','threw'].includes(d.k)?+d.v:d.v;if(d.k=='np')fitNode();if(d.k=='val'){$('own').value='';$('ownNote').textContent='';$('own').removeAttribute('aria-invalid')}if(d.k=='won'&&S.threw==S.won)S.threw=-1;if(d.k=='np'){if(S.won>=S.np)S.won=-1;if(S.threw>=S.np)S.threw=-1}keep=`[data-k="${d.k}"][data-v="${d.v}"]`}
  else if(b.id=='addWin')addWin();
- else if(d.s=='draw'){const pk=partyKey(),EN=['w2','wn','o1','wx','wh'];if(e.timeStamp>=drawAt&&e.timeStamp-drawAt<5000)msg='Already saved. Nobody paid.';
+ else if(d.s=='draw'){const pk=partyKey(),EN=['w2','wn','o1','wx','wh'],rp=!S.party&&undone.length?undone[undone.length-1].e:null,last=S.log[S.log.length-1],g=rp&&rp.g!==undefined?rp.g:gid();
+  if(e.timeStamp>=drawAt&&e.timeStamp-drawAt<5000)msg='Already saved. Nobody paid.';
   else if(pk&&savedK(pk))msg='This game is already on the scoreboard. To change it, tap “Undo last game” first.';
-  else if(!S.party&&again!='d'&&(savedBack()&&EN.includes(S.node)||justMoved&&S.node=='n1')){again='d';msg='You already saved a game from here. Is this another game? Then tap “Nobody won” again.'}
-  else{const en={d:[0,0,0,0]};if(pk)en.k=pk;if(!S.party&&(EN.includes(S.node)||S.out))en.g=gid();
-   if(!S.log.length)S.sn=S.np;S.log=[...S.log,en];if(pk)S.pg=pk;undone=[];again='';drawAt=e.timeStamp;S.won=S.threw=-1;S.val=0;S.jok='u';resNote='';justMoved=moveOn();msg=`Saved. Nobody paid.${S.party?'':` Next East: ${nm(eastNow())}.`}`}}
+  /* in a party the room knows when a game ended with nobody winning */
+  else if(S.party&&pc.R&&pc.R.n&&pc.R.step!='lobby'&&pc.R.step!='o1')msg=pc.R.step=='won'?'Someone said “Mahjong” in this game. Add the win above.':'This game is still going. Tap “Nobody won” when the Play tab says the tiles ran out.';
+  else if(!S.party&&again!='d'&&(last&&!last.d.some(x=>x)&&(last.g===undefined||last.g===g)||!rp&&(savedBack()&&EN.includes(S.node)||setUp()))){again='d';msg='A game is already on the scoreboard from here. Is this another game? Then tap “Nobody won” again.'}
+  else{const en={d:[0,0,0,0]};if(pk)en.k=pk;if(!S.party)en.g=g;
+   if(!S.log.length)S.sn=S.np;S.log=[...S.log,en];if(pk)S.pg=pk;undone=[];again='';drawAt=e.timeStamp;S.won=S.threw=-1;S.val=0;S.jok='u';S.how='u';resNote='';if(!rp)moveOn();msg=`Saved. Nobody paid.${S.party?'':` Next East: ${nm(eastNow())}.`}`}}
  /* Undo only takes the last game off. "Put it back" returns it exactly as it was. Nothing is chosen for you, so nothing can leak into another game */
- else if(d.s=='undo'){const g=S.log[S.log.length-1];if(g){S.log=S.log.slice(0,-1);undone=[...undone,g].slice(-20);if(g.k&&S.pg==g.k)S.pg='';S.pgw='';
-   /* the party's win is still on the table: it is filled in again, and points picked by hand come back with it */
-   if(S.party&&g.k&&g.k==partyKey()&&winKey()){S.pf='';const q=SNAP.exec(g.c||'');pfSync();if(q&&+q[3]>0&&!(pc.R.win&&pc.R.win.v>0)){S.val=+q[3];S.jok=q[4]}}
+ else if(d.s=='undo'){const g=S.log[S.log.length-1];if(g){const n0=sn(),nms=[...Array(n0).keys()].map(nm);S.log=S.log.slice(0,-1);undone=[...undone,{e:g,n:n0,nm:nms}].slice(-20);if(g.k&&S.pg==g.k)S.pg='';S.pgw='';
+   /* the party's win is still on the table: it is filled in again, and points picked by hand come back with it when it is the same winner */
+   if(S.party&&g.k&&g.k==partyKey()&&winKey()){S.pf='';const q=SNAP.exec(g.c||'');pfSync();if(q&&+q[3]>0&&+q[5]==S.won&&!(pc.R.win&&pc.R.win.v>0)){S.val=+q[3];S.jok=q[4]}}
    drawAt=-1e9;again='';msg='Last game removed.'+(S.party?'':` East now: ${nm(eastNow())}.`)}}
- else if(d.s=='putback'){const g=undone[undone.length-1];if(g){undone=undone.slice(0,-1);if(!S.log.length)S.sn=S.np;S.log=[...S.log,g];if(g.k)S.pg=g.k;msg='Put back as it was.'}}
- else if(d.s=='pwadd'||d.s=='pwdrop'){const w=S.pw,q=w&&SNAP.exec(w.c);if(w&&d.s=='pwdrop'){S.pw=null;msg='Dropped. Nothing was saved.'}
-  else if(w&&q){const wi=+q[5],ti=+q[6],same=w.n==sn()&&nm(wi)==w.w&&(q[2]=='p'||ti<0||nm(ti)==w.t);
-   if(savedK(w.k)){S.pw=null;msg='That game is already on the scoreboard.'}
-   else if(q[2]!='m'&&q[4]=='u')msg='The Jokers question was never answered for that win. Choose that win yourself above and add it, or drop it.';
-   else if(!same)msg='The players or seats on this scoreboard changed since then. Choose that win yourself above and add it, or drop it.';
-   else{const kp=[S.how,S.val,S.jok];S.how=q[2];S.val=+q[3];S.jok=q[4];const m=pays();[S.how,S.val,S.jok]=kp;const one=q[2]!='p',t=sn()==2&&one?1-wi:ti,dd=[0,0,0,0];for(let i=0;i<sn();i++)if(i!=wi){const x=one&&i==t?m.thrower:m.other;dd[i]-=x;dd[wi]+=x}
-    if(!S.log.length)S.sn=S.np;S.log=[...S.log,{d:dd,c:w.c,k:w.k}];S.pw=null;undone=[];msg=`Saved. ${nm(wi)} gets ${dd[wi]}.`}}}
+ else if(d.s=='putback'){const it=undone[undone.length-1];if(it){const g=it.e,n=sn();
+   /* only onto the same table: the same number of players and the same names in the seats that paid or were paid */
+   if((S.log.length?n:S.np)!=it.n||[...Array(it.n).keys()].some(i=>g.d[i]&&nm(i)!=it.nm[i]))msg='The players changed since then, so it can’t go back as it was. Choose that game again at the top and add it.';
+   else if(g.k&&savedK(g.k))msg='That game is already on the scoreboard.';
+   else{undone=undone.slice(0,-1);if(!S.log.length)S.sn=S.np;S.log=[...S.log,g];if(g.k){if(g.k==partyKey())S.pg=g.k;S.pw=S.pw.filter(x=>x.k!=g.k)}again='';msg='Put back as it was.'}}}
+ else if(d.s=='pwadd'||d.s=='pwdrop'){const i=+d.i,w=S.pw[i];if(w&&d.s=='pwdrop'){S.pw=S.pw.filter((x,j)=>j!=i);msg='Dropped. Nothing was saved.'}
+  else if(w){const r=snapPay(w.c,w.n),HOW=' Choose that win yourself at the top and tap “Add this game to the score”. It is saved as the win that was waiting. Or drop it.';
+   if(savedK(w.k)){S.pw=S.pw.filter((x,j)=>j!=i);msg='That game is already on the scoreboard.'}
+   else if(S.log.length&&S.sn!=w.n||!S.log.length&&S.np!=w.n||!r)msg='The number of players changed since then.'+HOW;
+   else if(nm(r[1])!=w.w||r[2]>=0&&nm(r[2])!=w.t)msg='The players or seats on this scoreboard changed since then.'+HOW;
+   else{if(!S.log.length)S.sn=S.np;S.log=[...S.log,{d:r[0],c:w.c,k:w.k}];S.pw=S.pw.filter((x,j)=>j!=i);undone=[];msg=`Saved. ${nm(r[1])} gets ${r[0][r[1]]}.`}}}
  else if(d.s=='clear'){if(clr){S.log=[];S.pg='';S.pf='';undone=[];again='';drawAt=-1e9;clr=0;msg='Scoreboard cleared.'}else clr=1}
  else return;
  save();show(top);
