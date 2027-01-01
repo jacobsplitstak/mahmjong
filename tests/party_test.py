@@ -375,9 +375,24 @@ try:
     A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);A3.evaluate(fake,{'p':1,'how':'d','from':0,'v':25,'j':'y'});A3.wait_for_timeout(400)
     A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(700);n0=len(st(A3)['log']);A3.click('#addWin');A3.wait_for_timeout(700);n1=len(st(A3)['log'])
     A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);A3.evaluate(fake,{'p':1,'how':'m','from':0,'v':25,'j':'y','cv':1});A3.wait_for_timeout(400)
+    ok(st(A3)['log'][-1].get('w')=='d','round 16: the saved game is marked in the saved data as soon as the table changes it, so a page closed when the next game starts still warns '+json.dumps(st(A3)['log'][-1]))
     # round 15: the table goes on to the next game before Ann acts: the warning stays with that saved game (it used to vanish, and the wrong payment stayed)
     A3.evaluate("()=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.game++;m.r.step='play';m.r.win=null;window.$last=JSON.stringify(m);window.$on.call(window.$sock,{data:window.$last})}");A3.wait_for_timeout(500)
     A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(500);rg=A3.inner_text('#note');ok('what the table ended with' in rg and 'Undo last game' in rg,'a saved game the table changed is still warned about after the next game starts '+rg[:160]);A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(300)
+    # round 16: the NEXT game's Mahjong is on the table before Ann fixes the older game. Three testers got the corrected older game filed as the table's game.
+    # Now: adding the table's game first asks (the warning is not buried); after Undo, answers that differ from the table's win are the older game, corrected; then the table's win is filled in again
+    A3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':30,'j':'n'});A3.wait_for_timeout(500)
+    A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(700);s=st(A3);k0=s['log'][-1].get('k');nb=len(s['log']);w1=s['won'];A3.click('#addWin');A3.wait_for_timeout(500);q1=A3.inner_text('#note')
+    ok(len(st(A3)['log'])==nb and 'has a warning' in q1,'adding the table’s game after a game with a warning asks first '+q1[:100])
+    A3.click('#undo');A3.wait_for_timeout(600);q2=A3.inner_text('#note');s=st(A3);ok('choose that game’s answers again' in q2 and len(s['log'])==nb-1 and s['won']==-1 and s['val']==0 and s['how']=='u','Undo of the older game empties the answers (they were the table’s game) and says what to choose '+q2[:160]+json.dumps([s['won'],s['val'],s['how']]))
+    # the corrected older game happens to be the very same result as the table's win: it still counts as the older game, because that is what the warning asked for
+    A3.locator('#vals [data-v="30"]').click();A3.locator('#how [data-v=p]').click();A3.locator('#jok [data-v=n]').click();A3.locator('#won button').nth(w1).click();A3.wait_for_timeout(300);A3.click('#addWin');A3.wait_for_timeout(700);s=st(A3);q3=A3.inner_text('#note')
+    ok(len(s['log'])==nb and s['log'][-1].get('k')==k0 and 'w' not in s['log'][-1] and s['won']==w1 and s['val']==30 and 'filled in at the top again' in q3,'the corrected older game keeps its own game, and the table’s win is filled in again '+json.dumps([s['log'][-1].get('k'),k0,s['won'],s['val']])+q3[:120])
+    A3.click('#addWin');A3.wait_for_timeout(700);s=st(A3);ok(len(s['log'])==nb+1 and s['log'][-1].get('k')!=k0 and s['log'][-1].get('k','').split(':')[0]==k0.split(':')[0],'then the table’s game is added as the table’s game '+json.dumps([e.get('k') for e in s['log'][-2:]])+A3.inner_text('#note')[:100])
+    # the same story again for the new game, so the checks below have a marked game last and the table in the game after it
+    A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);A3.evaluate(fake,{'p':1,'how':'m','from':0,'v':30,'j':'n','cv':1});A3.wait_for_timeout(500)
+    A3.evaluate("()=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.game++;m.r.step='play';m.r.win=null;window.$last=JSON.stringify(m);window.$on.call(window.$sock,{data:window.$last})}");A3.wait_for_timeout(500)
+    ok(st(A3)['log'][-1].get('w')=='d' and 'Score tab has a warning' in A3.inner_text('#play'),'the Play tab points to the warning during the next game too, not only when a game ends '+A3.inner_text('#play')[:80].replace('\n',' | '))
     A3.click('.fix summary');tap(A3,'[data-pa=leave]');tap(A3,'[data-pa=leave]');wait(A3,lambda:st(A3).get('party') is None,'Ann left the party')
     A3.wait_for_timeout(400);pl=A3.inner_text('#play');A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(500);rs=A3.inner_text('#note')
     ok(n1==n0+1 and 'Score tab has a warning' in pl and 'Undo last game' in rs and 'what the table ended with' in rs,'a phone that saved a win the table then changed keeps the warning when it leaves '+str((n0,n1))+' '+pl[:120].replace('\n',' | ')+' // '+rs[:160])
@@ -385,7 +400,13 @@ try:
     A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(300);A3.evaluate("()=>{location.hash='#score'}");A3.wait_for_timeout(400);r1=A3.inner_text('#note');A3.reload();A3.wait_for_timeout(1200);r2=A3.inner_text('#note')
     ok('what the table ended with' in r1 and 'what the table ended with' in r2,'the kept warning is still there after a tab change and after a reload '+r1[:60]+' // '+r2[:60])
     A3.click('#undo');A3.wait_for_timeout(600);r3=A3.inner_text('#note');A3.evaluate("()=>{location.hash='#play'}");A3.wait_for_timeout(400);p3=A3.inner_text('#play')
-    ok(len(st(A3)['log'])==n0 and 'what the table ended with' not in r3 and 'Score tab has a warning' not in p3,'and it is gone once that game is undone '+r3[:120]+' // '+p3[:80].replace('\n',' | '))
+    ok(len(st(A3)['log'])==n0+1 and 'what the table ended with' not in r3 and 'Score tab has a warning' not in p3,'and it is gone once that game is undone '+r3[:120]+' // '+p3[:80].replace('\n',' | '))
+    # round 16: the party ends on a game this phone already SAVED (two phones named different Easts when one had skipped an earlier game).
+    # The Play tab goes on to "East moves", the same as alone after a save, and the counter is never behind the scoreboard, so both tabs name the next East
+    B3.evaluate("()=>{location.hash='#play'}");B3.wait_for_timeout(300);B3.evaluate(fake,{'p':1,'how':'p','from':-1,'v':25,'j':'n'});B3.wait_for_timeout(500);B3.evaluate("()=>{location.hash='#score'}");B3.wait_for_timeout(700);b0=len(st(B3)['log']);B3.click('#addWin');B3.wait_for_timeout(600)
+    if len(st(B3)['log'])==b0: B3.click('#addWin');B3.wait_for_timeout(600)
+    ea=B3.evaluate("()=>JSON.parse(window.$last).r.east");B3.evaluate("()=>{const m=JSON.parse(window.$last);m.r.sv++;m.r.step='over';window.$on.call(window.$sock,{data:JSON.stringify(m)})}");B3.wait_for_timeout(800);s=st(B3);B3.evaluate("()=>{location.hash='#play'}");B3.wait_for_timeout(400)
+    ok(len(s['log'])==b0+1 and s.get('party') is None and s['node']=='n1' and s['gm']>=len(s['log']) and s['gm']%3==(ea+1)%3 and h2(B3)=='East moves','a party that ends on a saved game leaves the Play tab on “East moves” with the next East on both tabs '+json.dumps({k:s.get(k) for k in('node','gm','np')})+str((b0,len(s['log']),ea))+' '+h2(B3)+' // '+B3.inner_text('#note')[:100])
     for q in Q: q.context.close()
     cx=b.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block');j=cx.new_page();j.goto(U+'#join=ABCD');j.wait_for_timeout(1500)
     ok(j.inner_text('#play h2').strip()=='Join a party' and j.input_value('#pcode')=='ABCD' and (j.locator('#inst').count()==0 or j.locator('#inst').is_hidden()) and 'already filled in' in j.inner_text('#play'),'an invite link opens the join screen with no popup over it')

@@ -9,6 +9,13 @@ How to add a release:
 3. Write one short line per change, starting with "- ". Plain words a beginner's parent would understand. No em dashes.
 4. Run `npm run build`. It stops with a message if the top version doesn't match package.json.
 
+## 1.13.9 (2027-01-01)
+- Party, fixing an older game late: when you undo a game the table changed while the next game’s “Mahjong” is already on screen, the game you add again keeps its own place, and the new win is filled in again after it. Before, the fixed game could be counted as the new one.
+- A game with a warning can’t be buried without a word: adding another game after it asks first. The Play tab points to the warning on every step.
+- When a party ends on a game your phone already saved, the Play tab goes on to “East moves,” so both tabs and every phone name the same East.
+- A win found in the hand finder while the table is still being set up now goes through the Play tab, so the Play tab does not fall a game behind.
+- Simpler notes: one fixed line under the Jokers question says why it can be open. “Back one step” from “The tiles ran out” no longer puts old answers back.
+
 ## 1.13.8 (2027-01-01)
 - Party warnings: a warning about a game your phone saved before the table changed it now belongs to that game. It stays through a tab change, a reload, the next game and leaving the party, and it goes away when you undo that game.
 - Party, wrong tile name: the step reached from “Is it really dead?” now says plainly that it records your own “Mahjong,” so the player who named the tile wrong can’t be paid by mistake.
